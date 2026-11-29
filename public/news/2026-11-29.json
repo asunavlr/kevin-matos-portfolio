@@ -1,0 +1,160 @@
+{
+ "date": "2026-11-29",
+ "headline": "OpenAI and Cisco open-source Shirudo to shield unpatched Linux systems",
+ "intro": "Today's edition covers agent infrastructure in production: live patching shields for Linux, a coding-agent platform running across 15,000 repositories, and practical guides for multi-agent training and local inference. Four papers look at coding agents as visual reasoners, cross-platform computer-use benchmarks, stable linear attention and how much forecasting leaderboards can actually tell apart.",
+ "items": [
+  {
+   "title": "OpenAI and Cisco introduce Shirudo, an open-source eBPF runtime for Linux",
+   "summary": "Shirudo is an open-source runtime that protects running Linux systems while teams roll out patches. It uses eBPF to deploy temporary safeguards, called shields, that block the behavior behind a vulnerability and still let legitimate requests through. In a controlled test, a Codex-generated shield blocked a Java4Shell exploit attempt against a running Elasticsearch service without a restart.",
+   "why": "Testing and deploying a patch can take days or weeks, and Shirudo gives operators a way to protect a service during that gap without taking it offline.",
+   "idea": "Have an agent draft an eBPF shield for a known CVE in a staging service, then check that it blocks the exploit path and passes your normal request suite before an operator approves it.",
+   "tags": [
+    "security",
+    "eBPF",
+    "open source"
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/introducing-shirudo",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5K7gFDr3r8vgjdIcsW6RVY/aba5325ce7902e5d1499b907f8e78f0b/shirudo-partner-logos-landscape-2x.png?w=1600&amp;h=900&amp;fit=fill",
+   "published": "2026-11-23"
+  },
+  {
+   "title": "How iFood scales coding agents across 15,000 repositories",
+   "summary": "iFood built a Remote Agents Platform that turns engineering tasks into API calls. A user submits a prompt and environment requirements through a REST call, the task runs on a remote runner in an isolated sandbox, and the result comes back as a merge request. Security was the first major user, and the number of vulnerabilities fixed on its internal security platform more than doubled.",
+   "why": "It shows that the bottleneck for agents at scale is often execution infrastructure, not model intelligence or use cases.",
+   "idea": "Wrap your coding agent in a small REST service that runs each task in a sandbox and opens a merge request, then point it at dependency upgrades across your repos.",
+   "tags": [
+    "coding agents",
+    "platform",
+    "case study"
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/ifood",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/4Ts7RsLLSU4iEOxQwBkGgg/cbf56c075004a9ae2c41af4d5f7b428b/ifood-customer-story-social.png?w=1600&amp;h=900&amp;fit=fill",
+   "published": "2026-11-24"
+  },
+  {
+   "title": "Paper: Coding agents beat video models as visual reasoners",
+   "summary": "CMU researchers gave coding agents the same first frame, prompt and evaluator as video generation models. The agents had to write a program that renders the answer video instead of generating pixels. On the 500-instance VBVR-Pro-Bench, Codex with gpt-6-astra scored 0.923, Claude Code with Fable 5.1 scored 0.894 and Gemini CLI with Gemini 3.1 Pro scored 0.893.",
+   "why": "For tasks with a symbolic ground truth, writing code that renders the answer can be a more reliable route than native visual generation.",
+   "idea": "For a diagram or animation task, have an agent generate rendering code instead of calling an image or video model, and compare how accurate the results are.",
+   "tags": [
+    "paper",
+    "coding agents",
+    "vision"
+   ],
+   "source": "Paper",
+   "org": "Carnegie Mellon University",
+   "url": "https://arxiv.org/abs/2611.34813",
+   "hf": "https://huggingface.co/papers/2611.34813",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34813.png",
+   "published": "2026-11-25"
+  },
+  {
+   "title": "Paper: OS-Omni benchmarks computer-use agents across six platforms",
+   "summary": "OS-Omni is a live benchmark for computer-using agents on Windows, Ubuntu, macOS, iOS, Android and Web. Release v1 has 48 tasks per platform plus 12 workflows that pair a desktop with an Android phone, along with reproducible setup, trajectory logging and executable final-state evaluators. In human studies, its tasks took 67.54 interaction steps on average, compared with 15.0 for OSWorld.",
+   "why": "Real user goals often span devices and long sequences of steps, and most existing benchmarks do not test that.",
+   "idea": "Borrow the final-state evaluator pattern to score your own agent by checking application state after a task, not by checking the actions it took.",
+   "tags": [
+    "paper",
+    "agents",
+    "benchmark"
+   ],
+   "source": "Paper",
+   "org": "Touchstone AI",
+   "url": "https://arxiv.org/abs/2611.34232",
+   "hf": "https://huggingface.co/papers/2611.34232",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34232.png",
+   "published": "2026-11-25"
+  },
+  {
+   "title": "How to build, train and evaluate multi-agent systems on Hugging Face",
+   "summary": "This is the first post in a Hugging Face series on training small models to work together as agent swarms. It argues that mixing agents' context through communication does not improve performance by default, so models have to learn to communicate through training. The reproducible TRL example runs on Hugging Face Jobs and takes about five hours on two H200s, for roughly $50.",
+   "why": "It asks whether a multi-agent setup actually helps or just spends more compute, which is a question every team adding agents should ask.",
+   "idea": "Run the TRL example, then compare a trained team against a single agent given the same number of retries on one of your own tasks.",
+   "tags": [
+    "multi-agent",
+    "RL",
+    "tutorial"
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/training-swarms",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/training-swarms/thumbnail.png",
+   "published": "2026-11-26"
+  },
+  {
+   "title": "llama.cpp benchmark dashboard for AMD Ryzen and Radeon",
+   "summary": "ggml-org launched a public dashboard that tracks llama.cpp prompt processing (PP512) and text generation (TG128) throughput in tokens per second across builds, models and quantizations. It currently covers the Radeon 8060S (gfx1151) and Radeon AI Pro R9700S (gfx1201). Benchmarks run weekly with llama-bench, with Flash Attention on and off and 10 repetitions per configuration.",
+   "why": "You can check how a quantization or build change affects local inference on AMD hardware before you commit to it.",
+   "idea": "Use the context scaling tab to choose a quantization for a local agent that needs long context on a Ryzen AI machine.",
+   "tags": [
+    "local inference",
+    "llama.cpp",
+    "AMD"
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/67289c93ff90038d9a6e5675/tbIvyMSISXCm64WYP3atl.png",
+   "published": "2026-11-26"
+  },
+  {
+   "title": "NVIDIA releases data, fine-tuning recipe and DFlash2 speculator for Nemotron 3.5 Parse",
+   "summary": "Nemotron 3.5 Parse is a compact document model that turns page images into structured data in reading order, with content classes and bounding boxes. NVIDIA is now releasing synthetic training datasets, a fine-tuning recipe and a DFlash2 speculator for faster inference. The model was trained with supervised fine-tuning first, then reinforcement learning to improve accuracy and consistency.",
+   "why": "Parsing documents reliably, especially tables and charts, is a common weak point in RAG and agent pipelines.",
+   "idea": "Fine-tune Parse with the SFT and RLVR recipe on synthetic renders of your own invoice or report templates, where the ground truth is known.",
+   "tags": [
+    "document AI",
+    "RAG",
+    "fine-tuning"
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/nvidia/building-on-nemotron-35-parse-open-data-fine-tunin",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/6365c3f398da81987e2753f2/zArpuP9uLsLz9luMW0K2g.png",
+   "published": "2026-11-26"
+  },
+  {
+   "title": "Paper: Stable Gated DeltaNet-2 fixes state blowup in long-context training",
+   "summary": "Gated DeltaNet-2 fails during long-context training because asymmetric erasure lets the recurrent state grow exponentially. The proposed fix uses symmetric erasure and decay-regulated residual writing, with a proven O(T) bound on state growth and chunkwise parallel computation preserved. On roughly 1.6B parameter models, it raises the 128K RULER average by 6.80 points in the recurrent setting.",
+   "why": "Linear attention is a candidate for cheaper long-context models, and training instability is one of the things holding it back.",
+   "idea": "If you train linear-attention models, log the norm of the recurrent state over long sequences to catch this failure early.",
+   "tags": [
+    "paper",
+    "architecture",
+    "long context"
+   ],
+   "source": "Paper",
+   "org": "MemTensor",
+   "url": "https://arxiv.org/abs/2611.34051",
+   "hf": "https://huggingface.co/papers/2611.34051",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34051.png",
+   "published": "2026-11-25"
+  },
+  {
+   "title": "Paper: How much can forecasting leaderboards actually distinguish?",
+   "summary": "The paper introduces Vernier, a tool that computes a leaderboard's resolution, meaning the smallest difference its datasets can detect, from files the board already publishes. GIFT-Eval resolves 6.8 rank places, and fev-bench, Chronos Benchmark II and TIME have resolutions 3.6 to 19 times the gap between neighboring entries. Across four boards, top-ten pairs reversed without either entry being rerun.",
+   "why": "Picking a time-series foundation model by small rank differences on a leaderboard may mean picking noise.",
+   "idea": "Run Vernier on the leaderboard you rely on before choosing between its top entries, and test the remaining candidates on your own data.",
+   "tags": [
+    "paper",
+    "evaluation",
+    "time series"
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2611.31619",
+   "hf": "https://huggingface.co/papers/2611.31619",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.31619.png",
+   "published": "2026-11-23"
+  }
+ ]
+}
