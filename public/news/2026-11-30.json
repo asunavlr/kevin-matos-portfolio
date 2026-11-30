@@ -1,0 +1,532 @@
+{
+ "date": "2026-11-30",
+ "headline": "Agents in the lab: proteins, quantum circuits and exoplanets",
+ "intro": "Today's edition follows general-purpose models and agent teams as they take on work that used to need specialist tools: protein design, quantum algorithm search, mass spectrometry and exoplanet hunting. On the engineering side, there is a video pipeline on Trainium3, a public llama.cpp benchmark dashboard for AMD hardware, and three papers on agent training, multimodal decision-making and a hard real-world vision test.",
+ "items": [
+  {
+   "title": "GPT-6 models design proteins using only reasoning and code",
+   "summary": "OpenAI reports that its GPT-6 family can design new protein structures and sequences without calling specialized biology models, using reasoning and general-purpose coding tools. In lab tests with partner Onava, proteins based on GPT-6.2 designs showed evidence of binding across five targets, and redesigned antibodies kept their binding.",
+   "why": "It shows a general model doing work that used to need a chain of specialized tools, and changing tasks with a prompt rather than retraining.",
+   "idea": "Build a small harness that lets a general model write and run its own scoring code for a domain design task, then compare the results with a specialist baseline.",
+   "tags": [
+    "biology",
+    "reasoning",
+    "OpenAI"
+   ],
+   "slug": "gpt-6-protein-design",
+   "deck": "A preprint shows a general-purpose model designing proteins with plain code, and lab tests that back up some of the designs.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a preprint titled \"GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models\". It argues that the GPT-6 model family has built-in protein design capabilities. The models can propose new protein shapes and the amino acid sequences that would produce them, using only reasoning and general-purpose coding tools instead of calling specialized biology models.",
+      "Proteins are chains of amino acids. The order of those building blocks shapes how a protein folds in three dimensions, and the shape shapes what it does. Scientists usually know what they want a protein to do, for example block a signal that helps cancer cells hide from the immune system. The hard part is finding a structure that does the job and a sequence that produces that structure.",
+      "Specialized models have made this more practical, but using them takes real expertise. Each one accepts particular inputs and constraints, and adding a new kind of information usually means changing the software or training again. OpenAI's case is that a general model can take on new instructions without either."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The model is steered through natural language at very different scales. In one task, GPT-6.2 predicted where and how a small molecule would bind to a protein. When the researchers already knew which two atoms formed a bond, they put that in the prompt and asked how the rest of the molecule would fit. Switching between tasks only meant changing the prompt.",
+      "For small binding proteins called minibinders, the researchers marked where each design should attach to its target and how many coils or strands it should contain. According to OpenAI, an internal model followed those instructions with near-perfect fidelity in its 3D designs.",
+      "The model's written reasoning and code show how it approaches the work. When designing a binder for IL-7Rα, it proposed how the two proteins might interact, then wrote and ran code to explore shapes and amino acid choices. It looked at the target's surface, arranged five coiled sections into a protein shape and checked how the two proteins could fit together, drawing on math, physics, chemistry and biology."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across 14 computational protein tasks, newer model generations improved on many of them. The latest models matched or beat specialized models on most tasks. The tasks included designing binders, building proteins around required structural features, predicting structures and interactions, and ranking how sequence changes affect stability and binding.",
+      "In the lab, Onava made small proteins from 3D structures designed by a pre-release version of GPT-6.2. For each of the five targets, at least one protein showed evidence of binding. In separate experiments, GPT-6.2 redesigned sequences for existing minibinders and antibodies, and many of the redesigns also showed binding to the original targets."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The pipeline was not fully general. In the lab work, specialized models supplied the amino acid sequences for the new structures and helped choose which candidates to test, including for the redesigned proteins. Predicting a complete protein structure was still a clear weakness, and the binding results are described as evidence of binding, not as finished drugs or tools."
+     ]
+    }
+   ],
+   "points": [
+    "GPT-6 models design protein structures and sequences with reasoning and code alone",
+    "Latest models matched or beat specialized models on most of 14 computational tasks",
+    "With Onava, at least one design per target bound in the lab across five targets",
+    "Specialized models still supplied sequences and picked candidates for lab testing",
+    "Predicting a complete protein structure remains a clear weakness"
+   ],
+   "ideas": [
+    "Prompt a reasoning model to write and run its own geometry checks for a structured design problem, and log its code for review.",
+    "Build an evaluation that switches between related scientific subtasks by prompt only, to measure how much a general model replaces task-specific tools.",
+    "Add a specialist model as a filter after a general model's proposals, matching the hybrid setup used in the lab tests."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/Eg5mCwwaA3KqnznOVCh0n/8e6deaef25fd508d9853ff86a95187c1/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-11-24"
+  },
+  {
+   "title": "Gemini agent teams find faster quantum circuits, with proofs checked in Lean",
+   "summary": "Google DeepMind used teams of Gemini 4 agents to improve well-known quantum algorithms and produce more efficient quantum circuits. Every improvement was proved correct in the Lean theorem prover before other teams could use it. The Lean library, problem specifications and verified solutions are being open-sourced on GitHub.",
+   "why": "Pairing agent search with a formal verifier is a working pattern for any field where results cannot simply be tested by running them.",
+   "idea": "Pair an agent loop with a strict checker (a type checker, proof assistant or property-based tests) so that only verified ideas go into shared memory.",
+   "tags": [
+    "agents",
+    "formal verification",
+    "quantum"
+   ],
+   "slug": "quantum-algorithms-agent-teams-lean",
+   "deck": "Independent agent teams proposed algorithm improvements, proved them in Lean and swapped ideas at scheduled virtual meetings.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Quantum computers might one day solve problems that classical supercomputers cannot. The catch is that even the best quantum algorithms for some important applications need more resources than early quantum hardware is expected to have. In a new paper, Google DeepMind used teams of Gemini 4 agents to improve known quantum algorithms and produce more efficient quantum circuits, which are the instructions a quantum computer follows to run an algorithm.",
+      "The work focused on simulations for fusion energy, chemistry and enzymes, with drug design as one long-term goal. The authors say the method is not tied to these areas. They are open-sourcing their Lean library, the problem specifications and the verified solutions on GitHub."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Large quantum circuits cannot be tested on classical computers or on today's small quantum processors, so they have to be proved correct mathematically. The agent teams proved each result in Lean, a formal theorem prover, using a new open-source Lean library for quantum algorithms built for this project.",
+      "Each problem went to separate, independent agent teams. Their ideas had to pass verification in Lean before they entered a shared notebook. Every four hours, agents from each team met at a virtual conference to trade, debate and compare ideas. As the teams produced better ideas, the computational cost of the circuits fell until the experiment ended.",
+      "The researchers set the direction by choosing the problems and supervising progress. The authors credit the results to two things together: their own knowledge of quantum algorithms and the way they set up the agent teams."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Even with these improvements, running the algorithms in scientific simulations would still need more computing resources than the first error-corrected quantum computers are likely to have. The team calls the gains significant but does not claim they bring these applications within reach of near-term hardware. They suggest the same approach could speed up other parts of quantum computing research and science more broadly."
+     ]
+    }
+   ],
+   "points": [
+    "Teams of Gemini 4 agents improved well-known quantum algorithms",
+    "Every idea was proved in Lean before entering a shared notebook",
+    "Agent teams met every four hours at a virtual conference to swap ideas",
+    "The Lean library, problem specs and verified solutions are being open-sourced",
+    "The circuits still need more resources than early error-corrected machines will have"
+   ],
+   "ideas": [
+    "Run several independent agent teams on one optimization problem and merge their verified results on a fixed schedule.",
+    "Use the open-sourced Lean problem specifications as a benchmark for your own theorem-proving agent.",
+    "Gate a shared agent scratchpad behind a verifier so unproven claims never reach other agents."
+   ],
+   "source": "Google DeepMind",
+   "org": null,
+   "url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/",
+   "hf": null,
+   "image": null,
+   "published": "2026-11-23"
+  },
+  {
+   "title": "Maco-RL: training one agent across many task domains with reinforcement learning",
+   "summary": "Maco-RL trains a single agent policy across several domains with mixed-task reinforcement learning, instead of training separate specialists and distilling them into one model. It uses a quota-based scheduler for asynchronous rollouts and a three-buffer sampling scheme to decide where rollout compute goes. On five benchmarks it raises Qwen3.5-27B from 43.6 to 60.1.",
+   "why": "Teams post-training agents get a recipe for adding new domains to one policy without a separate distillation stage.",
+   "idea": "Split your RL replay data into unsolved, emerging and mastered buckets and sample from each on purpose instead of uniformly.",
+   "tags": [
+    "reinforcement learning",
+    "agents",
+    "paper"
+   ],
+   "slug": "maco-rl-mixed-task-rl",
+   "deck": "A scheduler and a three-buffer sampler make it practical to train one agent policy across many domains with RL.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Several recent agent post-training pipelines train domain specialists separately with RL and then merge them through on-policy distillation. Mixed-task RL (MixRL) instead trains one shared policy across domains directly. The authors of Maco-RL, from the Chinese Academy of Sciences' Institute of Automation and Huawei, study how to scale that approach.",
+      "They name three problems: keeping mixed-task learning stable and efficient, deciding where rollout compute goes, and adding new domains over time. Tasks that differ a lot can have very different reward distributions and can push the optimization in conflicting directions."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "First, a quota-based scheduler manages asynchronous rollouts across task domains. It mixes tasks within each batch to balance each domain's contribution to the gradient and to reduce off-policy effects.",
+      "Second, Tri-Buffer Sampling (TBS) splits samples by how well the model already handles them. A Frontier Buffer holds unsolved instances to keep exploration going. A Reinforcement Buffer consolidates capabilities that are just emerging. A History Buffer keeps earlier capabilities from being lost.",
+      "The training tasks include environments named Claw-Anything, SWE, TMax and CodeWorld. Evaluation covers Claw-Anything, Claw-Eval, Terminal-Bench 2.1, FeatureBench 1.1 and SWE-bench Verified. The paper also documents patterns of reward hacking and the safeguards it added to the environments and grading."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across five benchmarks, Maco-RL raises Qwen3.5-27B's overall score from 43.6 to 54.2, then to 60.1 after continual domain expansion. That reaches the level of Qwen3.8-27B, and applying Maco-RL to Qwen3.8-27B adds another 5.7 points. The authors also report that Maco-RL beats single-task RL while using less compute for policy updates."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper gives sections to reward hacking and to grading weaknesses that forced repeated fixes. Anyone reproducing the method should expect to spend real effort keeping environments and graders strict."
+     ]
+    }
+   ],
+   "points": [
+    "Trains one shared agent policy across domains with no distillation stage",
+    "A quota-based async scheduler balances gradient contributions across tasks",
+    "Tri-Buffer Sampling splits data into frontier, reinforcement and history buffers",
+    "Qwen3.5-27B goes from 43.6 to 54.2, then 60.1 with continual expansion",
+    "Beats single-task RL while using less compute for policy updates"
+   ],
+   "ideas": [
+    "Add per-domain quotas to your RL batch builder so one environment cannot dominate the updates.",
+    "Keep a history buffer of solved tasks in agent RL runs to check for capability regressions.",
+    "Audit your agent RL graders for reward hacking before scaling up runs."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2611.34703",
+   "hf": "https://huggingface.co/papers/2611.34703",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34703.png",
+   "published": "2026-11-26"
+  },
+  {
+   "title": "Generating 10-second videos with sound on AWS Trainium3 with LTX-2.5",
+   "summary": "A Hugging Face engineer got Lightricks' LTX-2.5 running on a Trainium3 machine and built a small tool that turns a JSON storyboard into a short film. After tensor parallelism, sequence parallelism and host-side fixes, a 10-second clip with sound took 22 to 23 seconds on half the machine.",
+   "why": "It is a detailed account of what it takes to move a diffusers pipeline from CUDA to a different accelerator, and of where the time actually goes.",
+   "idea": "Write your video prompts as a JSON storyboard and chain shots through shared frames so a subject stays consistent from shot to shot.",
+   "tags": [
+    "video generation",
+    "inference",
+    "Trainium"
+   ],
+   "slug": "trainium3-ltx-video",
+   "deck": "Going from 5 minutes 20 seconds to about 22 seconds per clip mostly meant fixing the host, not the accelerator.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Through a partnership with AWS, Hugging Face had a month of access to a Trainium3 machine (trn3.48xlarge, 64 NeuronCores) to test models. With five days left, one engineer tried video generation with LTX-2.5 from Lightricks, which generates video and sound together.",
+      "There were two goals. The first was to make short films from a script with diffusers, not just simple example clips. The second was to approach the speed of LTX's own online API, which LTX says renders a 10-second 1080p clip in 23.7 seconds."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "A film is a JSON list of shots. Each shot has a name, a long prompt covering style, subject, motion, camera, light and sound, and an optional seed. Shots are chained with two keys: \"to\" makes a shot end on the first frames of another shot, and \"from\" makes a shot start from another shot's last frames. Prompts alone do not keep a subject consistent between shots, so this chaining is the core of the tool.",
+      "Three diffusers pipelines share the model: LTX2Pipeline for shots from a prompt, LTX2ConditionPipeline for shots tied to frames of another shot, and LTX2LatentUpsamplePipeline, which upscales latents by 2x. They follow the model card's two-stage recipe of 8 steps, then upscaling, then 3 final steps. The film logic on top is about 160 lines of Python, and the code is in dacorvo/video-generation.",
+      "Out of the box, the transformer did not fit on one NeuronCore and diffusers had no plan to split it. The fix took a tensor-parallel plan with a per-rank attention processor, then sequence parallelism across more cores, then host-side work. The text encoder runs on the CPUs, with the pipeline pinned to the host and the transformer's inputs and outputs moved to and from the cores."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The first working version, with the transformer split over 4 cores, took about 5 minutes 20 seconds per 10-second clip, and the NeuronCores were computing for only about 45 seconds of that. The final setup makes a 10-second clip with sound at 2048x1024 in 22 to 23 seconds once the models are loaded, on half the machine. That is about a second faster than LTX's stated API time. LTX also claims 6.8 seconds for a 10-second 720p clip on four B200 GPUs, without saying how it was measured."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The author found no well-documented CUDA figure to compare against, so the main comparison is with LTX's API, which runs at a different resolution. The times exclude model loading, and the optimization was done in a few days."
+     ]
+    }
+   ],
+   "points": [
+    "Hardware: trn3.48xlarge with 64 NeuronCores, using half the machine",
+    "The first port took ~5m20s per clip with only ~45s of compute on the cores",
+    "Final: 22 to 23 s for a 10 s clip with sound at 2048x1024, after loading",
+    "Shots are chained with \"to\" and \"from\" frame keys in a JSON film file",
+    "The biggest end-to-end savings came from the host, not the device"
+   ],
+   "ideas": [
+    "Profile how long your accelerator is actually busy compared with wall-clock time before optimizing kernels.",
+    "Reuse the dacorvo/video-generation film format to draft storyboards for product demos.",
+    "Try the pose-to-pose method: generate the key shot first, then condition the shots before and after it on its frames."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/video-trainium3",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/video-trainium3/thumbnail.jpg",
+   "published": "2026-11-27"
+  },
+  {
+   "title": "Amateur astronomers use Codex and Astra to find exoplanet candidates",
+   "summary": "Two amateur astronomers used OpenAI's Codex and Astra to build their own searches for planet transits in public NASA Kepler and TESS data. One search flagged more than 200 signals, and a SETI Institute astronomer independently found two of them. The other turned up 49 candidates, and one has gone to TESS researchers for review.",
+   "why": "It shows coding agents putting published scientific methods together into working pipelines that experts can then check.",
+   "idea": "Use a coding agent to turn several published detection methods into one search program, and check it by confirming it finds known positives.",
+   "tags": [
+    "agents",
+    "science",
+    "Codex"
+   ],
+   "slug": "exoplanets-codex-astra",
+   "deck": "Agents built search pipelines over public telescope data, and professional astronomers are now checking the results.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Astronomers have confirmed more than 6,400 planets outside our solar system since the first ones were announced in 1992, and amateurs have long helped. Two of them, working separately, used OpenAI tools to search public telescope data.",
+      "Kevin Bond, an engineer at OpenAI, used Codex to search observations of about 100,000 stars from the Kepler telescope, which ran from 2009 to 2018. Ethan Byrd, founder of the email infrastructure start-up Primitive, tried several models before choosing Astra to analyze data on about 19 million stars."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "When a planet passes in front of its star as seen from Earth, it blocks a little light. On a light curve, a graph of brightness over time, that shows up as a dip. If the dip repeats at regular intervals, it may be a planet. Searching thousands of stars for that pattern is partly a coding problem.",
+      "Bond used Codex to compare published methods for finding faint repeating dips, combine them into one program and test whether code changes improved the search. One agent scanned light curves for promising signals, and a second ran more detailed checks on what the first one flagged.",
+      "Byrd had Astra design two searches, one broad and one focused on habitable zones. He then asked it to review published methods, build the search software and run first checks on promising signals, using TESS and other public archives."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Bond's search flagged more than 200 signals, including 10 from already confirmed planets, which gave him confidence in the program. KIC 5689121, a cool star about half the size of the sun, showed a dip every 13.8 days, which suggests a planet about 2.4 times Earth's diameter. KIC 6691030 showed a dip every 4.8 days, consistent with a planet smaller than Neptune. A SETI Institute astronomer found both signals independently. Byrd's first pass produced 49 candidates. One is awaiting analysis by TESS researchers, two more are waiting to be submitted, and his search is still running."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "None of these are confirmed planets. Two stars passing in front of each other, or even a temperature change aboard the telescope, can produce a similar dip. Confirming what causes the signals could take months or years."
+     ]
+    }
+   ],
+   "points": [
+    "Codex searched about 100,000 Kepler stars and flagged 200+ signals, including 10 known planets",
+    "A SETI Institute astronomer independently found two of Bond's signals",
+    "Astra-built searches over about 19 million stars produced 49 candidates",
+    "One candidate is with TESS researchers for further analysis",
+    "Eclipsing binary stars and instrument effects can mimic transits"
+   ],
+   "ideas": [
+    "Build a two-agent pipeline where one agent screens data broadly and a second runs detailed checks on what it flags.",
+    "Seed any detection pipeline with known positives as a sanity test before trusting new hits.",
+    "Run a light-curve transit search on public Kepler data as a weekend project to learn agent-driven analysis."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/318YLaAKlMKQFzOdMutjeX/8b6e4e516fd1a7894c97318838f43a0f/searching-for-distant-planets-with-astra-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-11-24"
+  },
+  {
+   "title": "A public llama.cpp benchmark dashboard for AMD Ryzen and Radeon",
+   "summary": "ggml-org launched a dashboard on Hugging Face that tracks llama.cpp prompt-processing and text-generation speed across builds, models and quantizations on AMD hardware. The benchmarks run weekly, and all raw results are in a public storage bucket.",
+   "why": "Teams running local inference on AMD now have an ongoing, reproducible baseline to compare builds and quantizations against.",
+   "idea": "Pull the JSONL results from the public bucket and compare them with your own llama-bench runs to spot regressions on your machine.",
+   "tags": [
+    "local inference",
+    "llama.cpp",
+    "benchmarks"
+   ],
+   "slug": "llama-cpp-amd-benchmark-dashboard",
+   "deck": "Weekly llama-bench runs on two Radeon GPUs, with every result published as open data.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The llama.cpp x AMD Benchmark dashboard is now on Hugging Face. You pick hardware, a model and a llama.cpp build, compare quantizations and follow performance over time. Local inference speed changes as models, kernels and builds change, and the goal is to make those changes easy for any AMD developer to inspect.",
+      "The current hardware options are the Radeon 8060S (gfx1151) and the Radeon AI Pro R9700S (gfx1201). The AMD team provided test infrastructure and helped validate the setup."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmarks test the prebuilt binaries distributed through llama-install.sh, the build and install project behind llama.app. Public workflows for gfx1151 and gfx1201 run weekly. They use the llama-bench tool with Flash Attention both on and off, with 10 repetitions per configuration.",
+      "There are two standard tests, both measured in tokens per second and both starting at context depth zero. PP512 processes 512 input tokens without generating any. TG128 generates 128 tokens with no existing context. The chart shows mean throughput, and a Context scaling tab shows generation speed as the context grows.",
+      "The models currently include Inkling 2 Mini, Qwen, Gemma, gpt-oss and LFM, covering dense and mixture-of-experts architectures. Formats include Q4_K_M, Q8_0, other quantizations, BF16 and F16. The dashboard reads from the public ggml-org/install.sh-benches-data bucket, using the path <build>/<hardware>/<model>/<quant>.jsonl."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Only two AMD GPUs are covered so far. A community commenter asked for the Radeon RX 7900 XTX (gfx1100), noting it has no ongoing public llama.cpp baseline. The team is asking which models and workloads people want added."
+     ]
+    }
+   ],
+   "points": [
+    "Covers Radeon 8060S (gfx1151) and Radeon AI Pro R9700S (gfx1201)",
+    "Weekly llama-bench runs, Flash Attention on and off, 10 repetitions each",
+    "PP512 and TG128 tests, plus a context-scaling view",
+    "Raw JSONL results live in a public Hugging Face storage bucket",
+    "Models include Inkling 2 Mini, Qwen, Gemma, gpt-oss and LFM"
+   ],
+   "ideas": [
+    "Script a nightly comparison between your local llama-bench output and the published JSONL for the same build.",
+    "Use the dashboard data to choose between Q4_K_M and Q8_0 for a model on your target AMD GPU.",
+    "Chart token-generation speed against context depth for your workload using the context-scaling results."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/67289c93ff90038d9a6e5675/tbIvyMSISXCm64WYP3atl.png",
+   "published": "2026-11-26"
+  },
+  {
+   "title": "Mass Spec Skills for Google Antigravity: turning spectra into molecules",
+   "summary": "Google DeepMind released Mass Spec Skills, a set of domain skills for its Antigravity agent platform that helps scientists interpret tandem mass spectra. The skills pair Gemini's chemical reasoning with established mass spectrometry tools and public chemical databases. DeepMind says they match frontier-level retrieval accuracy even with a lightweight model.",
+   "why": "It shows packaged domain skills and existing tools letting a small model match a frontier model on a specialist task.",
+   "idea": "Wrap an expert's multi-step workflow in your own field as agent skills that call existing open tools, then test it with a smaller model.",
+   "tags": [
+    "agent skills",
+    "chemistry",
+    "Gemini"
+   ],
+   "slug": "mass-spec-skills-antigravity",
+   "deck": "An agent works through the analytical chemist's standard steps for each spectrum, at a scale manual work cannot match.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Blood, soil and plant samples contain many small molecules, such as nutrients, hormones, drugs, pollutants and bioactive compounds. A modern mass spectrometer can detect tens of thousands of molecular signals in a single drop of sample extract. In tandem mass spectrometry (MS/MS), it also measures the fragments those molecules break into. None of this directly reveals a molecule's structure.",
+      "The standard approach is to match each spectrum against reference spectra. Even after a decade of growing libraries, that annotates about 5% of measured spectra on average, and about 10% for human samples. The rest has been called the \"dark matter\" of mass spectrometry. DeepMind built Mass Spec Skills with analytical chemists, using tools developed by the community."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Many unannotated molecules already appear in public chemical databases, but nobody has recorded their spectra, so there is nothing to match against. Chemists handle this with a known workflow: check reference libraries, work out the molecular formula, pull candidate structures from chemical databases, and test each candidate against the observed fragment peaks.",
+      "The tools for every step are openly available, but doing the full process by hand takes an expert a lot of time per spectrum, and one study can produce thousands of spectra. Mass Spec Skills lets Gemini run those established tools and query public databases for the user, and lays out the chemical evidence behind each identification."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Reference matching annotates about 5% of spectra on average and about 10% for human samples. DeepMind says the skills reach frontier-level retrieval accuracy even with a lightweight model."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The approach depends on the candidate molecule already being in a public chemical database. It also relies on the accuracy of the existing tools it runs."
+     ]
+    }
+   ],
+   "points": [
+    "Spectral library search annotates only about 5% of spectra, or 10% for human samples",
+    "The skills run open mass spectrometry tools and query public chemical databases",
+    "Built with analytical chemists using community-developed tools",
+    "Matches frontier-level retrieval accuracy with a lightweight model"
+   ],
+   "ideas": [
+    "Turn a manual expert checklist into an agent skill that runs each step's tool and records the evidence.",
+    "Benchmark a small model with domain skills against a large model without them on your own retrieval task.",
+    "Add an evidence summary to an agent's output so reviewers can check every candidate it rejected."
+   ],
+   "source": "Google DeepMind",
+   "org": null,
+   "url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/",
+   "hf": null,
+   "image": null,
+   "published": "2026-11-24"
+  },
+  {
+   "title": "LightDecision-1: scoring many action options in one forward pass",
+   "summary": "LightDecision-1 is a family of 4B and 27B multimodal models that output a probability distribution over a variable set of natural-language options in one forward pass. A permutation-equivariant head compares the options jointly, so reordering them does not change their probabilities. The 27B model leads strong baselines on GameWorld and EmbodiedBench-Habitat.",
+   "why": "Agents choosing among hundreds of actions get fast, order-independent and calibrated choices without generating free text.",
+   "idea": "Replace prompt-and-parse action selection in a visual agent with a model that directly scores a list of candidate actions.",
+   "tags": [
+    "agents",
+    "multimodal",
+    "paper"
+   ],
+   "slug": "lightdecision-1",
+   "deck": "Each option gets its own branch off a shared visual prefix, and an attention head compares them regardless of order.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A visual agent has to look at a scene and decide quickly at every step. Researchers led by The Chinese University of Hong Kong point to three problems with existing System-1 decision models. Reusing vocabulary tokens to score options can disrupt visual-semantic representations. Putting all options in one sequence makes the result depend on their order, while scoring them separately stops the model from comparing them. And long option lists strain the context window.",
+      "LightDecision-1 comes in 4B and 27B sizes, and the options can describe either actions or answers."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The backbone encodes the visual state and the query once, then reuses that cached prefix across parallel branches, one per option. A decision head projects the hidden states into a decision space. Two layers of bidirectional attention let each option see the others regardless of order, which handles cases like a \"none of these\" option. A shared bilinear readout then scores each option against the query.",
+      "Post-training has two stages. Supervised fine-tuning with cross-entropy, mostly on hard labels, sets up the decision format. Then reinforcement learning for calibrated decisions (RLCD) emphasizes soft labels. It scores all options in one pass and combines exact gradients with unbiased estimates from sampled binary feedback, sampling several options in parallel."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The 27B model reaches 41.33% progress on GameWorld and 48.67% success on EmbodiedBench-Habitat, 5.3 and 1.3 points above the strongest baselines. The authors also report sub-second latency, better calibration, order invariance and scaling to larger action sets."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The model is built for fast System-1 decisions over options someone has already supplied. It scores candidates rather than inventing new actions, so the quality of the option list still matters."
+     ]
+    }
+   ],
+   "points": [
+    "4B and 27B models score variable-size option sets in one forward pass",
+    "A permutation-equivariant head makes probabilities independent of option order",
+    "Two-stage post-training: SFT, then RL for calibrated decisions (RLCD)",
+    "27B: 41.33% on GameWorld and 48.67% on EmbodiedBench-Habitat",
+    "Options are processed in parallel from a cached multimodal prefix"
+   ],
+   "ideas": [
+    "Test your current agent's action picker for order sensitivity by shuffling the candidate list.",
+    "Cache a shared multimodal prefix and branch per candidate to speed up reranking.",
+    "Use calibrated option probabilities to decide when an agent should defer to a slower planner."
+   ],
+   "source": "Paper",
+   "org": "The Chinese University of Hong Kong",
+   "url": "https://arxiv.org/abs/2611.37375",
+   "hf": "https://huggingface.co/papers/2611.37375",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.37375.png",
+   "published": "2026-11-27"
+  },
+  {
+   "title": "CameraLogBench: multimodal models struggle to identify a camera's Log curve",
+   "summary": "MediaStorm released CameraLogBench, a benchmark built from professional footage that asks multimodal models to identify which vendor Log curve a clip was shot with when the metadata is missing. Across 11 models, accuracy on real footage barely beats always guessing the most common curve. When the correct option is removed, the models almost never abstain.",
+   "why": "It is a clear example of models leaning on priors instead of measuring pixels, which matters for anyone putting vision models into production workflows.",
+   "idea": "Add a remove-the-right-answer probe to your own multiple-choice evals to catch models guessing from priors.",
+   "tags": [
+    "benchmark",
+    "vision",
+    "paper"
+   ],
+   "slug": "cameralogbench",
+   "deck": "Giving models the vendor specification helps on calibrated charts but hardly at all on real images.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Cameras record Log footage by compressing a wide range of scene light into code values using a vendor-defined curve, such as Sony S-Log3 or ARRI LogC3. Color can only be restored correctly once the curve is known. The curve is stored only in file metadata, which is easily lost in transcoding and handoffs between teams. Choosing the wrong curve raises no error but shifts the tones and colors of the whole clip.",
+      "CameraLogBench is the first subset of MediaStormBench, which turns steps of the production company's daily work into evaluation tasks. It is built on professionally shot footage, and the dataset is on Hugging Face."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Models must identify the curve from the image alone. A probe removes the correct option to expose guessing. Because each curve is defined by a published vendor formula, the authors build four controls from one implementation of those formulas: graded negatives, synthetic frames of identical scenes, in-context specification digests, and a training-free formula baseline. Together they separate semantic priors from actual photometric measurement."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In one example frame with a median 10-bit code value of 429, decoding it as Apple Log puts it 0.9 stops below a standard gray card, while ARRI LogC4 puts it 2.3 stops above, a 3.2-stop gap (about 9x in scene light). Each of the 12 productions collected mixes 2 to 4 curves. Across 11 models, accuracy on real footage barely exceeds always guessing the most frequent curve."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The task is hard by nature, because vendor curves sit close together in code value and interact with unknown exposure. Supplying the specification sharply improves results on calibrated charts but barely helps on natural images without a photometric reference. That leaves a clear gap between reading a specification and measuring pixels."
+     ]
+    }
+   ],
+   "points": [
+    "Task: identify a camera's Log curve from the image, with no metadata",
+    "11 models barely beat always guessing the most frequent curve",
+    "With the correct answer removed, models almost never abstain",
+    "Spec digests help on calibrated charts, not on natural footage",
+    "Each of 12 real productions mixes 2 to 4 curves"
+   ],
+   "ideas": [
+    "Compare a formula-based baseline with a vision model on your own measurement-heavy task before trusting the model.",
+    "Build eval controls with synthetic inputs where you know the ground-truth physics exactly.",
+    "Add an abstain option and measure how often your model uses it when no answer is correct."
+   ],
+   "source": "Paper",
+   "org": "MediaStorm Tech",
+   "url": "https://arxiv.org/abs/2611.32172",
+   "hf": "https://huggingface.co/papers/2611.32172",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.32172.png",
+   "published": "2026-11-24"
+  }
+ ]
+}
