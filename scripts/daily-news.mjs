@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/news");
 const UA = { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" };
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date().toLocaleDateString("en-CA");
 const DAY = 864e5;
 const recent = (d, days) => d && Date.now() - new Date(d).getTime() < days * DAY;
 
@@ -59,19 +59,18 @@ async function papers() {
 /* Abre a página de cada notícia: imagem oficial e o texto real, para o resumo não ficar só no título. */
 async function enrich(items) {
   for (const i of items) {
-    if (i.source === "Paper") continue;
-    const html = await get(i.url);
+    const html = await get(i.source === "Paper" ? i.url.replace("/abs/", "/html/") : i.url);
     if (!html) continue;
-    i.image ??= meta(html, "og:image")?.replace(/&amp;/g, "&") ?? null;
+    if (i.source !== "Paper") i.image ??= meta(html, "og:image")?.replace(/&amp;/g, "&") ?? null;
     const body = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1])).filter((t) => t.length > 60).join(" ");
-    i.text = [decode(meta(html, "og:description") || ""), i.text, body].filter(Boolean).join(" ").slice(0, 2500);
+    i.text = [i.source === "Paper" ? "" : decode(meta(html, "og:description") || ""), i.text, body].filter(Boolean).join(" ").slice(0, 7000);
   }
   return items;
 }
 
 function ask(prompt) {
   if (process.env.ANTHROPIC_API_KEY) {
-    const body = JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 8000, messages: [{ role: "user", content: prompt }] });
+    const body = JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 32000, messages: [{ role: "user", content: prompt }] });
     const res = execFileSync("curl", ["-s", "https://api.anthropic.com/v1/messages", "-H", `x-api-key: ${process.env.ANTHROPIC_API_KEY}`, "-H", "anthropic-version: 2023-06-01", "-H", "content-type: application/json", "-d", "@-"], { input: body, maxBuffer: 1e8 }).toString();
     return JSON.parse(res).content[0].text;
   }
@@ -93,11 +92,21 @@ Return ONLY a JSON object, no prose, no code fences:
       "summary": "2 to 3 plain sentences: what it is",
       "why": "1 sentence: why it matters for engineers",
       "idea": "1 sentence: a concrete thing an engineer could build or try with it",
-      "tags": ["1 to 3 short tags"]
+      "tags": ["1 to 3 short tags"],
+      "slug": "short-url-slug",
+      "deck": "1 sentence standfirst under the title",
+      "sections": [
+        { "h": "What happened", "p": ["2 to 3 paragraphs"] },
+        { "h": "How it works", "p": ["2 to 3 paragraphs on the method or product, with the concrete details from the text"] },
+        { "h": "The numbers", "p": ["1 to 2 paragraphs with results and figures from the text; omit this section if there are none"] },
+        { "h": "Limits and open questions", "p": ["1 paragraph, only what the text supports"] }
+      ],
+      "points": ["3 to 5 key facts, one line each"],
+      "ideas": ["3 concrete things an engineer could build or try, one sentence each"]
     }
   ]
 }
-Order items by importance. Plain, direct English. No em dashes. No hype words like "revolutionary" or "game-changing".
+Order items by importance. Each item is a full article of 400 to 700 words, like a clear tech blog post, built only from the text of that item. Plain, direct English. No em dashes. No hype words like "revolutionary" or "game-changing".
 
 ITEMS:
 ${JSON.stringify(items.map((x, id) => ({ id, source: x.source, title: x.title, org: x.org, text: x.text })), null, 1)}`;

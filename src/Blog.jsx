@@ -42,7 +42,8 @@ function Img({ i, className = "" }) {
 function Links({ i }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-bg hover:opacity-85">{i.source === "Paper" ? "Read the paper" : "Official source"} <Arrow /></a>
+      {i.href && <a href={i.href} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-bg hover:opacity-85">Read the full story →</a>}
+      <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-4 py-2 text-[13px] hover:border-ink/25">{i.source === "Paper" ? "Paper on arXiv" : "Official source"} <Arrow /></a>
       {i.hf && <a href={i.hf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-4 py-2 text-[13px] hover:border-ink/25">Discussion <Arrow /></a>}
     </div>
   );
@@ -66,12 +67,12 @@ function Notes({ i, compact = false }) {
 function Lead({ i }) {
   return (
     <motion.article initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.15 }} className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-      <a href={i.url} target="_blank" rel="noreferrer" className="group block self-start overflow-hidden rounded-2xl border border-line bg-card">
+      <a href={i.href} className="group block self-start overflow-hidden rounded-2xl border border-line bg-card">
         <Img i={i} className="aspect-[16/10] w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03]" />
       </a>
       <div className="flex flex-col">
         <Source i={i} />
-        <h2 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[36px]">{i.title}</h2>
+        <h2 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[36px]"><a href={i.href} className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h2>
         <p className="mt-4 text-[16.5px] leading-relaxed text-mute">{i.summary}</p>
         <div className="mt-6"><Notes i={i} /></div>
         <div className="mt-6"><Links i={i} /></div>
@@ -84,11 +85,11 @@ function Story({ i, n }) {
   const [open, setOpen] = useState(false);
   return (
     <motion.article layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.25 + n * 0.06 }} className="flex flex-col">
-      <a href={i.url} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-2xl border border-line bg-card">
+      <a href={i.href} className="group block overflow-hidden rounded-2xl border border-line bg-card">
         <Img i={i} className="aspect-[16/10] w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]" />
       </a>
       <div className="mt-5 flex items-center justify-between"><Source i={i} /><span className="font-mono text-[12px] text-mute">{String(n + 2).padStart(2, "0")}</span></div>
-      <h3 className="mt-2.5 text-[20px] font-semibold leading-snug tracking-[-0.01em]"><a href={i.url} target="_blank" rel="noreferrer" className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h3>
+      <h3 className="mt-2.5 text-[20px] font-semibold leading-snug tracking-[-0.01em]"><a href={i.href} className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h3>
       <p className="mt-2.5 text-[15px] leading-relaxed text-mute">{i.summary}</p>
       <button onClick={() => setOpen(!open)} className="mt-4 self-start text-[13px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink">{open ? "Hide notes" : "Why it matters · Try this"}</button>
       <AnimatePresence initial={false}>
@@ -144,8 +145,94 @@ function Archive({ index, current }) {
   );
 }
 
+function Foot() {
+  return (
+    <footer className="mt-24 bg-[#141413] text-[#faf9f5]">
+        <div className={`${W} grid gap-8 py-16 sm:grid-cols-[1fr_auto] sm:items-end`}>
+          <div>
+            <p className="text-[28px] font-bold">K{"\\"}</p>
+            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/55">Daily AI is an automation I built: it reads official sources every morning, picks what matters to engineers and publishes here. Built by Kevin Matos, full stack and AI engineer moving to Dublin.</p>
+          </div>
+          <div className="flex gap-5 text-[14px] text-white/60">
+            <a href="/kevin/" className="hover:text-white">Portfolio</a>
+            <a href={LINKS.github} target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a>
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="hover:text-white">LinkedIn</a>
+          </div>
+        </div>
+      </footer>
+  );
+}
+
+function Article({ i, ed }) {
+  const others = ed.items.filter((x) => x !== i).slice(0, 3);
+  return (
+    <main className="pb-10 pt-28 sm:pt-32">
+      <motion.header initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }} className="mx-auto max-w-[860px] px-5">
+        <a href={`${BASE}/${ed.date}`} className="text-[14px] text-mute hover:text-ink">← Daily AI · {fmt(ed.date, { day: "numeric", month: "long" })}</a>
+        <div className="mt-8"><Source i={i} /></div>
+        <h1 className="mt-4 text-[36px] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[54px]">{i.title}</h1>
+        {i.deck && <p className="mt-5 font-serif text-[21px] leading-snug text-mute sm:text-[24px]">{i.deck}</p>}
+        <div className="mt-6 flex flex-wrap gap-1.5">{i.tags?.map((t) => <span key={t} className="rounded-full border border-line bg-card px-3 py-1 text-[12.5px]">{t}</span>)}</div>
+      </motion.header>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 }} className="mx-auto mt-10 max-w-[1100px] px-5">
+        <div className="overflow-hidden rounded-2xl border border-line bg-card"><Img i={i} className="aspect-[16/8] w-full" /></div>
+      </motion.div>
+
+      <div className="mx-auto mt-14 grid max-w-[1100px] gap-12 px-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <article className="min-w-0 text-[18px] leading-[1.75] text-[#2b2a27]">
+          {i.sections.map((sec) => (
+            <section key={sec.h} className="mt-14 first:mt-0">
+              <h2 className="text-[24px] font-semibold tracking-[-0.015em] text-ink">{sec.h}</h2>
+              {sec.p.map((t) => <p key={t} className="mt-5">{t}</p>)}
+            </section>
+          ))}
+          <section className="mt-14 rounded-2xl border border-clay/30 bg-clay/[0.06] p-6 sm:p-8">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-clay">Ideas to try</p>
+            <ol className="mt-4 space-y-4">
+              {i.ideas?.map((t, n) => <li key={t} className="grid grid-cols-[28px_1fr] text-[16.5px] leading-relaxed"><span className="font-mono text-[13px] leading-[1.9] text-clay">{String(n + 1).padStart(2, "0")}</span>{t}</li>)}
+            </ol>
+          </section>
+          <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-8">
+            <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-bg hover:opacity-85">{i.source === "Paper" ? "Read the paper on arXiv" : "Read the official source"} <Arrow /></a>
+            {i.hf && <a href={i.hf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line px-5 py-2.5 text-[14px] hover:border-ink/25">Discussion <Arrow /></a>}
+          </div>
+          <p className="mt-6 text-[13px] leading-relaxed text-mute">Written with Claude from the original source and published automatically. Facts come from the source; check it before quoting.</p>
+        </article>
+        <aside className="space-y-6 self-start lg:sticky lg:top-24">
+          <div className="rounded-2xl bg-card p-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">Key points</p>
+            <ul className="mt-4 space-y-3 text-[14.5px] leading-relaxed">{i.points?.map((t) => <li key={t} className="relative pl-4 before:absolute before:left-0 before:top-[0.6em] before:size-1.5 before:rounded-full before:bg-ink">{t}</li>)}</ul>
+          </div>
+          <div className="rounded-2xl border border-line p-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">Why it matters</p>
+            <p className="mt-3 text-[14.5px] leading-relaxed">{i.why}</p>
+          </div>
+        </aside>
+      </div>
+
+      {others.length > 0 && (
+        <section className={`${W} mt-28`}>
+          <div className="flex items-end justify-between border-t border-line pt-10">
+            <h2 className="text-[26px] tracking-[-0.015em]"><span className="font-semibold">Also today.</span></h2>
+            <a href={`${BASE}/${ed.date}`} className="text-[14px] text-mute hover:text-ink">Full edition →</a>
+          </div>
+          <div className="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-3">
+            {others.map((x) => (
+              <a key={x.url} href={x.href} className="group block">
+                <div className="overflow-hidden rounded-2xl border border-line bg-card"><Img i={x} className="aspect-[16/10] w-full transition-transform duration-[1.2s] group-hover:scale-[1.04]" /></div>
+                <div className="mt-4"><Source i={x} /></div>
+                <h3 className="mt-2 text-[19px] font-semibold leading-snug group-hover:underline group-hover:decoration-clay group-hover:decoration-2 group-hover:underline-offset-4">{x.title}</h3>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
+
 export default function Blog() {
-  const want = location.pathname.match(/\/blog\/(\d{4}-\d{2}-\d{2})/)?.[1];
+  const [, want, slug] = location.pathname.match(/\/blog\/(\d{4}-\d{2}-\d{2})(?:\/([^/]+))?/) ?? [];
   const [index, setIndex] = useState(null);
   const [ed, setEd] = useState(null);
   const [tab, setTab] = useState("All");
@@ -153,7 +240,7 @@ export default function Blog() {
     fetch("/kevin/news/index.json", { cache: "no-cache" }).then((r) => r.json()).then((idx) => {
       setIndex(idx);
       const d = want && idx.some((e) => e.date === want) ? want : idx[0]?.date;
-      if (d) fetch(`/kevin/news/${d}.json`).then((r) => r.json()).then(setEd);
+      if (d) fetch(`/kevin/news/${d}.json`).then((r) => r.json()).then((e) => setEd({ ...e, items: e.items.map((i) => ({ ...i, href: i.slug && i.sections ? `${BASE}/${e.date}/${i.slug}` : i.url })) }));
     }).catch(() => setIndex([]));
   }, [want]);
   useEffect(() => {
@@ -162,6 +249,9 @@ export default function Blog() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", ed.headline);
   }, [ed]);
 
+  const story = ed && slug ? ed.items.find((i) => i.slug === slug) : null;
+  useEffect(() => { if (story) { document.title = `${story.title} | Daily AI`; scrollTo(0, 0); } }, [story]);
+  if (story) return <><Top /><Article i={story} ed={ed} /><Foot /></>;
   const no = index ? index.length - index.findIndex((e) => e.date === ed?.date) : 0;
   const tabs = ed ? ["All", ...new Set(ed.items.map((i) => i.source))] : [];
   const items = ed ? ed.items.filter((i) => tab === "All" || i.source === tab) : [];
@@ -207,19 +297,7 @@ export default function Blog() {
           </>
         )}
       </main>
-      <footer className="mt-24 bg-[#141413] text-[#faf9f5]">
-        <div className={`${W} grid gap-8 py-16 sm:grid-cols-[1fr_auto] sm:items-end`}>
-          <div>
-            <p className="text-[28px] font-bold">K{"\\"}</p>
-            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/55">Daily AI is an automation I built: it reads official sources every morning, picks what matters to engineers and publishes here. Built by Kevin Matos, full stack and AI engineer moving to Dublin.</p>
-          </div>
-          <div className="flex gap-5 text-[14px] text-white/60">
-            <a href="/kevin/" className="hover:text-white">Portfolio</a>
-            <a href={LINKS.github} target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="hover:text-white">LinkedIn</a>
-          </div>
-        </div>
-      </footer>
+      <Foot />
     </>
   );
 }

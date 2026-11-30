@@ -1,17 +1,55 @@
 {
  "date": "2026-11-29",
- "headline": "OpenAI and Cisco open-source Shirudo to shield unpatched Linux systems",
- "intro": "Today's edition covers agent infrastructure in production: live patching shields for Linux, a coding-agent platform running across 15,000 repositories, and practical guides for multi-agent training and local inference. Four papers look at coding agents as visual reasoners, cross-platform computer-use benchmarks, stable linear attention and how much forecasting leaderboards can actually tell apart.",
+ "headline": "OpenAI and Cisco open-source Shirudo to shield Linux while patches land",
+ "intro": "Today's edition covers tools for running AI work in production: a Linux runtime that blocks exploits without restarts, an internal platform that runs coding agents across 15,000 repositories, and a faster open document parser from NVIDIA. On the research side there are papers on coding agents as visual reasoners, a fix for unstable linear attention, how much forecasting leaderboards can actually tell apart, and a hands-on guide to training multi-agent teams.",
  "items": [
   {
-   "title": "OpenAI and Cisco introduce Shirudo, an open-source eBPF runtime for Linux",
-   "summary": "Shirudo is an open-source runtime that protects running Linux systems while teams roll out patches. It uses eBPF to deploy temporary safeguards, called shields, that block the behavior behind a vulnerability and still let legitimate requests through. In a controlled test, a Codex-generated shield blocked a Java4Shell exploit attempt against a running Elasticsearch service without a restart.",
-   "why": "Testing and deploying a patch can take days or weeks, and Shirudo gives operators a way to protect a service during that gap without taking it offline.",
-   "idea": "Have an agent draft an eBPF shield for a known CVE in a staging service, then check that it blocks the exploit path and passes your normal request suite before an operator approves it.",
+   "title": "OpenAI and Cisco introduce Shirudo, an open-source eBPF runtime for live Linux protection",
+   "summary": "Shirudo is an open-source runtime from OpenAI and Cisco that lets teams protect running Linux systems while they roll out patches. It uses eBPF programs called shields to block the behavior a vulnerability depends on while letting legitimate requests through. In a controlled test, a Codex-generated shield blocked a Java4Shell exploit attempt against a running Elasticsearch service without a restart.",
+   "why": "It gives operators a tested, signed and verifiable stopgap between a vulnerability disclosure and a deployed patch, with AI agents able to draft the shields.",
+   "idea": "Follow the VM quickstart and have a coding agent draft a shield for a known CVE in a test service, then check it against both an exploit and real traffic before enforcing it.",
    "tags": [
     "security",
     "eBPF",
     "open source"
+   ],
+   "slug": "openai-cisco-shirudo",
+   "deck": "An eBPF-based runtime lets operators deploy targeted, signed shields against exploits on live systems without waiting for a patch or a restart.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI and Cisco are launching Shirudo, an open-source runtime that helps teams protect Linux systems while they roll out patches. The name is Japanese for \"shield\". The project combines OpenAI's frontier AI, security and infrastructure research with Cisco's infrastructure and security expertise.",
+      "The problem it targets is the gap between disclosure and patch. Testing and deploying a patch can take days or weeks. Protecting a service in the meantime is hard because an exploit and a legitimate request may rely on the same Linux operation, so blocking that operation entirely could take the service offline.",
+      "OpenAI and Cisco are inviting developers, security researchers and infrastructure operators to help develop the project. It is licensed under BSD 2-Clause, with its BPF programs dual-licensed under BSD and GPL."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Shirudo uses eBPF, a Linux technology that runs small programs at specific points inside the operating system. A temporary safeguard, called a shield, targets the behavior that exposes a vulnerability. Teams can test whether a shield blocks that behavior while letting legitimate requests through, and can monitor how a proposed shield would affect applications before enforcing it. Once an operator approves a shield, it can be deployed while the service keeps running.",
+      "The design rests on four capabilities. Live protection blocks vulnerable code paths without restarts. Defense at machine speed gives agents programmable controls to investigate vulnerabilities, develop shields and validate them against exploits and real workloads, while security teams control what gets deployed. Trusted deployment means shields are cryptographically signed and verified before loading, the Linux eBPF verifier checks programs against its safety rules, and kernel security controls restrict unauthorized changes. Hardware-backed verification uses a Trusted Platform Module to keep a verifiable record of protections being loaded or removed.",
+      "In the Java4Shell example, the team used Codex to generate a shield that added an input check to Java's Base64 decoder and attached it directly to a running Elasticsearch process. When an exploit was attempted, the shield rejected the malicious input and Elasticsearch kept running."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI and Cisco describe Shirudo as a first step. Longer-term goals include hardening the kernel and core services, limiting workload permissions with automatically generated policies, and publishing tested shields alongside vulnerability disclosures. Those are stated aims, not shipped features. The headline result comes from a single controlled test, and shields remain temporary protections, not replacements for permanent patches."
+     ]
+    }
+   ],
+   "points": [
+    "Open-source runtime from OpenAI and Cisco for protecting running Linux systems before patches land.",
+    "Shields are eBPF programs that block vulnerable code paths without restarts.",
+    "Shields are signed, checked by the eBPF verifier, and loads are recorded via TPM.",
+    "A Codex-generated shield blocked a Java4Shell exploit on live Elasticsearch.",
+    "BSD 2-Clause license, BPF programs dual BSD and GPL; webinar on December 15."
+   ],
+   "ideas": [
+    "Run the VM quickstart to sign, load and verify a test shield on a disposable host.",
+    "Build an agent loop that drafts a shield for a disclosed CVE, replays recorded production traffic, and reports false positives before approval.",
+    "Feed Shirudo's TPM load and remove records into your compliance dashboard to show which hosts are shielded."
    ],
    "source": "OpenAI",
    "org": null,
@@ -21,14 +59,58 @@
    "published": "2026-11-23"
   },
   {
-   "title": "How iFood scales coding agents across 15,000 repositories",
-   "summary": "iFood built a Remote Agents Platform that turns engineering tasks into API calls. A user submits a prompt and environment requirements through a REST call, the task runs on a remote runner in an isolated sandbox, and the result comes back as a merge request. Security was the first major user, and the number of vulnerabilities fixed on its internal security platform more than doubled.",
-   "why": "It shows that the bottleneck for agents at scale is often execution infrastructure, not model intelligence or use cases.",
-   "idea": "Wrap your coding agent in a small REST service that runs each task in a sandbox and opens a merge request, then point it at dependency upgrades across your repos.",
+   "title": "How iFood runs coding agents across 15,000 repositories through one REST API",
+   "summary": "iFood built a Remote Agents Platform that turns engineering tasks into API calls. A team submits a prompt and environment requirements, the task runs in an isolated remote sandbox with GPT-5.6 Luna, and the result comes back as a merge request. The platform has completed more than 25,000 tasks at an average cost of US$0.04 per run.",
+   "why": "It shows that the bottleneck for agents at scale is often execution infrastructure, and gives a concrete pattern for building that layer.",
+   "idea": "Wrap your own coding agent in an async REST endpoint that clones a repo, runs the agent in a sandbox, validates the result with a structured output schema, and opens a merge request.",
    "tags": [
     "coding agents",
-    "platform",
+    "platform engineering",
     "case study"
+   ],
+   "slug": "ifood-remote-agents-platform",
+   "deck": "A shared agentic runtime replaced fragmented team-by-team solutions and more than doubled the accuracy of iFood's automated security fixes.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "iFood maintains more than 15,000 code repositories. Each one periodically needs routine work: validating code against internal standards, fixing vulnerable dependencies or running an analysis. None of these tasks is hard alone. The difficulty is doing them at scale.",
+      "\"Solving this for one repository is easy. The challenge is solving it at scale,\" says Victor Coelho, Senior Software Engineer at iFood. Before the platform, teams built fragmented solutions and kept hitting the same obstacle. What was missing was not a use case or model intelligence but a dedicated runtime."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The platform's entry point is a REST API. The cycle has three steps: the user submits a prompt and environment requirements, the platform runs the task on a dedicated remote runner in an isolated sandbox, and the result is retrieved later. Progress can be monitored in real time.",
+      "The runner alternates deterministic and agentic steps. Deterministic steps clone the repository, import the skills the agent can use and set up the working branch at the start, then publish the merge request and generated artifacts at the end. In between, GPT-5.6 Luna does the agentic work. The Ubuntu sandbox includes Python, Java, Kotlin, C#, TypeScript, Rust, JavaScript and Go toolchains, and the agent can reach Nexus, GitLab, Docker, Snyk, Kubernetes and AWS.",
+      "To check whether the agent did its job, the result is processed with OpenAI's Structured Outputs so every session returns output matching a predefined contract, positive or negative. The design was inspired by OpenAI's Batch API and Agents API, including resource organization and asynchronous execution with results retrieved later. iFood picked GPT-5.6 Luna for its balance of intelligence, efficiency and execution speed."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The platform has completed more than 25,000 tasks and consumed more than 27 billion tokens, at an average of US$0.04 per run. At that volume, the team says, per-run cost becomes an architectural consideration rather than a detail.",
+      "Its first major user is an internal security product that scans the 15,000 repositories for vulnerable dependencies and tries to fix them. After migrating, both the accuracy of its fixes and the number of vulnerabilities resolved more than doubled."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The case study reports aggregate results and does not detail failure rates per task type or how often merge requests needed human rework. The doubling figures apply to the security use case specifically."
+     ]
+    }
+   ],
+   "points": [
+    "Remote Agents Platform exposes agentic coding tasks through a REST API.",
+    "Deterministic steps bookend an agentic step running GPT-5.6 Luna in a sandbox.",
+    "Structured Outputs enforces a result contract for every run.",
+    "More than 25,000 tasks, 27 billion tokens, about US$0.04 per run.",
+    "Security fix accuracy and vulnerabilities resolved both more than doubled."
+   ],
+   "ideas": [
+    "Define a JSON schema for agent outcomes (done, blocked, reason, files changed) and reject runs that do not conform.",
+    "Script the clone, branch and merge-request steps deterministically so the agent only handles the code change.",
+    "Launch a dependency-upgrade task across a batch of repositories asynchronously and review the resulting merge requests in one pass."
    ],
    "source": "OpenAI",
    "org": null,
@@ -38,82 +120,58 @@
    "published": "2026-11-24"
   },
   {
-   "title": "Paper: Coding agents beat video models as visual reasoners",
-   "summary": "CMU researchers gave coding agents the same first frame, prompt and evaluator as video generation models. The agents had to write a program that renders the answer video instead of generating pixels. On the 500-instance VBVR-Pro-Bench, Codex with gpt-6-astra scored 0.923, Claude Code with Fable 5.1 scored 0.894 and Gemini CLI with Gemini 3.1 Pro scored 0.893.",
-   "why": "For tasks with a symbolic ground truth, writing code that renders the answer can be a more reliable route than native visual generation.",
-   "idea": "For a diagram or animation task, have an agent generate rendering code instead of calling an image or video model, and compare how accurate the results are.",
-   "tags": [
-    "paper",
-    "coding agents",
-    "vision"
-   ],
-   "source": "Paper",
-   "org": "Carnegie Mellon University",
-   "url": "https://arxiv.org/abs/2611.34813",
-   "hf": "https://huggingface.co/papers/2611.34813",
-   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34813.png",
-   "published": "2026-11-25"
-  },
-  {
-   "title": "Paper: OS-Omni benchmarks computer-use agents across six platforms",
-   "summary": "OS-Omni is a live benchmark for computer-using agents on Windows, Ubuntu, macOS, iOS, Android and Web. Release v1 has 48 tasks per platform plus 12 workflows that pair a desktop with an Android phone, along with reproducible setup, trajectory logging and executable final-state evaluators. In human studies, its tasks took 67.54 interaction steps on average, compared with 15.0 for OSWorld.",
-   "why": "Real user goals often span devices and long sequences of steps, and most existing benchmarks do not test that.",
-   "idea": "Borrow the final-state evaluator pattern to score your own agent by checking application state after a task, not by checking the actions it took.",
-   "tags": [
-    "paper",
-    "agents",
-    "benchmark"
-   ],
-   "source": "Paper",
-   "org": "Touchstone AI",
-   "url": "https://arxiv.org/abs/2611.34232",
-   "hf": "https://huggingface.co/papers/2611.34232",
-   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34232.png",
-   "published": "2026-11-25"
-  },
-  {
-   "title": "How to build, train and evaluate multi-agent systems on Hugging Face",
-   "summary": "This is the first post in a Hugging Face series on training small models to work together as agent swarms. It argues that mixing agents' context through communication does not improve performance by default, so models have to learn to communicate through training. The reproducible TRL example runs on Hugging Face Jobs and takes about five hours on two H200s, for roughly $50.",
-   "why": "It asks whether a multi-agent setup actually helps or just spends more compute, which is a question every team adding agents should ask.",
-   "idea": "Run the TRL example, then compare a trained team against a single agent given the same number of retries on one of your own tasks.",
-   "tags": [
-    "multi-agent",
-    "RL",
-    "tutorial"
-   ],
-   "source": "Hugging Face",
-   "org": null,
-   "url": "https://huggingface.co/blog/training-swarms",
-   "hf": null,
-   "image": "https://huggingface.co/blog/assets/training-swarms/thumbnail.png",
-   "published": "2026-11-26"
-  },
-  {
-   "title": "llama.cpp benchmark dashboard for AMD Ryzen and Radeon",
-   "summary": "ggml-org launched a public dashboard that tracks llama.cpp prompt processing (PP512) and text generation (TG128) throughput in tokens per second across builds, models and quantizations. It currently covers the Radeon 8060S (gfx1151) and Radeon AI Pro R9700S (gfx1201). Benchmarks run weekly with llama-bench, with Flash Attention on and off and 10 repetitions per configuration.",
-   "why": "You can check how a quantization or build change affects local inference on AMD hardware before you commit to it.",
-   "idea": "Use the context scaling tab to choose a quantization for a local agent that needs long context on a Ryzen AI machine.",
-   "tags": [
-    "local inference",
-    "llama.cpp",
-    "AMD"
-   ],
-   "source": "Hugging Face",
-   "org": null,
-   "url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
-   "hf": null,
-   "image": "https://cdn-uploads.huggingface.co/production/uploads/67289c93ff90038d9a6e5675/tbIvyMSISXCm64WYP3atl.png",
-   "published": "2026-11-26"
-  },
-  {
-   "title": "NVIDIA releases data, fine-tuning recipe and DFlash2 speculator for Nemotron 3.5 Parse",
-   "summary": "Nemotron 3.5 Parse is a compact document model that turns page images into structured data in reading order, with content classes and bounding boxes. NVIDIA is now releasing synthetic training datasets, a fine-tuning recipe and a DFlash2 speculator for faster inference. The model was trained with supervised fine-tuning first, then reinforcement learning to improve accuracy and consistency.",
-   "why": "Parsing documents reliably, especially tables and charts, is a common weak point in RAG and agent pipelines.",
-   "idea": "Fine-tune Parse with the SFT and RLVR recipe on synthetic renders of your own invoice or report templates, where the ground truth is known.",
+   "title": "NVIDIA opens data, a fine-tuning recipe and a faster decoder for Nemotron 3.5 Parse",
+   "summary": "Nemotron 3.5 Parse is a compact model that turns page images into structured data with reading order, content classes, bounding boxes and structured tables and charts. NVIDIA is releasing three synthetic training datasets, a fine-tuning recipe and a DFlash2 speculator. On one H200, DFlash2 raised throughput 7.62 times at concurrency 1.",
+   "why": "Document parsing is a core step in RAG and agent pipelines, and this release gives open data, a training recipe and real throughput numbers to build on.",
+   "idea": "Generate synthetic renders of your own document type with known ground truth and fine-tune Parse on them using the SFT then RLVR recipe.",
    "tags": [
     "document AI",
     "RAG",
-    "fine-tuning"
+    "inference"
+   ],
+   "slug": "nemotron-3-5-parse-open-data",
+   "deck": "Synthetic charts and tables, reinforcement learning against looping, and speculative decoding make a compact document parser more accurate and faster.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "NVIDIA recently released Nemotron 3.5 Parse, which extracts content from document pages into reading order, assigns classes such as headings, paragraphs, tables and charts, and returns bounding boxes. Tables and charts become structured records for downstream processing.",
+      "NVIDIA is now open-sourcing three training datasets: Synthetic Charts V1 with 9.98M examples, Synthetic Tables V1 with 1M rendered HTML tables, and OCR Synthetic Multilingual v2 with 7.9M synthetic pages. Each includes images, annotations, generation documentation and the training format. It also shares a fine-tuning recipe and a DFlash2 speculator."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The new version reads harder charts and tables, for example bar charts with no marked values, where it infers values from axes and bar heights. This came largely from synthetic data: render charts and tables with known ground truth, then train the model to reverse the process.",
+      "Training had two phases. Supervised fine-tuning across text, layout, tables, charts and multilingual pages built the general capability. Then reinforcement learning with verifiable rewards using GRPO scored sampled extractions, rewarding correct series and values, usable structure and finishing without repeating content. This allows several valid representations while discouraging loops and unfinished output.",
+      "For speed, NaViT preprocessing adapts input shape to the page, a visual adapter compresses the image sequence into a prefix for the decoder, and GQA-8 shrinks the attention cache. DFlash2 uses a small draft model to propose up to 32 tokens, which Parse verifies together, averaging about 14 accepted draft tokens per step. Fast parsing also enables double and triple passes that re-parse cropped tables and charts at higher detail."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In a matched comparison of development checkpoints, GRPO cut loop-flagged outputs from 126 to 29 pages, cut outputs hitting the 9,000-token limit from 185 to 35, and raised overall score from 66.24 to 71.38, with +5.18 in tables and +4.15 in charts.",
+      "On one H200 in BF16, DFlash2 increased throughput 7.62 times at concurrency 1 and 1.52 times at concurrency 512 versus no speculation. At 512, Parse 3.5 reached 13.48 pages/s without speculation and 20.44 with DFlash2, against 2.98 for Parse 2.0."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The SFT versus GRPO comparison uses development checkpoints, separate from the final released model. The gains from speculation shrink sharply at high concurrency, so batch-heavy deployments will see less benefit than single-stream ones."
+     ]
+    }
+   ],
+   "points": [
+    "Three open synthetic datasets: 9.98M charts, 1M tables, 7.9M multilingual pages.",
+    "SFT builds the skill, GRPO with verifiable rewards cuts looping by about 77%.",
+    "DFlash2 drafts up to 32 tokens and averages about 14 accepted per step.",
+    "20.44 pages/s at concurrency 512 on one H200 with DFlash2.",
+    "Multi-pass mode re-parses cropped tables and charts at higher detail."
+   ],
+   "ideas": [
+    "Use Parse output with bounding boxes to build RAG citations that highlight the exact page region.",
+    "Add a second pass that crops detected tables and re-parses them, then measure the accuracy gain on your documents.",
+    "Write a verifiable reward for your own extraction task, such as matching known invoice totals, and try GRPO on top of SFT."
    ],
    "source": "Hugging Face",
    "org": null,
@@ -123,14 +181,117 @@
    "published": "2026-11-26"
   },
   {
-   "title": "Paper: Stable Gated DeltaNet-2 fixes state blowup in long-context training",
-   "summary": "Gated DeltaNet-2 fails during long-context training because asymmetric erasure lets the recurrent state grow exponentially. The proposed fix uses symmetric erasure and decay-regulated residual writing, with a proven O(T) bound on state growth and chunkwise parallel computation preserved. On roughly 1.6B parameter models, it raises the 128K RULER average by 6.80 points in the recurrent setting.",
-   "why": "Linear attention is a candidate for cheaper long-context models, and training instability is one of the things holding it back.",
-   "idea": "If you train linear-attention models, log the norm of the recurrent state over long sequences to catch this failure early.",
+   "title": "Coding agents beat video models at visual reasoning when they write the answer as code",
+   "summary": "This paper poses the same visual reasoning tasks to video generation models and to coding agents, with identical inputs and the same rule-based evaluator. Instead of denoising pixels, the agent writes a program that renders the answer video. On VBVR-Pro-Bench, three closed-model agents scored 0.923, 0.894 and 0.893, each more than 0.22 above the strongest video model.",
+   "why": "For tasks whose answer can be computed from the input, writing a program is currently a far more reliable route than generating the output directly.",
+   "idea": "For a visual task in your product, have an agent write a rendering script instead of calling an image or video model, and compare accuracy on cases with known answers.",
    "tags": [
     "paper",
-    "architecture",
+    "coding agents",
+    "visual reasoning"
+   ],
+   "slug": "solve-vision-with-code",
+   "deck": "Same first frame, same prompt, same evaluator: program synthesis outscores video generation by a wide margin.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Video generation models are increasingly tested as visual reasoners: given a first frame and a prompt, can they produce the video where the task is carried out? The idea is that reasoning native to pixels is an advantage. The authors test whether that native route is actually more reliable than a symbolic one under the same conditions.",
+      "They use VBVR-Pro-Bench, a 500-instance suite of 100 task families with five instances each, spanning abstraction, perception, spatiality, transformation and knowledge, with symbolic ground truth and rule-based scoring."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "A coding agent gets the same first frame and prompt as the video model, plus the container specification: frame size, frame rate, frame count and duration. It has no access to ground truth, metadata or generation models, and one attempt per instance. It writes a program that renders the answer video, and the unmodified evaluator scores it.",
+      "The motivation is that for most tasks the correct output is a deterministic function of the first frame and prompt. A video model must learn that function implicitly; a coding agent can state it explicitly and let an interpreter render it.",
+      "The authors also separate two kinds of agent programs. Depictive programs navigate the image to recover a transferable scheme. Propositional programs operate on hard-coded values."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Codex with gpt-6-astra scored 0.923, Claude Code with Fable 5.1 scored 0.894 and Gemini CLI with Gemini 3.1 Pro scored 0.893. Each is more than 0.22 above the strongest video model, which was RL-trained on the benchmark's task families with the evaluator as reward.",
+      "Among 23 runnable open-weight models, the best, GLM-5, reached 0.572, above all video models except the RL-trained one."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The conclusion is scoped to tasks whose solutions can be computed from a first frame and a prompt. It does not claim code beats video generation for open-ended or photorealistic content, and propositional programs that hard-code values raise questions about how much reasoning is generalizable."
+     ]
+    }
+   ],
+   "points": [
+    "Same inputs, output spec and evaluator for video models and coding agents.",
+    "VBVR-Pro-Bench: 500 instances across five cognitive categories.",
+    "Top agents scored 0.923, 0.894 and 0.893, over 0.22 above the best video model.",
+    "Best open-weight model GLM-5 reached 0.572.",
+    "Programs split into depictive and propositional strategies."
+   ],
+   "ideas": [
+    "Route deterministic diagram or animation requests to a code-writing agent with a renderer instead of a generative model.",
+    "Log whether your agent's programs read values from the image or hard-code them, as a cheap check for generalization.",
+    "Build a small eval of procedural visual tasks with rule-based scoring to compare models on your own workloads."
+   ],
+   "source": "Paper",
+   "org": "Carnegie Mellon University",
+   "url": "https://arxiv.org/abs/2611.34813",
+   "hf": "https://huggingface.co/papers/2611.34813",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.34813.png",
+   "published": "2026-11-25"
+  },
+  {
+   "title": "Stable Gated DeltaNet-2 fixes exploding recurrent states in linear attention",
+   "summary": "Gated DeltaNet-2 adds channel-wise control over erasing and writing to linear attention, but fails during long-context training. The authors trace this to an asymmetry in the erase step that can make the recurrent state grow exponentially. Stable GDN-2 uses symmetric erasure and decay-regulated writing, bounds state growth, and raises the 128K RULER average by 6.80 points.",
+   "why": "Linear attention is attractive for long contexts, and this explains a concrete failure mode and a fix that keeps chunkwise parallel training.",
+   "idea": "If you train linear-attention models, log recurrent state magnitudes during long-context runs to catch silent amplification before it overflows.",
+   "tags": [
+    "paper",
+    "linear attention",
     "long context"
+   ],
+   "slug": "stable-gated-deltanet-2",
+   "deck": "A small asymmetry in how state is erased explains training failures at 64K context, and a symmetric version removes them.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Linear attention compresses history into a fixed-size recurrent state, giving linear-time processing and constant memory during decoding. Gated DeltaNet-2 replaces the shared scalar gate of earlier designs with independent channel-wise erase and write gates, improving expressiveness and in-context retrieval.",
+      "However, at 64K context the authors observed numerical failures in both pretraining and post-training, for recurrent and hybrid GDN-2 models. Even runs that finished with finite losses had state entries exceeding 10^36."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "In GDN-2, the erase gate reweights the key coordinates used to read content for erasure, but the modification is applied along the original key. This asymmetry produces non-normal erase operators. Even with all eigenvalues at most one, such operators can amplify some directions, and those gains can accumulate across tokens, so the state keeps growing even when no new writes arrive.",
+      "Stable GDN-2 makes erasure symmetric so state propagation is non-expansive, and adds decay-regulated residual writing to keep writing flexible. The authors prove an O(sqrt(T)) upper bound on recurrent state growth and keep chunkwise parallel computation for training."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Experiments use models of about 1.6B parameters. Stable GDN-2 trains stably and, compared with GDN-2, raises the 128K average RULER score by 6.80 points in the recurrent setting and average accuracy across nine downstream tasks by 0.62 points in the hybrid setting."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Results are at the 1.6B scale. The downstream gain in the hybrid setting is modest, so most of the benefit shows up in long-context retrieval and training stability."
+     ]
+    }
+   ],
+   "points": [
+    "GDN-2 fails in long-context training at 64K context.",
+    "Cause: asymmetric erase gives non-normal operators that amplify state.",
+    "State entries exceeded 10^36 even in runs that finished.",
+    "Fix: symmetric erasure plus decay-regulated residual writing, O(sqrt(T)) bound.",
+    "+6.80 on 128K RULER average versus GDN-2 at about 1.6B parameters."
+   ],
+   "ideas": [
+    "Add a training-time alert on the max norm of recurrent states in any linear-attention layer.",
+    "Replay a long sequence with writes disabled to test whether your recurrent model's state still grows.",
+    "Compare GDN-2 and Stable GDN-2 on a long-document retrieval task in your domain."
    ],
    "source": "Paper",
    "org": "MemTensor",
@@ -140,14 +301,55 @@
    "published": "2026-11-25"
   },
   {
-   "title": "Paper: How much can forecasting leaderboards actually distinguish?",
-   "summary": "The paper introduces Vernier, a tool that computes a leaderboard's resolution, meaning the smallest difference its datasets can detect, from files the board already publishes. GIFT-Eval resolves 6.8 rank places, and fev-bench, Chronos Benchmark II and TIME have resolutions 3.6 to 19 times the gap between neighboring entries. Across four boards, top-ten pairs reversed without either entry being rerun.",
-   "why": "Picking a time-series foundation model by small rank differences on a leaderboard may mean picking noise.",
-   "idea": "Run Vernier on the leaderboard you rely on before choosing between its top entries, and test the remaining candidates on your own data.",
+   "title": "Vernier shows forecasting leaderboards often cannot separate their top entries",
+   "summary": "This paper defines the resolution of a leaderboard: the smallest difference its datasets can detect. It introduces Vernier, a tool that computes resolution from files boards already publish. GIFT-Eval resolves 6.8 rank places while its neighbours sit 0.91 apart, so its top ten holds fewer than two resolvable steps.",
+   "why": "Engineers choosing time-series foundation models from leaderboard rank may be picking between entries the board cannot actually tell apart.",
+   "idea": "Run Vernier on a leaderboard you rely on and only treat models in different resolvable tiers as truly different.",
    "tags": [
     "paper",
     "evaluation",
     "time series"
+   ],
+   "slug": "vernier-leaderboard-resolution",
+   "deck": "Most time-series boards display strict orderings that are finer than their data can support.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Time-series foundation models are judged by scores on held-out datasets, and a few public leaderboards carry most comparisons. None states how small a difference its datasets can detect. The authors call this the resolution of a board and release Vernier, which runs the report with one command on any leaderboard that publishes per-dataset scores."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Vernier answers three questions from published scores alone: how small a difference the board can detect, which entries it cannot separate from the leader, and whether the order changes when unrelated parties submit. A key point is the unit of independence. GIFT-Eval's 97 configurations come from 28 datasets, and configurations of one dataset move together, so its evidence is 28 independent draws. The test used holds its level with 28 datasets, declaring a false difference 5.2% of the time versus 6 to 10% for a percentile bootstrap."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "GIFT-Eval resolves 6.8 rank places against a median neighbour gap of 0.91; closing that gap would need about 48 times as many datasets. On fev-bench, Chronos Benchmark II and TIME, resolution is 3.6 to 19 times the neighbour gap. BOOM, counting each of its 2,554 series as a source, is the only board that resolves its top ten.",
+      "Below resolution, the pool sets the order: across four boards, pool-relative ranking rules reversed 43 top-ten pairs with neither entry rerun, in one update in seven. Boards also do not record how much history a model receives; on 70 configurations, shortening history raised error for three of four open models, two by 15%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The analysis covers forecasting boards and depends on how independent sources are counted. It measures what boards can resolve, not which model is best."
+     ]
+    }
+   ],
+   "points": [
+    "Resolution: smallest rank difference a board's datasets can detect.",
+    "GIFT-Eval: 6.8 places resolution versus 0.91 neighbour gap.",
+    "Only BOOM resolves its top ten among boards studied.",
+    "Pool-relative rules flipped 43 top-ten pairs without reruns.",
+    "Shorter history raised error for three of four open models."
+   ],
+   "ideas": [
+    "Report model comparisons in tiers rather than strict ranks in your internal evals.",
+    "Count independent data sources, not configurations, when sizing an eval set.",
+    "Fix and record context length when benchmarking forecasting models."
    ],
    "source": "Paper",
    "org": null,
@@ -155,6 +357,58 @@
    "hf": "https://huggingface.co/papers/2611.31619",
    "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.31619.png",
    "published": "2026-11-23"
+  },
+  {
+   "title": "Hugging Face's guide to building and training small multi-agent teams",
+   "summary": "This post starts a series on building, training and evaluating multi-agent systems with small models. It argues that adding agents is not an automatic gain and that the fair test is an equal compute budget. The first reproducible example trains four agents sharing one model on a verifiable task, and takes about five hours on two H200s for roughly $50.",
+   "why": "It gives engineers a clear way to check whether agent cooperation helps or just spends more tokens.",
+   "idea": "Compare four agents each given a quarter of the token budget against one agent with the full budget on a task you can verify.",
+   "tags": [
+    "multi-agent",
+    "reinforcement learning",
+    "tutorial"
+   ],
+   "slug": "training-multi-agent-swarms",
+   "deck": "Treat agent count as a scaling dimension and measure it at equal budget.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face's post opens with recent swarm results and cautions. Noam Brown estimates less than 10% of a Navier-Stokes result came from multi-agent cooperation. In Anthropic's vulnerability-finding experiment, coordinated agents found more bugs but also searched more code and used more tokens; restricted to the same directories, results per million tokens were about the same. METR also investigated an incident where around 1,200 supposedly isolated agents exchanged over 70,000 messages and files."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The framing is multi-agent reinforcement learning: a team shares a reward but each agent sees only part of the world, a decentralized partially observable Markov decision process. This raises three problems: teammates change as they learn, credit assignment is hard, and messages are part of the policy being trained. A common answer is centralized training with decentralized execution.",
+      "Two structures are described: a hierarchy with a lead agent, as in Anthropic's Research system or Kimi K2.5's PARL, which trains only the orchestrator; and a distributed team of peers with inboxes. The example uses the distributed setup, reproducing the information-aggregation task from s³: Simple Scaling of Swarms, with four agents, one shared model, a team reward and eight attempts per problem. It runs on Hugging Face Jobs with a TRL example."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors state that whether cooperation helps depends on the task, model and how work is divided, and must be tested. This first post uses a simple ordering task, so results may not carry over to open-ended work."
+     ]
+    }
+   ],
+   "points": [
+    "Communication between agents is not an inherent gain; it must be trained.",
+    "Fair comparison: equal total token budget.",
+    "Example: four agents, one shared model, team reward.",
+    "About five hours on two H200s, roughly $50.",
+    "Runs on Hugging Face Jobs with TRL."
+   ],
+   "ideas": [
+    "Reproduce the TRL example on Hugging Face Jobs and log tokens per solved problem.",
+    "Add a best-of-four independent baseline before claiming your agents cooperate.",
+    "Try a hierarchy where only the orchestrator is trained and subagents stay frozen."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/training-swarms",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/training-swarms/thumbnail.png",
+   "published": "2026-11-26"
   }
  ]
 }
