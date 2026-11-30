@@ -123,7 +123,7 @@ function Wordmark({ compact = false, className = "" }) {
 const MENUS = [
   ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
   ["Clients", [["Client sites", SITES.slice(0, 6).map((x) => [x.name, x.url])], ["More", [["All client sites", "#clients"], ["Client feedback", "#feedback"], ["Comply studio", LINKS.studio]]]]],
-  ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Daily AI", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
+  ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Blog", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
 ];
 
 /* Mosaico circular de miniaturas dos trabalhos, numa imagem só (leve), girando devagar. */
@@ -332,7 +332,7 @@ function Header() {
           <nav className="hidden items-center gap-2.5 lg:flex">
             {MENUS.map(([t]) => <button key={t} onMouseEnter={() => setMenu(t)} onClick={() => setMenu(menu === t ? null : t)} className={pill(menu === t)}>{t}<Chev up={menu === t} /></button>)}
             <a href="#certs" onMouseEnter={() => setMenu(null)} className={pill(false)}>Certifications</a>
-            <a href="/kevin/blog" onMouseEnter={() => setMenu(null)} className={pill(false)}>Daily AI</a>
+            <a href="/kevin/blog" onMouseEnter={() => setMenu(null)} className={pill(false)}>Blog</a>
           </nav>
           <a href="#top" onClick={(e) => { e.preventDefault(); if (search) closeSearch(); history.pushState(null, "", location.pathname); dispatchEvent(new HashChangeEvent("hashchange")); scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Kevin Matos" className="text-[26px] font-bold tracking-[-0.01em] lg:hidden">K{"\\"}</a>
           <a href="#top" onClick={(e) => { e.preventDefault(); if (search) closeSearch(); setMenu(null); history.pushState(null, "", location.pathname); dispatchEvent(new HashChangeEvent("hashchange")); scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Kevin Matos" className="relative hidden h-8 w-[220px] place-items-center lg:grid">

@@ -39,22 +39,6 @@ function Img({ i, className = "" }) {
   return <img src={i.image} alt="" loading="lazy" onError={() => setBad(true)} className={`object-cover ${className}`} />;
 }
 
-function Lead({ i }) {
-  return (
-    <motion.article initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.15 }} className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-      <a href={i.href} className="group block self-start overflow-hidden rounded-2xl border border-line bg-card">
-        <Img i={i} className="aspect-[16/10] w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03]" />
-      </a>
-      <div className="flex flex-col">
-        <Source i={i} />
-        <h2 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[36px]"><a href={i.href} className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h2>
-        <p className="mt-4 text-[16.5px] leading-relaxed text-mute">{i.summary}</p>
-        <a href={i.href} className="mt-8 self-start rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-bg hover:opacity-85">Read the full story →</a>
-      </div>
-    </motion.article>
-  );
-}
-
 function Story({ i, n }) {
   return (
     <motion.article layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.25 + n * 0.06 }} className="flex flex-col">
@@ -76,7 +60,7 @@ function Top() {
         <div className="flex items-center gap-3">
           <a href="/kevin/" className="text-[22px] font-bold tracking-[-0.01em]" aria-label="Portfolio">K{"\\"}</a>
           <span className="text-line">/</span>
-          <a href={BASE} className="font-medium">Daily AI</a>
+          <a href={BASE} className="font-medium">Blog</a>
         </div>
         <div className="flex items-center gap-2.5">
           <a href="/kevin/" className="hidden rounded-full border border-line bg-card px-4 py-1.5 text-[13px] hover:bg-card2 sm:block">Portfolio</a>
@@ -116,7 +100,7 @@ function Foot() {
         <div className={`${W} grid gap-8 py-16 sm:grid-cols-[1fr_auto] sm:items-end`}>
           <div>
             <p className="text-[28px] font-bold">K{"\\"}</p>
-            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/55">Daily AI is an automation I built: it reads official sources every morning, picks what matters to engineers and publishes here. Built by Kevin Matos, full stack and AI engineer moving to Dublin.</p>
+            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/55">This blog is an automation I built: it reads official sources every morning, picks what matters to engineers and publishes here. Built by Kevin Matos, full stack and AI engineer moving to Dublin.</p>
           </div>
           <div className="flex gap-5 text-[14px] text-white/60">
             <a href="/kevin/" className="hover:text-white">Portfolio</a>
@@ -128,13 +112,14 @@ function Foot() {
   );
 }
 
-function Article({ i, ed }) {
-  const others = ed.items.filter((x) => x !== i).slice(0, 3);
+function Article({ i, ed, embedded = false }) {
+  const others = embedded ? [] : ed.items.filter((x) => x !== i).slice(0, 3);
+  const Wrap = embedded ? "div" : "main";
   return (
-    <main className="pb-10 pt-28 sm:pt-32">
+    <Wrap className={embedded ? "" : "pb-10 pt-28 sm:pt-32"}>
       <motion.header initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }} className="mx-auto max-w-[860px] px-5">
-        <a href={`${BASE}/${ed.date}`} className="text-[14px] text-mute hover:text-ink">← Daily AI · {fmt(ed.date, { day: "numeric", month: "long" })}</a>
-        <div className="mt-8"><Source i={i} /></div>
+        {!embedded && <a href={`${BASE}/${ed.date}`} className="mb-8 block text-[14px] text-mute hover:text-ink">← Blog · {fmt(ed.date, { day: "numeric", month: "long" })}</a>}
+        <Source i={i} />
         <h1 className="mt-4 text-[36px] font-semibold leading-[1.06] tracking-[-0.025em] sm:text-[54px]">{i.title}</h1>
         {i.deck && <p className="mt-5 font-serif text-[21px] leading-snug text-mute sm:text-[24px]">{i.deck}</p>}
         <div className="mt-6 flex flex-wrap gap-1.5">{i.tags?.map((t) => <span key={t} className="rounded-full border border-line bg-card px-3 py-1 text-[12.5px]">{t}</span>)}</div>
@@ -192,7 +177,7 @@ function Article({ i, ed }) {
           </div>
         </section>
       )}
-    </main>
+    </Wrap>
   );
 }
 
@@ -210,12 +195,12 @@ export default function Blog() {
   }, [want]);
   useEffect(() => {
     if (!ed) return;
-    document.title = `Daily AI · ${fmt(ed.date, { day: "numeric", month: "short" })} | Kevin Matos`;
+    document.title = `Blog · ${fmt(ed.date, { day: "numeric", month: "short" })} | Kevin Matos`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", ed.headline);
   }, [ed]);
 
   const story = ed && slug ? ed.items.find((i) => i.slug === slug) : null;
-  useEffect(() => { if (story) { document.title = `${story.title} | Daily AI`; scrollTo(0, 0); } }, [story]);
+  useEffect(() => { if (story) { document.title = `${story.title} | Kevin Matos`; scrollTo(0, 0); } }, [story]);
   if (story) return <><Top /><Article i={story} ed={ed} /><Foot /></>;
   const no = index ? index.length - index.findIndex((e) => e.date === ed?.date) : 0;
   const tabs = ed ? ["All", ...new Set(ed.items.map((i) => i.source))] : [];
@@ -233,7 +218,7 @@ export default function Blog() {
             <section className={W}>
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }}>
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-mute">
-                  <span className="inline-flex items-center gap-2 font-medium text-ink"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#3a9a5b] opacity-60" /><span className="relative size-2 rounded-full bg-[#3a9a5b]" /></span>Daily AI</span>
+                  <span className="inline-flex items-center gap-2 font-medium text-ink"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#3a9a5b] opacity-60" /><span className="relative size-2 rounded-full bg-[#3a9a5b]" /></span>Daily AI news</span>
                   <span>Edition {String(no).padStart(3, "0")}</span>
                   <span>{fmt(ed.date)}</span>
                 </p>
@@ -254,8 +239,9 @@ export default function Blog() {
             </section>
 
             <section className={`${W} mt-12`} key={tab}>
-              {lead && <Lead i={lead} />}
-              {rest.length > 0 && <div className="mt-20 grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">{rest.map((i, n) => <Story key={i.url} i={i} n={n} />)}</div>}
+              {lead && <Article i={lead} ed={ed} embedded />}
+              {rest.length > 0 && <h2 className="mt-28 border-t border-line pt-10 text-[26px] font-semibold tracking-[-0.015em]">More stories today</h2>}
+              {rest.length > 0 && <div className="mt-10 grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">{rest.map((i, n) => <Story key={i.url} i={i} n={n} />)}</div>}
             </section>
 
             <Archive index={index} current={ed.date} />
