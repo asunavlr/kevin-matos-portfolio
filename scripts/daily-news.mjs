@@ -62,7 +62,7 @@ async function enrich(items) {
     if (i.source === "Paper") continue;
     const html = await get(i.url);
     if (!html) continue;
-    i.image ??= meta(html, "og:image") ?? null;
+    i.image ??= meta(html, "og:image")?.replace(/&amp;/g, "&") ?? null;
     const body = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1])).filter((t) => t.length > 60).join(" ");
     i.text = [decode(meta(html, "og:description") || ""), i.text, body].filter(Boolean).join(" ").slice(0, 2500);
   }
