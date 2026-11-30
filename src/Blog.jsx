@@ -25,11 +25,17 @@ function Source({ i, light = false }) {
 
 function Img({ i, className = "" }) {
   const [bad, setBad] = useState(!i.image);
-  if (bad) return (
-    <div className={`grid place-items-center ${className}`} style={{ background: `linear-gradient(135deg, ${SRC[i.source] ?? "#5e5d59"}22, ${SRC[i.source] ?? "#5e5d59"}55)` }}>
-      <span className="font-serif text-[28px] text-ink/60">{label(i.source)}</span>
-    </div>
-  );
+  if (bad) {
+    const c = i.source === "OpenAI" ? "#a3a39c" : SRC[i.source] ?? "#a3a39c";
+    return (
+      <div className={`relative flex flex-col justify-between overflow-hidden bg-[#141413] p-6 text-[#faf9f5] sm:p-8 ${className}`}>
+        <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(#faf9f5 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
+        <div className="absolute -right-16 -top-16 size-64 rounded-full blur-3xl" style={{ background: c, opacity: 0.45 }} />
+        <span className="relative inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.16em] text-white/70"><span className="size-2 rounded-full" style={{ background: c }} />{label(i.source)}</span>
+        <p className="relative line-clamp-3 max-w-[90%] font-serif text-[clamp(20px,2.4vw,34px)] leading-[1.12]">{i.title}</p>
+      </div>
+    );
+  }
   return <img src={i.image} alt="" loading="lazy" onError={() => setBad(true)} className={`object-cover ${className}`} />;
 }
 
