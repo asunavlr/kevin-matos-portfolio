@@ -14,25 +14,25 @@ const Arrow = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" 
 
 function Source({ i, light = false }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-[12.5px] ${light ? "text-white/80" : "text-mute"}`}>
+    <span className={`inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 whitespace-nowrap text-[12.5px] ${light ? "text-white/80" : "text-mute"}`}>
       <span className="size-2 rounded-full" style={{ background: SRC[i.source] ?? "#5e5d59" }} />
       <span className={`font-medium ${light ? "text-white" : "text-ink"}`}>{label(i.source)}</span>
-      {i.org && <span>· {i.org}</span>}
+      {i.org && <span className="hidden sm:inline">· {i.org}</span>}
       {i.published && <span>· {fmt(i.published, { day: "numeric", month: "short" })}</span>}
     </span>
   );
 }
 
-function Img({ i, className = "" }) {
+function Img({ i, className = "", small = false }) {
   const [bad, setBad] = useState(!i.image);
   if (bad) {
     const c = i.source === "OpenAI" ? "#a3a39c" : SRC[i.source] ?? "#a3a39c";
     return (
-      <div className={`relative flex flex-col justify-between overflow-hidden bg-[#141413] p-6 text-[#faf9f5] sm:p-8 ${className}`}>
+      <div className={`relative flex flex-col justify-between overflow-hidden bg-[#141413] text-[#faf9f5] ${small ? "p-3" : "p-6 sm:p-8"} ${className}`}>
         <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(#faf9f5 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
         <div className="absolute -right-16 -top-16 size-64 rounded-full blur-3xl" style={{ background: c, opacity: 0.45 }} />
-        <span className="relative inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.16em] text-white/70"><span className="size-2 rounded-full" style={{ background: c }} />{label(i.source)}</span>
-        <p className="relative line-clamp-3 max-w-[90%] font-serif text-[clamp(20px,2.4vw,34px)] leading-[1.12]">{i.title}</p>
+        <span className="relative inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.16em] text-white/70"><span className="size-2 rounded-full" style={{ background: c }} />{!small && label(i.source)}</span>
+        {!small && <p className="relative line-clamp-3 max-w-[90%] font-serif text-[clamp(20px,2.4vw,34px)] leading-[1.12]">{i.title}</p>}
       </div>
     );
   }
@@ -41,15 +41,17 @@ function Img({ i, className = "" }) {
 
 function Story({ i, n }) {
   return (
-    <motion.article layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.25 + n * 0.06 }} className="flex flex-col">
-      <a href={i.href} className="group block overflow-hidden rounded-2xl border border-line bg-card">
-        <Img i={i} className="aspect-[16/10] w-full transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]" />
+    <motion.li initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease, delay: 0.1 + n * 0.05 }} className="border-b border-line">
+      <a href={i.href} className="group grid grid-cols-[28px_1fr_96px] items-start gap-4 py-6 sm:grid-cols-[40px_1fr_160px] sm:gap-6">
+        <span className="pt-0.5 font-mono text-[12px] text-mute">{String(n + 2).padStart(2, "0")}</span>
+        <div className="min-w-0">
+          <Source i={i} />
+          <h3 className="mt-2 text-[18px] font-semibold leading-snug tracking-[-0.01em] group-hover:underline group-hover:decoration-clay group-hover:decoration-2 group-hover:underline-offset-4 sm:text-[21px]">{i.title}</h3>
+          <p className="mt-1.5 line-clamp-2 hidden text-[14.5px] leading-relaxed text-mute sm:block">{i.deck || i.summary}</p>
+        </div>
+        <div className="overflow-hidden rounded-lg border border-line bg-card"><Img i={i} small className="aspect-[4/3] w-full transition-transform duration-700 group-hover:scale-[1.05]" /></div>
       </a>
-      <div className="mt-5 flex items-center justify-between"><Source i={i} /><span className="font-mono text-[12px] text-mute">{String(n + 2).padStart(2, "0")}</span></div>
-      <h3 className="mt-2.5 text-[20px] font-semibold leading-snug tracking-[-0.01em]"><a href={i.href} className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h3>
-      <p className="mt-2.5 line-clamp-3 text-[15px] leading-relaxed text-mute">{i.deck || i.summary}</p>
-      <a href={i.href} className="mt-4 self-start text-[13px] font-medium underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink">Read the full story →</a>
-    </motion.article>
+    </motion.li>
   );
 }
 
@@ -124,8 +126,8 @@ function Article({ i, ed, embedded = false }) {
         {i.deck && <p className="mt-5 font-serif text-[21px] leading-snug text-mute sm:text-[24px]">{i.deck}</p>}
         <div className="mt-6 flex flex-wrap gap-1.5">{i.tags?.map((t) => <span key={t} className="rounded-full border border-line bg-card px-3 py-1 text-[12.5px]">{t}</span>)}</div>
       </motion.header>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 }} className="mx-auto mt-10 max-w-[1100px] px-5">
-        <div className="overflow-hidden rounded-2xl border border-line bg-card"><Img i={i} className="aspect-[16/8] w-full" /></div>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 }} className="mx-auto mt-10 max-w-[860px] px-5">
+        <div className="overflow-hidden rounded-xl border border-line bg-card"><Img i={i} className="aspect-[2/1] w-full" /></div>
       </motion.div>
 
       <div className="mx-auto mt-14 grid max-w-[1100px] gap-12 px-5 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -215,33 +217,32 @@ export default function Blog() {
           <div className={`${W} py-40 text-center text-mute`}>{index && !index.length ? "The first edition is on its way." : "Loading today's edition..."}</div>
         ) : (
           <>
-            <section className={W}>
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }}>
+            <section className="mx-auto max-w-[860px] px-5">
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-mute">
                   <span className="inline-flex items-center gap-2 font-medium text-ink"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#3a9a5b] opacity-60" /><span className="relative size-2 rounded-full bg-[#3a9a5b]" /></span>Daily AI news</span>
-                  <span>Edition {String(no).padStart(3, "0")}</span>
                   <span>{fmt(ed.date)}</span>
+                  <span>· Edition {String(no).padStart(3, "0")}</span>
                 </p>
-                <h1 className="mt-6 max-w-5xl text-[38px] leading-[1.04] tracking-[-0.025em] sm:text-[64px]">
-                  <span className="font-semibold">{ed.headline}</span>
-                </h1>
-                <p className="mt-6 max-w-3xl font-serif text-[20px] leading-snug text-mute sm:text-[23px]">{ed.intro}</p>
-                <p className="mt-6 text-[13px] text-mute">Collected every morning from Anthropic, OpenAI, Google DeepMind, Hugging Face and arXiv. Summaries written with Claude, always linked to the original.</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {tabs.map((t) => (
+                    <button key={t} onClick={() => setTab(t)} className={`relative rounded-full px-3 py-1 text-[12.5px] transition-colors ${tab === t ? "text-bg" : "text-mute hover:text-ink"}`}>
+                      {tab === t && <motion.span layoutId="tab" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.4, ease }} />}
+                      <span className="relative">{label(t)}</span>
+                    </button>
+                  ))}
+                </div>
               </motion.div>
-              <div className="mt-10 flex flex-wrap gap-2 border-b border-line pb-8">
-                {tabs.map((t) => (
-                  <button key={t} onClick={() => setTab(t)} className={`relative rounded-full border px-4 py-1.5 text-[13px] transition-colors ${tab === t ? "border-ink text-bg" : "border-line bg-card hover:bg-card2"}`}>
-                    {tab === t && <motion.span layoutId="tab" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.4, ease }} />}
-                    <span className="relative inline-flex items-center gap-2">{t !== "All" && <span className="size-1.5 rounded-full" style={{ background: tab === t ? "#faf9f5" : SRC[t] }} />}{label(t)} <span className="opacity-50">{t === "All" ? ed.items.length : ed.items.filter((i) => i.source === t).length}</span></span>
-                  </button>
-                ))}
-              </div>
             </section>
 
-            <section className={`${W} mt-12`} key={tab}>
+            <section className="mx-auto mt-10 max-w-[1100px]" key={tab}>
               {lead && <Article i={lead} ed={ed} embedded />}
-              {rest.length > 0 && <h2 className="mt-28 border-t border-line pt-10 text-[26px] font-semibold tracking-[-0.015em]">More stories today</h2>}
-              {rest.length > 0 && <div className="mt-10 grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">{rest.map((i, n) => <Story key={i.url} i={i} n={n} />)}</div>}
+              {rest.length > 0 && (
+                <div className="mx-auto mt-24 max-w-[860px] px-5">
+                  <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-mute">More stories today</h2>
+                  <ul className="mt-4 border-t border-line">{rest.map((i, n) => <Story key={i.url} i={i} n={n} />)}</ul>
+                </div>
+              )}
             </section>
 
             <Archive index={index} current={ed.date} />
