@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { LINKS } from "./data";
 
 /* Daily AI: edições geradas todo dia por scripts/daily-news.mjs em public/news. */
@@ -39,31 +39,6 @@ function Img({ i, className = "" }) {
   return <img src={i.image} alt="" loading="lazy" onError={() => setBad(true)} className={`object-cover ${className}`} />;
 }
 
-function Links({ i }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {i.href && <a href={i.href} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-bg hover:opacity-85">Read the full story →</a>}
-      <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-4 py-2 text-[13px] hover:border-ink/25">{i.source === "Paper" ? "Paper on arXiv" : "Official source"} <Arrow /></a>
-      {i.hf && <a href={i.hf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-4 py-2 text-[13px] hover:border-ink/25">Discussion <Arrow /></a>}
-    </div>
-  );
-}
-
-function Notes({ i, compact = false }) {
-  return (
-    <div className={`grid gap-3 ${compact ? "" : "sm:grid-cols-2"}`}>
-      <div className="rounded-xl bg-card p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Why it matters</p>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed">{i.why}</p>
-      </div>
-      <div className="rounded-xl border border-clay/30 bg-clay/[0.06] p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-clay">Try this</p>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed">{i.idea}</p>
-      </div>
-    </div>
-  );
-}
-
 function Lead({ i }) {
   return (
     <motion.article initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.15 }} className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
@@ -74,15 +49,13 @@ function Lead({ i }) {
         <Source i={i} />
         <h2 className="mt-4 text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] sm:text-[36px]"><a href={i.href} className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h2>
         <p className="mt-4 text-[16.5px] leading-relaxed text-mute">{i.summary}</p>
-        <div className="mt-6"><Notes i={i} /></div>
-        <div className="mt-6"><Links i={i} /></div>
+        <a href={i.href} className="mt-8 self-start rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-bg hover:opacity-85">Read the full story →</a>
       </div>
     </motion.article>
   );
 }
 
 function Story({ i, n }) {
-  const [open, setOpen] = useState(false);
   return (
     <motion.article layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.25 + n * 0.06 }} className="flex flex-col">
       <a href={i.href} className="group block overflow-hidden rounded-2xl border border-line bg-card">
@@ -90,16 +63,8 @@ function Story({ i, n }) {
       </a>
       <div className="mt-5 flex items-center justify-between"><Source i={i} /><span className="font-mono text-[12px] text-mute">{String(n + 2).padStart(2, "0")}</span></div>
       <h3 className="mt-2.5 text-[20px] font-semibold leading-snug tracking-[-0.01em]"><a href={i.href} className="hover:underline hover:decoration-clay hover:decoration-2 hover:underline-offset-4">{i.title}</a></h3>
-      <p className="mt-2.5 text-[15px] leading-relaxed text-mute">{i.summary}</p>
-      <button onClick={() => setOpen(!open)} className="mt-4 self-start text-[13px] font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink">{open ? "Hide notes" : "Why it matters · Try this"}</button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease }} className="overflow-hidden">
-            <div className="pt-4"><Notes i={i} compact /></div>
-            <div className="pt-4"><Links i={i} /></div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <p className="mt-2.5 line-clamp-3 text-[15px] leading-relaxed text-mute">{i.deck || i.summary}</p>
+      <a href={i.href} className="mt-4 self-start text-[13px] font-medium underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink">Read the full story →</a>
     </motion.article>
   );
 }
