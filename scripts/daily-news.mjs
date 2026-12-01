@@ -118,6 +118,8 @@ if (existsSync(join(OUT, "index.json"))) for (const e of JSON.parse(readFileSync
   try { JSON.parse(readFileSync(join(OUT, `${e.date}.json`), "utf8")).items.forEach((i) => seen.add(i.url)); } catch {}
 }
 const fresh = (xs) => xs.filter((x) => !seen.has(x.url));
+/* Ao acordar o Mac a rede pode ainda não estar pronta: espera e tenta de novo. */
+for (let n = 0; n < 10 && !(await get("https://huggingface.co/api/daily_papers?limit=1")); n++) await new Promise((r) => setTimeout(r, 30000));
 const all = fresh([
   ...(await anthropic()),
   ...(await rss("OpenAI", "https://openai.com/news/rss.xml")),
