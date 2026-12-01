@@ -18,6 +18,29 @@ export const STATS = [
 
 export const CASES = [
   {
+    id: "atlas",
+    name: "ATLAS",
+    kind: "Multi-agent AI platform",
+    badge: "Open source",
+    year: "2026",
+    url: "https://github.com/asunavlr/atlas",
+    cta: "View on GitHub",
+    desktop: "/kevin/shots/atlas-agents.jpg",
+    mobile: "/kevin/shots/atlas-m.jpg",
+    gallery: ["/kevin/shots/atlas-hero.jpg", "/kevin/shots/atlas-findings.jpg", "/kevin/shots/atlas-evidence.jpg", "/kevin/shots/atlas-langgraph.jpg", "/kevin/shots/atlas-trace.jpg", "/kevin/shots/atlas-guardrail.jpg", "/kevin/shots/atlas-evals.jpg"],
+    color: "#d97757",
+    metrics: [["0.983", "MRR with hybrid search + reranking, up from 0.892"], ["6", "LangGraph agents, every claim checked by a verifier"], ["$0", "to run: local models behind a provider interface"]],
+    lede: "Ask a business question and six AI agents investigate it: they query the database with guarded SQL, search documents and tickets, reject any claim they cannot back up, and return a cited report with actions that wait for human approval.",
+    points: [
+      ["Agents", "LangGraph supervisor, analyst, researcher, investigator, verifier and reporter, passing messages you can watch live"],
+      ["Retrieval", "pgvector + Postgres full-text fused with RRF, a local cross-encoder reranker, and an eval lab with 30 labelled questions"],
+      ["Guardrails", "agent SQL parsed with sqlglot, SELECT only, table allowlist, run in a read-only transaction"],
+      ["Observability", "OpenTelemetry traces in Jaeger, Prometheus metrics, a Grafana dashboard, all also shown inside the app"],
+    ],
+    meaning: "I can design an AI system end to end and prove it works: measured retrieval, verified answers, traced agents, and a UI people understand.",
+    tags: ["LangGraph", "FastAPI", "pgvector", "OpenTelemetry", "Prometheus", "Next.js"],
+  },
+  {
     id: "avodah",
     video: "/kevin/video/avodah.mp4",
     name: "Avodah SAC",
@@ -165,6 +188,14 @@ export const CASES = [
 ];
 
 export const REPOS = [
+  { name: "atlas", lang: "Python", color: "#3572A5", desc: "Multi-agent investigations over company data: LangGraph agents, hybrid RAG with reranking, guarded text-to-SQL, a verifier that rejects unsupported claims, and full tracing.", proof: ["MRR 0.892 → 0.983", "19 tests + CI quality gate", "OpenTelemetry · Prometheus"], arch: ["Supervisor","Analyst · SQL","Researcher · RAG","Verifier","Cited report"], code: `def verifier(s: State):
+    """A cause is supported only if numbers back it
+    AND at least 2 documents mention it, one of them internal."""
+    for c in s["causes"]:
+        kinds = {x["kind"] for x in c["citations"]}
+        c["supported"] = (c["customers_lost"] > 0
+                          and len(c["citations"]) >= 2
+                          and bool(kinds & {"doc", "release"}))` },
   { name: "kevin-matos-portfolio", lang: "React", color: "#61dafb", desc: "This site: React, Tailwind and Motion, with a logo that folds into K\\, a two-column menu with an endless project feed, search and a footer that slides under the header.", proof: ["React 18", "Tailwind v4", "Motion"], arch: ["Vite", "React", "Motion values", "Tailwind", "Vercel"], code: `/* The \\ follows the K and lands next to it at the same moment. */
 const kx = useMotionValue(0);
 useEffect(() => {

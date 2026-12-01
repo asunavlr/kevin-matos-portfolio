@@ -479,7 +479,7 @@ function Carousel({ items, render, dark = false, item = "w-[82%]" }) {
 /* ---------- projetos: cards editoriais, os outros esmaecem no hover ---------- */
 
 /* Que parte de cada print aparece no recorte vertical. */
-const POS = { avodah: "22% center", goias: "18% top", agro: "50% top", farm: "70% center", school: "75% center", prospect: "50% center", corvus: "20% center", comply: "18% center" };
+const POS = { atlas: "50% center", avodah: "22% center", goias: "18% top", agro: "50% top", farm: "70% center", school: "75% center", prospect: "50% center", corvus: "20% center", comply: "18% center" };
 /* A Comply entra como último card, levando para o site do estúdio. */
 const STUDIO = { id: "comply", name: "Comply", kind: "Studio", year: "2026", lede: "My studio: custom web apps, internal systems and 40+ websites for business clients.", url: LINKS.studio };
 
@@ -530,7 +530,7 @@ function CaseModal({ id, onClose }) {
               <p className="text-[13px] text-mute">{c.kind} · {c.year} · {c.badge}</p>
               <h1 className="mt-3 font-serif text-[42px] leading-[1.05] tracking-[-0.02em] sm:text-[60px]">{c.name}</h1>
               <p className="mt-5 text-[17px] leading-relaxed text-mute sm:text-[20px]">{c.lede}</p>
-              {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-[14px] font-medium text-bg">Visit live <Arrow /></a>}
+              {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-[14px] font-medium text-bg">{c.cta ?? "Visit live"} <Arrow /></a>}
             </header>
             <img src={`/kevin/shots/card-${c.id}.jpg`} alt={c.name} className="aspect-[4/3] w-full bg-card object-cover object-left-top" style={{ objectPosition: POS[c.id] }} />
             </div>
