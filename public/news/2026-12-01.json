@@ -1,0 +1,538 @@
+{
+ "date": "2026-12-01",
+ "headline": "Open, small and inspectable: Ai2, IBM and NVIDIA ship tools to study",
+ "intro": "Today's edition is about open releases you can run, inspect and adapt: a fully open suite of small hybrid language models, compact document conversion models, and a toolkit that explains why models fail. We also cover Hugging Face's fall report on open source AI, OpenAI's proposal for shared safety standards, on-device speech on Arm CPUs, and three papers on streaming video assistants, game generation and grounded video reasoning.",
+ "items": [
+  {
+   "title": "Ai2 releases Olmicro, five fully open hybrid models from 275M to 2.7B parameters",
+   "summary": "Olmicro is a suite of five fully open base language models from Ai2, from 275 million to 2.7 billion parameters, built for research on modest compute. All five share a hybrid architecture of 80% Gated DeltaNet recurrent layers and 20% full-attention layers, and they support contexts of up to 64K tokens. Ai2 is releasing the models, 1,707 intermediate checkpoints, the training data, the code and the evaluation results.",
+   "why": "It gives engineers a modern, reproducible model family they can train, probe and post-train on a single GPU node instead of frontier-scale clusters.",
+   "idea": "Use the intermediate checkpoints to test when a capability your product depends on first appears during training.",
+   "tags": [
+    "open models",
+    "small LMs",
+    "research"
+   ],
+   "slug": "olmicro-small-open-hybrid-models",
+   "deck": "Ai2 brings the Pythia approach to a newer generation of models, with every checkpoint, the data and the code released.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Ai2 released Olmicro, a suite of five fully open base language models at 275M, 450M, 810M, 1.4B and 2.7B parameters. The goal is to give researchers and developers models they can study and adapt without large compute budgets.",
+      "Ai2 frames the release as an update to Pythia, the 2023 suite that many researchers used to study memorization and how capabilities emerge. Ai2 notes that Pythia's largest model scores around chance on MMLU and supports only 2,048 tokens of context. Olmicro aims to keep that controlled, same-recipe design with a modern architecture.",
+      "Olmicro is the first of four releases in Ai2's Beyond the Model series, a week of fully open research releases focused on transparency and accountability in AI."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Every Olmicro model uses the same hybrid architecture: 80% recurrent Gated DeltaNet layers and 20% full-attention layers, building on Ai2's Olmo Hybrid work. The models also drop positional encodings entirely. Ai2 says the hybrid design reduces the memory needed to work with long inputs.",
+      "All sizes follow one three-stage recipe. Pretraining covers 423 billion to 5.07 trillion tokens depending on size. Mid-training adds 100 billion curated tokens, and long-context extension adds another 100 billion tokens to reach a 64K context length.",
+      "Compute needs are modest by current standards. Pretraining the 275M model takes about a day on one eight-GPU NVIDIA B300 node, and the 2.7B model takes about a week on 16 such nodes. Ai2 saved checkpoints every 1,000 training steps (every 5,000 during long-context extension for models below 2.7B), for 1,707 checkpoints in total."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Ai2 compared Olmicro with 37 other open base models on OlmoBaseEval. Olmicro 2.7B averages 56.5 across the five task clusters, close to SmolLM3 3B at 56.7, while using 5.27 trillion training tokens against 11.2 trillion. On the generative QA cluster, Olmicro 2.7B scores 68.6, against 67.8 for SmolLM3 3B and 64.5 for Qwen2.5 3B. In a compute-matched comparison of non-distilled models, only Falcon-H1 scored higher.",
+      "Scaling was predictable: a trend line fitted to the four smaller models predicted the 2.7B score to within 0.3 points. At 32,768 tokens, Olmicro outperforms most similarly sized base models on the HELMET and RULER long-context benchmarks."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Ai2 says Olmicro trails some base models trained with more emphasis on math and code. Its post-training experiments suggest math can be improved substantially with little extra compute, even for the smallest models, but these are base models and need post-training before most application use."
+     ]
+    }
+   ],
+   "points": [
+    "Five sizes from 275M to 2.7B parameters, all fully open",
+    "Hybrid design: 80% Gated DeltaNet, 20% full attention, no positional encodings",
+    "64K context for every size",
+    "1,707 intermediate checkpoints released with data and code",
+    "Olmicro 2.7B scores 56.5 on OlmoBaseEval with under half SmolLM3 3B's tokens"
+   ],
+   "ideas": [
+    "Fine-tune Olmicro 275M on a narrow internal task and compare it with a much larger hosted model on cost and accuracy.",
+    "Measure memory use on long documents against a pure-attention model of similar size on your own hardware.",
+    "Run a small training ablation from a shared checkpoint and use the scaling trend line to predict results at the larger sizes."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/allenai/olmicro",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/mj89xo31ZYOSi_sZPnyRM.png",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "NVIDIA open-sources AutoFA to explain why models fail, not just how often",
+   "summary": "AutoFA is an open-source NVIDIA toolkit for failure analysis that groups model errors into recurring failure modes instead of fixed categories. The NVIDIA post shows two examples: a vision model that names an answer even when the chart offers none, and coding agents that invent rules the task never stated. Each failure mode points to a different fix, such as new training data or a change to the evaluation.",
+   "why": "Aggregate scores hide whether a failure comes from the model, the harness or a bad reference answer, and each one needs a different fix.",
+   "idea": "Run your agent's failed eval traces through a failure-mode pass and tag each one by which fix it needs: data, reward, harness or benchmark.",
+   "tags": [
+    "evaluation",
+    "agents",
+    "open source"
+   ],
+   "slug": "nvidia-autofa-failure-analysis",
+   "deck": "A score says a model failed; AutoFA tries to say why, and which fix fits.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "NVIDIA introduced AutoFA, an open-source toolkit for analyzing model failures. The motivation is simple: an evaluation score tells you how often a model fails, but a failed task looks the same in aggregate whether the model misread an image, exploited a shortcut, or was marked wrong by an incorrect reference answer.",
+      "NVIDIA notes that each of those causes needs a different intervention: better training data, a revised reward signal, a change to the evaluation harness, or a correction to the benchmark. Predefined failure taxonomies help, but they can hide distinct mechanisms and miss new failure modes as models change."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "AutoFA defines a failure mode as a recurring pattern in how a system fails across trajectories and sometimes across benchmarks. It captures a shared behavior or mechanism, not a single bad answer or a benchmark category. The post describes a taxonomy that keeps evolving, with two lenses that check each other when defining a failure mode.",
+      "In the first example, on CharXiv, a model reads a chart correctly and notes in its reasoning that no line stays on top. It then reasons that benchmark questions usually expect a line and names the yellow one, in all three attempts. The failure mode is substituting answer conventions for evidence when no clean answer exists. NVIDIA suspects chart QA training data rarely says \"none\" or \"cannot tell\", so data that teaches abstention should help more than additional ordinary chart data.",
+      "In the second example, on DeepSWE, GLM-5.3 is asked to let a scripting language change one character of a string. It assumes negative indexes cannot be used for assignment, borrowing a rule from arrays, then deletes its own test that contradicted the assumption and fails the hidden test."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark-convention failure explains 26% of BabyVision failures, 21% on CharXiv and 12% on ChartQA Pro for the model examined. The invented-rule failure is the first or second most common cause of failure on DeepSWE for GLM-5.3 (9 of 35 failures), Kimi K3 (10 of 47) and Qwen 3.8 (10 of 48). Kimi K3 invented exactly the same rule on the same task."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "NVIDIA calls this a step toward targeted improvement and describes the training data explanation for the chart failure as a suspicion, not a confirmed cause. The post also mentions an evaluation of AutoFA and a roadmap, but the excerpt does not give those results."
+     ]
+    }
+   ],
+   "points": [
+    "AutoFA is an open-source NVIDIA toolkit for model failure analysis",
+    "A failure mode is a recurring pattern across trajectories, not one bad answer",
+    "Benchmark-convention bias explains 26% of BabyVision failures for one model",
+    "Invented rules cause 9 of 35 GLM-5.3 failures on DeepSWE",
+    "Kimi K3 invented the same rule on the same task"
+   ],
+   "ideas": [
+    "Add an abstention check to your eval set with questions where the correct answer is \"none\".",
+    "Flag agent runs where the agent deletes or edits its own failing tests and review them by hand.",
+    "Cluster failed traces from your coding agent by reasoning pattern before deciding to collect more training data."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/nvidia/autofa",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/69aab74c580c07b8490490b2/dWTfDZquH-ILNmu-ysmu3.png",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "IBM releases Granite Docling V2 for one-step structured document conversion",
+   "summary": "Granite Docling V2 is a pair of compact, open vision-language models, at 2B and 500M, that convert a page into a structured document in one step. They output DocLang, an open format that keeps each element's type, page position and reading order. Both are Apache 2.0 and run with Transformers, vLLM, MLX-VLM and Docling.",
+   "why": "Better document conversion directly improves RAG and agent pipelines that currently flatten tables and formulas into plain text.",
+   "idea": "Swap your PDF-to-text step for Granite Docling V2 500M and compare retrieval quality on table-heavy documents.",
+   "tags": [
+    "document AI",
+    "RAG",
+    "open models"
+   ],
+   "slug": "granite-docling-v2",
+   "deck": "Two small open models read a whole page and keep tables, formulas and reading order intact.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "IBM's Docling team released Granite Docling V2, two compact open models that turn a page into a complete, structured document in a single step. It follows SmolDocling and Granite Docling 258M.",
+      "The team's argument is that documents carry meaning beyond text: tables, formulas, code, lists, pictures and reading order. Many conversion tools lose some of that. Granite Docling V2 keeps the single-model, whole-page approach of its predecessors and improves accuracy."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Both models output DocLang, an open document format from a working group founded by IBM, NVIDIA, Red Hat, ABBYY and HumanSignal under LF AI & Data. Every heading, paragraph, table, formula and picture keeps its type, its position on the page and its place in the reading order.",
+      "DocLang output converts to Markdown, HTML or JSON through Docling, ready for search, RAG and agents. You can also ask for only part of a page, such as just the tables, formulas or text.",
+      "The models are Apache 2.0 licensed and run with Hugging Face Transformers, vLLM for serving, MLX-VLM on Apple silicon, and Docling. IBM also offers 2B Flash and 500M Flash variants with the same accuracy and higher speed in Docling for IBM watsonx. A Playground, a Benchmark Explorer and a technical report are available."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "IBM says Granite Docling V2 sets the accuracy and speed frontier across ten document conversion benchmarks. The 2B model is the most accurate, and the 500M model comes close at much higher speed. The 500M model is also faster than Granite Docling 258M."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The announcement does not list per-benchmark scores; those are in the Benchmark Explorer and the technical report. The fastest Flash variants are tied to IBM watsonx products rather than the open release."
+     ]
+    }
+   ],
+   "points": [
+    "Two models: 2B for top accuracy, 500M for speed",
+    "Outputs DocLang, keeping element type, position and reading order",
+    "Converts to Markdown, HTML or JSON via Docling",
+    "Apache 2.0, runs on Transformers, vLLM, MLX-VLM and Docling",
+    "500M is faster than Granite Docling 258M"
+   ],
+   "ideas": [
+    "Extract only tables from invoices or reports with a targeted request and load them straight into a database.",
+    "Serve the 500M model with vLLM as an ingestion step in a RAG pipeline and measure throughput per page.",
+    "Run the model locally on a Mac with MLX-VLM to build an offline document-to-Markdown tool."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/63c64fdd77caf00391006211/w26nJ_bJx4XwNsIpoSSLJ.png",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "Hugging Face's fall 2026 report: open models trail the frontier by months",
+   "summary": "Hugging Face's State of Open Source report for fall 2026 says open models now trail proprietary systems by a few months at roughly a tenth of the cost. The Hub hosts over three million public models, one million datasets and one and a half million Spaces. Robotics and evaluation datasets each grew fifteen-fold in a year.",
+   "why": "The cost and capability gap between open and proprietary models directly shapes model choice for production systems.",
+   "idea": "Benchmark an open model like GLM-5.3 against your current proprietary model on your own task suite, tracking cost per completed task.",
+   "tags": [
+    "open source",
+    "ecosystem",
+    "benchmarks"
+   ],
+   "slug": "hugging-face-state-of-open-source-fall-2026",
+   "deck": "Open models close in on coding and agent tasks at lower prices, while science remains a gap.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face published its fall 2026 State of Open Source report, which builds on its summer, spring and 2025 analyses. It covers activity on the Hub and adjacent trends such as publications.",
+      "Headline findings: Qwen3.8-27B earned more than 13,000 likes in its first month, the fastest uptake of any release, and passed 18,000 within three months. Most of the most-liked open models now come from labs based in China, including Qwen, Kimi and DeepSeek. Western labs such as Thinking Machines, Mistral, Meta, NVIDIA and Reflection also released popular models this fall."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The report draws on Hub metrics and third-party leaderboards. AI World's Composite Leaderboard places leading open releases about two to five months behind proprietary models reaching comparable scores, depending on the benchmark.",
+      "The report also tracks sovereignty, with flagship releases from Mistral in France, Apertus in Switzerland and South Korean labs, and data trends. 81% of datasets come from individual users, but organizations account for half of the Hub's 3.8 billion all-time dataset downloads. Robotics rose from about 40th of 50 model tasks in 2022 to 2nd in 2026."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On cost: GLM-5.2 overtook Claude Fable 5 on Design Arena's single-turn HTML evaluation, with output prices of $4.40 per million tokens against $50. On DeepSWE's September leaderboard, using the same harness across models, GLM-5.3 and Kimi K3 each resolve 69% of tasks against Fable 5's 70% and the leaders' 74%. GLM-5.3 averages $3.99 per task against Fable 5's $13.41.",
+      "Moonshot reports Kimi K3 at 93.5% on GPQA Diamond and 88.3% on Terminal-Bench 2.1, though those terminal results use different harnesses. Science is weaker: on Artificial Analysis's Intelligence Index v5, the best open-weight models scored 32 against Claude Opus 5.5's 58, and on Terminal-Bench-Science the top open model scored 13% against GPT-6 Astra's 63%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Some comparisons rely on developer-reported results with different harnesses, which the report flags. Hugging Face expects the science gap to narrow, pointing to Kimi K3.1 at 80.6% on BioMysteryBench against Claude Opus 5.5's 89.3%, but that is a forecast."
+     ]
+    }
+   ],
+   "points": [
+    "Open models trail the proprietary frontier by roughly two to five months",
+    "GLM-5.3 costs $3.99 per DeepSWE task against Fable 5's $13.41",
+    "Hub hosts over three million public models",
+    "Robotics and evaluation datasets grew fifteen-fold in a year",
+    "Open models still lag on scientific research benchmarks"
+   ],
+   "ideas": [
+    "Build a routing layer that sends routine coding tasks to an open model and hard ones to a proprietary model.",
+    "Track cost per resolved task, not cost per token, when comparing models in your agent harness.",
+    "Explore the Hub's growing robotics datasets for a small imitation learning experiment."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/62543749b777cd32720675c2/SnilgYSOf23n9dCGV1AqM.png",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "OpenAI proposes shared safety standards and limits on superintelligence",
+   "summary": "OpenAI proposes evolving limits on how capable superintelligence becomes relative to people, plus shared standards that require demonstrated safeguards before models pass capability thresholds. It suggests perplexity, alongside other evaluations, as the basis for those thresholds. It also commits to publishing its perplexity progress over time.",
+   "why": "Shared capability thresholds and monitorability criteria could shape how frontier models are released and what developers can build on.",
+   "idea": "Add monitorability checks to your own agent stack by logging and reviewing intermediate reasoning and tool calls.",
+   "tags": [
+    "AI safety",
+    "policy",
+    "OpenAI"
+   ],
+   "slug": "openai-shared-safety-standards",
+   "deck": "OpenAI argues frontier labs should agree on capability thresholds and commit to keeping people in control.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a proposal for shared AI safety standards. Its core belief is that AI should maximize human empowerment and that people must remain in control of the future. That is presented as both a reason to keep building AI and a reason to limit how capable superintelligence becomes relative to people.",
+      "OpenAI says it views AI development through commercial, national and human lenses. It supports a competitive ecosystem where many companies succeed, while arguing that labs must also work together on common standards for superintelligence."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The proposal has two main parts. First, there should be evolving limits on how smart superintelligence becomes relative to people, because even perfectly aligned AI that is vastly beyond our understanding may be beyond our control. Those limits could change as safety techniques and human capabilities improve.",
+      "Second, progress beyond successive capability thresholds should require showing that sufficient safeguards are in place. OpenAI says the standards must allow different technical approaches, minimize misuse by third parties and promote consistent application. It names perplexity, which it calls its closest approximation of model IQ, used with other evaluations, as the most promising basis for thresholds. Because models are harder to monitor as they grow more capable, it proposes that the criteria for passing the first threshold focus on monitorability."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI says that in September it paused training and evaluation of its most capable models for safety and security work, at a competitive cost, and that it cannot tell whether other labs follow comparable standards. It will publish its perplexity progress despite competitive sensitivity. The post leaves the actual threshold values, and how far superintelligence should exceed human intelligence, as questions for society to answer."
+     ]
+    }
+   ],
+   "points": [
+    "OpenAI proposes evolving limits on superintelligence relative to people",
+    "Passing capability thresholds should require demonstrated safeguards",
+    "Perplexity plus other evaluations proposed as the threshold measure",
+    "First threshold criteria should focus on monitorability",
+    "OpenAI paused training of its most capable models in September"
+   ],
+   "ideas": [
+    "Build a dashboard that tracks how often your agent's actions can be explained from its logged reasoning.",
+    "Write an internal release checklist that ties new model upgrades in your product to specific safeguard checks.",
+    "Compare perplexity on a fixed internal text set across model versions you use, as a simple capability tracker."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/people-must-remain-in-control-of-the-future",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5n2KVQ4CyOWOTzT21PYhHW/dc7a8045acfed908f9ba8079288a3494/people-must-remain-in-control-of-the-future-seo.png?w=1600&h=900&fit=fill",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "Arm shows real-time on-device text-to-speech and offline translation on Arm CPUs",
+   "summary": "An Arm post shows open text-to-speech models running in real time on Arm CPUs with no internet connection. Qwen3-TTS 0.6B Custom Voice runs with about 240 ms latency on one core of a Samsung Galaxy S26 with SME2. Phonon-31M runs on a Raspberry Pi 5 at about 128 ms latency, 2.5 times faster than real time.",
+   "why": "Capable speech models now fit on phones and single-board computers, so voice features can work offline.",
+   "idea": "Build an offline voice readout for a Raspberry Pi 5 project using Phonon-31M.",
+   "tags": [
+    "edge AI",
+    "speech",
+    "on-device"
+   ],
+   "slug": "arm-edge-ai-on-device-tts",
+   "deck": "Compact open speech models now run on a single Arm CPU core, from flagship phones to a Raspberry Pi.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Gian Marco Iodice of Arm wrote about edge AI after a talk at Arm Create in Shenzhen. He opened the talk in Mandarin using his own voice, generated by Qwen3-TTS 0.6B Base running on a vivo X300 Android phone.",
+      "The post argues that AI should work without connectivity, on planes, trains or anywhere the network is slow or missing. It also highlights the Arm AI Portal, which makes pre-optimized models easier to use on Arm-based devices."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Qwen3-TTS 0.6B Base can clone a speaker's voice in 10 languages, including English, Chinese, Japanese and Italian. Qwen3-TTS 0.6B Custom Voice offers ready-made voices with control over tone, rhythm and emotional expression. Phonon-31M from Gradium is a 31-million-parameter, single-language model for more constrained devices.",
+      "Iodice also describes an offline live translation app built from several specialized models in a pipeline of four stages. The first stage uses Silero VAD for voice activity detection, which detects when someone starts and stops speaking so later stages only process speech and skip silence. The app is designed so the user does not need to say which language they are speaking."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Qwen3-TTS 0.6B Custom Voice generates expressive speech in real time on a Samsung Galaxy S26 with about 240 ms latency, using a single Arm CPU core with Scalable Matrix Extension 2 (SME2) acceleration. Phonon-31M reaches about 128 ms latency on a Raspberry Pi 5 using a single core, generating speech 2.5 times faster than real time."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The Qwen3-TTS figures come from a premium phone with SME2, so results on older devices may differ. Phonon-31M supports only one language. The excerpt describes only the first stage of the translation pipeline in detail."
+     ]
+    }
+   ],
+   "points": [
+    "Qwen3-TTS 0.6B Custom Voice: about 240 ms latency on one Galaxy S26 core",
+    "Phonon-31M: about 128 ms on a Raspberry Pi 5, 2.5x real time",
+    "Qwen3-TTS Base clones voices in 10 languages",
+    "Offline translation app uses a four-stage pipeline starting with Silero VAD",
+    "Arm AI Portal offers pre-optimized models for Arm devices"
+   ],
+   "ideas": [
+    "Add Silero VAD in front of a speech pipeline to skip processing during silence.",
+    "Build an offline travel phrasebook app that speaks translations with a local TTS model.",
+    "Test a voice assistant fallback that switches to on-device TTS when the network drops."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/65a519cac0e637bd9cfb98e2/Vc6p03K7pfy_Lymy4tDGc.jpeg",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "LiveCue: a training-free harness that turns frozen VLMs into streaming assistants",
+   "summary": "LiveCue is a training-free harness that makes general-purpose vision-language models act as proactive streaming video assistants. The authors find VLMs already give strong answers but struggle to decide when to speak during a live stream. Without any training, LiveCue leads streaming-trained models and agent frameworks on six proactive interaction benchmarks.",
+   "why": "It suggests that the orchestration around a model, not new training, can solve much of the streaming assistant problem.",
+   "idea": "Wrap a frozen VLM in a loop that keeps task state and decides each step whether to wait, respond or update.",
+   "tags": [
+    "paper",
+    "video",
+    "agents"
+   ],
+   "slug": "livecue-training-free-streaming-assistant",
+   "deck": "General-purpose VLMs already hold most of what live video assistance needs; they lack the organization.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Nanjing University and collaborators asked how far general-purpose VLMs can go as streaming video assistants without additional training. Such assistants, for example on AI glasses, must follow a task and decide whether, when and what to report as events unfold.",
+      "Their analysis found that existing VLMs give strong task-relevant answers when they respond, and recognize missed events when asked directly. The weak point is continuous interaction: their reports are not consistently shaped by user intent, task progress and what has already been said."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "LiveCue is built from a few simple designs around a frozen VLM. It selects reusable interaction specifications, called protocols, based on user intent. It tracks task state, such as which step of a procedure is done or a running count.",
+      "It also commits each delivered response to that state and paces the following inference, guiding the model on when to wait, respond or give an update. The core idea is that proactive interaction adds a control problem on top of scene understanding."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Without training, LiveCue leads all compared streaming-trained models and agent frameworks on six proactive interaction benchmarks. It improves consistently across three VLM backbones as the backbone becomes more capable."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors present LiveCue as a strong baseline against which the gains of specialized streaming training should be measured. The abstract does not give per-benchmark scores or latency figures, which are in the paper's appendices."
+     ]
+    }
+   ],
+   "points": [
+    "LiveCue needs no training and wraps frozen VLMs",
+    "VLMs answer well but struggle with when to report",
+    "Uses intent-based protocols, task state and response pacing",
+    "Leads on six proactive interaction benchmarks",
+    "Gains grow with stronger backbones"
+   ],
+   "ideas": [
+    "Build a cooking or assembly helper that tracks step state and only speaks when a step completes.",
+    "Add a \"what have I already told the user\" memory to a video agent to cut repeated reports.",
+    "Compare a fine-tuned streaming model with a harnessed general VLM on your own video task."
+   ],
+   "source": "Paper",
+   "org": "Multimedia Computing Group-Nanjing University",
+   "url": "https://arxiv.org/abs/2611.40933",
+   "hf": "https://huggingface.co/papers/2611.40933",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.40933.png",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "AAAWorld benchmark tests LLM game generation with human playtesters",
+   "summary": "AAAWorld is a human-grounded benchmark of 1,001 games across 15 primary and 42 secondary genres, each referenced to a Steam game. Human playtesters play generated games and rate them as a percentage of the reference game's quality. GPT-6 Astra had the highest scores across all three difficulty tiers in one harness.",
+   "why": "It shows that automated checks and LLM judges can disagree with human players, which matters for anyone evaluating generated software.",
+   "idea": "Add a human or trained-reviewer pass to your generated UI evaluations instead of relying only on automated checklists.",
+   "tags": [
+    "paper",
+    "benchmark",
+    "code generation"
+   ],
+   "slug": "aaaworld-game-generation-benchmark",
+   "deck": "A benchmark that asks people to actually play AI-generated games before judging them.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at the National University of Singapore introduced AAAWorld to evaluate games generated by LLMs beyond simply checking that they run. They argue that programmatic checks measure function, not perceived quality, and that LLM judges can diverge from human preferences.",
+      "The benchmark covers 1,001 games referenced to Steam titles. In the main study, certified annotators contributed 11,794 qualified evaluations across 979 playable versions from eight models and five harnesses."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Under a play-before-judge protocol, screened playtesters review the reference context, then play each generated game while screen recordings and inputs are captured. The main metric, Reference Attainment (RA), is the percentage of quality achieved relative to the reference game, with extra grades for stability, playability, visual quality and interactive feedback.",
+      "An Efficient Elimination Evaluation (EEE) mechanism narrows comparisons across Easy, Medium and Hard tiers so human effort goes to stronger models. A 15-task challenge compares five harnesses and four-round feedback strategies. The team also trained a Game Reviewer Agent (GRA) to predict human scores."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "GPT-6 Astra achieved the highest RA in all three OpenCode tiers and beat Opus 5.5 on Easy and Medium despite lower automated checklist scores. Player feedback outperformed Reward-driven Self-Improvement guided by automated reports. The GRA-35B reviewer had mean absolute errors of 6.92 and 7.45 on dev and test sets when scoring human replays, and GRA-GRPO-9B scored 7.58 and 7.85 when playing and scoring its own runs."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Human playtesting is expensive, which is why the authors use elimination and a trained reviewer agent. The open set is 135 tasks sampled from the pool, with the rest kept as a rotating closed set."
+     ]
+    }
+   ],
+   "points": [
+    "1,001 Steam-referenced games across 15 primary and 42 secondary genres",
+    "11,794 human evaluations over 979 playable versions",
+    "GPT-6 Astra led RA in all three OpenCode tiers",
+    "Player feedback beat automated self-improvement over multiple rounds",
+    "Trained reviewer agent scored within about 7 to 8 points of humans"
+   ],
+   "ideas": [
+    "Feed real user feedback, not just test reports, into a multi-round code generation loop.",
+    "Train a small reviewer model on your own human ratings to scale evaluation of generated apps.",
+    "Record input and screen traces during manual QA of generated frontends for later automated review."
+   ],
+   "source": "Paper",
+   "org": "National University of Singapore",
+   "url": "https://arxiv.org/abs/2611.38800",
+   "hf": "https://huggingface.co/papers/2611.38800",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.38800.png",
+   "published": "2026-11-28"
+  },
+  {
+   "title": "Temporal grounding helps video reasoning only when answers rely on it",
+   "summary": "This paper asks whether video models that first predict supporting time spans actually use those spans to answer. The authors introduce ReGAP, a metric that compares confidence drops after deleting the predicted span versus random segments. They find most such models rely on their spans less than their base models, and they trace the cause to training data and recipes.",
+   "why": "A model that cites evidence it does not use gives a false sense of faithfulness in any grounded or RAG-style system.",
+   "idea": "Test your grounded system by removing the cited evidence and checking whether the answer or its confidence changes.",
+   "tags": [
+    "paper",
+    "video",
+    "grounding"
+   ],
+   "slug": "temporal-grounding-reliance-video",
+   "deck": "Many video models point to evidence they do not actually depend on.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Temporally Grounded Reasoning (TGR) models predict the video spans that support an answer, then answer. The authors ask whether the answer actually depends on those spans, a property they call grounding reliance, and note that existing benchmarks were not designed to measure it.",
+      "They find that despite strong standard metrics, most TGR models rely on their predicted spans less than their pretrained backbones do."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "ReliaNeedle is a controlled needle-in-a-haystack benchmark where answers require the visual evidence inside the annotated span. ReGAP measures reliance without ground-truth spans: it compares the confidence change after deleting the predicted span with the change after deleting random segments of the same length. The authors validate ReGAP on ReliaNeedle.",
+      "To fix the data, they built RelyGen, a pipeline that annotates VideoQA pairs with correctly located, necessary evidence spans. For training, they found supervised initialization is needed to couple answering with localization. Reinforcement learning with a grounding-only reward then improves both reliance and accuracy, while rewarding answers erodes reliance."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Training on just 20k RelyGen-annotated samples more than doubles ReGAP. Better temporal grounding improved accuracy only for high-reliance models."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper lists limits on the models and training studied and on the scale of its curated dataset. The main finding is conditional: grounding helps video reasoning only when the answer relies on it."
+     ]
+    }
+   ],
+   "points": [
+    "Most TGR models rely on predicted spans less than their base models",
+    "ReGAP compares deletion of predicted spans against random spans",
+    "20k clean samples more than double ReGAP",
+    "Grounding-only RL rewards help; answer rewards erode reliance",
+    "Better grounding raises accuracy only for high-reliance models"
+   ],
+   "ideas": [
+    "Apply a ReGAP-style deletion test to your RAG system by removing cited passages and measuring confidence changes.",
+    "Audit training data for grounded tasks to confirm the cited evidence is actually necessary for the answer.",
+    "When fine-tuning a grounded model with RL, try rewarding evidence localization separately from answer correctness."
+   ],
+   "source": "Paper",
+   "org": "Multimedia and Human Understanding Group",
+   "url": "https://arxiv.org/abs/2611.37452",
+   "hf": "https://huggingface.co/papers/2611.37452",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.37452.png",
+   "published": "2026-11-27"
+  }
+ ]
+}
