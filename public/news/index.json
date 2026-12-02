@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-02",
+  "headline": "Lighter harnesses and cheaper training loops for AI agents",
+  "count": 7,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.02442.png"
+ },
+ {
   "date": "2026-12-01",
   "headline": "Open, small and inspectable: Ai2, IBM and NVIDIA ship tools to study",
   "count": 9,

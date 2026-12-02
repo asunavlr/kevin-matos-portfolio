@@ -1,0 +1,429 @@
+{
+ "date": "2026-12-02",
+ "headline": "Lighter harnesses and cheaper training loops for AI agents",
+ "intro": "Today's edition looks at the code around the model: harnesses, training environments and evaluators that decide how well an agent actually performs. A Microsoft paper argues that frontier models do best when the harness decides less, IBM shows how far configuration alone can lift an open-weight model, Ai2 trains a 4B research agent offline, and OpenAI and AWS add cyber models and joint engineering on Bedrock.",
+ "items": [
+  {
+   "title": "Freehand: a minimal agent harness that beats Codex, Claude Code and Gemini CLI",
+   "summary": "Freehand is a general-purpose agent harness from Microsoft Research. It gives the model a shell, its own memory and a cost meter, and lets the model decide everything else. Across five domains and three frontier model families, it scored higher than each model's first-party harness while costing less and running faster.",
+   "why": "It suggests that the prompts, tool suites and compaction rules many teams build into agent harnesses may now be holding frontier models back.",
+   "idea": "Run your own agent tasks through a stripped-down harness with a single bash tool and a short prompt, then compare score and cost against your current setup.",
+   "tags": [
+    "agents",
+    "harnesses",
+    "research"
+   ],
+   "slug": "freehand-minimal-agent-harness",
+   "deck": "A Microsoft Research paper argues that the best harness for a strong model is the one that decides the least.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at Microsoft Research published Freehand, a general-purpose agent harness, with a paper titled \"Freehand: The Bitter Lesson Comes to Agent Harnesses.\" The title points to the Bitter Lesson, the idea that knowledge built into AI systems helps at first and is later outgrown by general methods. The authors argue that this lesson now applies to the harness, the loop that sends context to a model, runs its actions and returns what it observes.",
+      "The paper says mainstream harnesses decide a lot on the model's behalf. Prompts prescribe how to approach a task, tool suites and timeouts fix how the agent acts, and threshold compaction decides what it remembers. All of these choices are made before the model has seen the task. The authors put it this way: for weaker models these presets are a crutch, and for frontier models they become a cage.",
+      "Code is available at github.com/microsoft/FreeHand, with a project page at microsoft.github.io/FreeHand."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Freehand follows one rule: give the model a shell, its own memory and a meter, and let it decide everything else. In practice that means three design choices, each replacing a common harness feature.",
+      "First, instead of detailed behavioral guidance, Freehand uses a descriptive prompt of about 200 words that describes the runtime. Second, instead of a suite of specialized tools, it exposes a single bash primitive. Third, instead of threshold-driven auto-compaction, the model manages its own context directly and receives cost feedback. The paper's appendix describes an editable transcript, multimodal inspection and status feedback as part of this context-editing protocol.",
+      "The paper's case studies describe what goes wrong with heavier designs. Specialized tools can anchor the model inside restricted action and observation spaces. Heavy harness prompts can cause false refusals on benign tasks and lead the model to rely too much on the user. The authors also stress that the gain comes from returning control to the model, not from simplicity alone."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Freehand outscored the first-party harness of every model tested (Codex, Claude Code and Gemini CLI) in all 11 settings. On average it scored 5.1 points higher at 49% lower cost. It was also fastest on average: in a controlled side-by-side rerun, each of the other harnesses took 17% to 62% longer.",
+      "It also beat OpenCode, Pi, DeepSeek Harness, and a bash-only harness that still fixes its workflow and timeouts. That last comparison matters, because it shows that cutting the tool set to bash is not enough on its own if the harness still prescribes the workflow."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The result depends on model strength. With lower-tier models, the first-party harnesses won again, which matches the crutch-to-cage framing. Teams running smaller or older models may still benefit from heavier scaffolding. The paper's conclusion is narrow: as models grow stronger, the best harness is the one that decides the least."
+     ]
+    }
+   ],
+   "points": [
+    "Freehand gives the model a shell, its own memory and a cost meter, and nothing else is preset.",
+    "It uses a prompt of about 200 words, a single bash tool, and context the model manages itself.",
+    "It beat Codex, Claude Code and Gemini CLI in all 11 settings, by 5.1 points on average at 49% lower cost.",
+    "Other harnesses took 17% to 62% longer in a controlled rerun.",
+    "With lower-tier models, the first-party harnesses came out ahead again."
+   ],
+   "ideas": [
+    "Build a thin harness with one bash tool and a 200-word runtime prompt, and A/B test it against your current agent on real tasks.",
+    "Add a running cost meter to your agent's context and see whether the model changes how it spends tokens.",
+    "Replace automatic threshold compaction with a tool that lets the model edit its own transcript, and track task success."
+   ],
+   "source": "Paper",
+   "org": "Microsoft Research",
+   "url": "https://arxiv.org/abs/2612.02442",
+   "hf": "https://huggingface.co/papers/2612.02442",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.02442.png",
+   "published": "2026-12-01"
+  },
+  {
+   "title": "OpenAI and AWS expand partnership with cyber models and joint engineering",
+   "summary": "OpenAI and AWS announced at re:Invent that OpenAI Cyber models are coming to Amazon Bedrock through Daybreak, with up to $25 million in AWS credits for eligible customers. They are also linking AWS Continuum with Daybreak and Codex for vulnerability triage and fixes, and starting a joint forward-deployed engineering program.",
+   "why": "Teams already on AWS can test OpenAI's security models and agent tooling inside their existing Bedrock environment and controls.",
+   "idea": "Pull a Continuum finding into Codex through Daybreak, adapt the proposed patch, and check that your tests confirm both the fix and unchanged behavior.",
+   "tags": [
+    "security",
+    "aws",
+    "openai"
+   ],
+   "slug": "openai-aws-cyber-bedrock",
+   "deck": "Cyber models on Bedrock, credits for essential services, and engineers from both companies working inside customer environments.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI is expanding its work with AWS to help enterprises strengthen cyber defenses and put AI into production. The announcement covers Cyber models on Amazon Bedrock, credits for eligible customers, and joint engineering support. OpenAI says that in less than six months on Bedrock, its models have grown faster than any other provider's. Last month it also made ChatGPT Enterprise available through AWS Marketplace.",
+      "Developers can build with Astra and OpenAI's other frontier models and use Codex on Amazon Bedrock. Amazon Bedrock Managed Agents for OpenAI is in public preview, aimed at agents that keep context across longer tasks. AWS engineering teams are using Codex to build internal tools and keep code changes moving through review."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Eligible AWS customers can access GPT-6 Cyber through Daybreak Red, and GPT-6 Sol and GPT-6 Luna through Daybreak Blue, to find exploitable flaws in their applications and test their defenses. GPT-6.2 Cyber is coming soon to Bedrock, with stronger cyber performance and more efficient token use. JPMorgan Chase is using OpenAI Cyber models on Bedrock for red teaming and penetration testing, aiming to move faster from spotting a weakness to evaluating a response, with its team deciding what changes to make.",
+      "OpenAI will also connect AWS Continuum for code vulnerabilities with Daybreak. Continuum uses evidence from the customer's AWS environment, including network paths and access permissions, to check which vulnerabilities are actually exploitable before prioritizing them. The same flaw might need an immediate fix in a public service with access to customer records, but be unreachable in an isolated test environment.",
+      "Developers with Continuum access can bring a finding and its evidence into Codex through Daybreak. When Continuum proposes a patch, the developer can adapt it to the affected code and test whether it closes the vulnerability while keeping the behavior customers rely on. Before merging, they can see both why the fix matters and what the tests showed."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "OpenAI is offering up to $25 million in OpenAI-funded AWS credits to eligible AWS customers in essential services industries. Each eligible customer can receive $50,000 toward qualifying Daybreak models on Bedrock. The credits expire March 31, 2027."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Access to the Cyber models is limited to eligible customers, and the credits are restricted to essential services industries. The joint engineering program places forward deployed engineers from AWS, OpenAI and OpenAI Deployment Company inside customer environments, but the announcement does not say how customers qualify. The companies call themselves the first cloud provider and AI lab to jointly staff this kind of work."
+     ]
+    }
+   ],
+   "points": [
+    "GPT-6 Cyber is available through Daybreak Red, and GPT-6 Sol and Luna through Daybreak Blue, for eligible AWS customers.",
+    "GPT-6.2 Cyber is coming soon to Bedrock.",
+    "Up to $25M in credits, $50,000 per eligible customer, expiring March 31, 2027.",
+    "AWS Continuum will feed exploitability evidence into Codex through Daybreak.",
+    "Bedrock Managed Agents for OpenAI is in public preview."
+   ],
+   "ideas": [
+    "Use network path and permission data to rank your scanner findings by reachability before you assign fixes.",
+    "Build a review step that attaches the vulnerability evidence and test results to every security patch pull request.",
+    "Prototype a long-running agent on Bedrock Managed Agents that keeps context across a multi-step remediation task."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/openai-aws-reinvent-2026",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/3LqS85T7rW62goNRkfPevN/f46756085ee4c5f743e775af131f55de/openai-and-aws-expand-partnership-at-re-invent-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-01"
+  },
+  {
+   "title": "DR Tulu 2: a 4B open deep research agent trained in simulated search",
+   "summary": "Ai2 released DR Tulu 2, an open deep research agent, along with DR-Anything, a framework that builds offline search environments for training. With 4B parameters and no distillation, DR-Tulu2-4B sets a new state of the art among open research agents on 9 of 10 benchmarks. Training offline cut search API costs from thousands of dollars to under twenty.",
+   "why": "It shows that you can train research agents on your own documents without paying for or waiting on commercial search APIs.",
+   "idea": "Point DR-Anything at an internal document collection with about 100 seed questions and train a small research agent for that domain.",
+   "tags": [
+    "agents",
+    "open source",
+    "reinforcement learning"
+   ],
+   "slug": "dr-tulu-2-simulated-search",
+   "deck": "Ai2 moves search offline during RL training and finds no gap when the agent meets the live web.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Ai2 released DR Tulu 2, which it calls a fully open deep research agent, and DR-Anything, the framework used to build and scale its simulated training environments. The release includes model weights, methodology, training infrastructure and the simulated environments. It is the second of four releases in Ai2's Beyond the Model week.",
+      "Deep research agents answer questions by repeatedly searching, reading and synthesizing. Most open ones, including the original DR Tulu, learn through reinforcement learning against the live web via commercial search APIs. Ai2 says those APIs, not training compute, become the bottleneck."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "DR-Anything starts from a document collection and a small set of seeds, such as names, facts or documents users clicked on. For each seed, a pretrained research agent searches the collection and writes a training question, plus either a reference answer for short questions or a grading rubric for longer reports.",
+      "To avoid an unrealistically clean environment, the framework generates likely search queries for each question, retrieves the top 10 web results per query, and adds those pages to the collection before training. Search runs on BM25, a deliberately weaker retriever. Ai2 found that a weaker retriever pushes the agent to develop stronger information-seeking behavior than a retriever that hands over evidence easily.",
+      "Running search locally also allowed longer training episodes. Prior open agents trained with 16,000 to 64,000 token contexts and sometimes as few as 10 tool calls. DR-Tulu2-4B trained with a 128,000-token context and up to 150 tool calls per attempt."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "A single research attempt often involves more than 100 searches, and a training run can produce about 10 million queries. Search fees for the original DR Tulu were around $5,000 per run. In Ai2's experiments, search cost $17.52 in simulation versus $4,548 on the live web, and rollouts waited 0.8 seconds on search on average instead of 186 seconds.",
+      "DR-Tulu2-4B beats the strongest open baseline, Tongyi DeepResearch with a page summarizer, by 9.7 points on average across ten benchmarks covering general web, financial and scientific research. It beats an agent built on Nemotron 3 Super 120B-A12B by more than 8 points. As few as 100 questions were enough to improve performance on a new research task."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Ai2 reports no observed sim-to-real gap when moving to the live web, but that finding comes from its own experiments. Environments still need a document collection that represents the target domain, so the quality of what you collect up front sets a ceiling."
+     ]
+    }
+   ],
+   "points": [
+    "DR-Tulu2-4B leads open research agents on 9 of 10 benchmarks with 4B parameters and no distillation.",
+    "Search cost was $17.52 offline versus $4,548 on the live web.",
+    "Average search wait fell from 186 seconds to 0.8 seconds.",
+    "Trained with a 128K context and up to 150 tool calls per attempt.",
+    "Weights, code, data and environments are all released."
+   ],
+   "ideas": [
+    "Build a BM25 search environment over your company docs and use it to evaluate a research agent before giving it web access.",
+    "Generate grading rubrics from seed documents to score long-form research answers automatically.",
+    "Compare agent behavior when trained against a weak retriever versus a strong one on the same corpus."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/allenai/dr-tulu2",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/QQq0wmkssD9S-AMbK1H9Q.png",
+   "published": "2026-12-01"
+  },
+  {
+   "title": "IBM's CUGA lifts multihop success from 19% to 52.8% by changing only the harness",
+   "summary": "IBM Research improved its open-source CUGA agent on the VAKRA benchmark using GPT-OSS-120B without changing the model. Three new configuration options cover native function calling, tool shortlisting and a final-answer pipeline. CUGA now beats a LangGraph ReAct agent on the same model across all four VAKRA capabilities.",
+   "why": "Teams limited to open-weight models for cost, privacy or on-premises reasons can get large gains from harness settings alone.",
+   "idea": "Add an embedding-based shortlister in front of a large tool catalog so the model only sees the most relevant candidates.",
+   "tags": [
+    "agents",
+    "open-weight",
+    "tool use"
+   ],
+   "slug": "cuga-vakra-harness-configuration",
+   "deck": "Step-by-step tool calls, tool shortlisting and a controlled answer step closed much of the gap for an open-weight model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "IBM Research asked how much an agent can improve without changing its model. It tested CUGA, its open-source agent, on VAKRA using GPT-OSS-120B, and compared it with a LangGraph ReAct agent on the same model. VAKRA scores enterprise agents on four capabilities: business intelligence APIs, tool selection, multihop tasks, and multihop tasks across many sources under policy.",
+      "The first run used CUGA unchanged. It solved 12% of tool selection tasks and 19% of multihop tasks, against 50.5% and 25.1% for the reference agent. Every failure IBM examined pointed to the harness, not the model."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The team found three problems. A model cannot pick reliably from hundreds of tools with similar names and schemas. Code-first execution, where CUGA writes a Python script calling several tools in a row, commits to the whole chain before seeing any result. In one task about Harvard's country, the first tool returned a record and CUGA passed the whole record to the second tool instead of the country name, so the lookup failed. Finally, some runs found the right data but answered in the wrong format or returned nothing scorable.",
+      "Each lesson became a setting. Native function calling makes one real tool call, inspects the result, then picks the next. A configurable shortlister reduces the tool catalog before the model chooses, with llm, embedding and hybrid strategies or a custom class. A final-answer pipeline enforces a strict output format, runs deterministic cleanup, and uses retry gates, so the agent returns a scorable answer even when a run fails partway.",
+      "These live in settings.toml, for example cuga_lite_execution_mode set to function_calling, a shortlister strategy of embedding with top_k of 128, and a custom answer-cleaning function. VAKRA-specific code is kept in a separate adapter."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Multihop success rose from 19% to 52.8%. IBM estimates about 45% of the gain came from function calling, 30% from the shortlister, 20% from the final-answer pipeline and 5% from smaller changes. On capability 4, the closest to real enterprise work, CUGA on GPT-OSS-120B scored 33.4% against 28.8% for GPT-5.5 with a ReAct agent."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "All capability 4 scores are low, and IBM says that capability is not solved. The initial comparison used a sample of tasks, and the gain breakdown is an estimate."
+     ]
+    }
+   ],
+   "points": [
+    "Same model, GPT-OSS-120B, throughout; only the harness changed.",
+    "Multihop success went from 19% to 52.8%.",
+    "Function calling accounted for about 45% of the gain, shortlisting 30%, the answer pipeline 20%.",
+    "On capability 4, CUGA scored 33.4% versus 28.8% for GPT-5.5 with ReAct.",
+    "All changes are open-source configuration options."
+   ],
+   "ideas": [
+    "Switch dependent multi-step tasks from script-style execution to one tool call per step and measure the difference.",
+    "Add a final-answer step with a strict format and a deterministic cleanup function to make agent outputs easy to score.",
+    "Test llm, embedding and hybrid tool shortlisting on your own tool catalog and compare accuracy and latency."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/648aad9d4b0743d63f8b4c7f/OFJ9xeeZWJLjyj_G7Gh2e.png",
+   "published": "2026-12-01"
+  },
+  {
+   "title": "EvalOpt evolves LLM evaluators from human preferences without retraining",
+   "summary": "EvalOpt is a Microsoft Research framework that improves evaluators for open-ended tasks using human pairwise feedback while keeping model weights fixed. It mines preferences where evaluators disagree and keeps pursuing one improvement direction across several revisions. Across 19 domains it reached 69.6% held-out accuracy, ahead of the strongest baseline, GEPA.",
+   "why": "Teams that rely on LLM judges can make them match human preferences more closely by revising prompts and scoring rules, without fine-tuning.",
+   "idea": "Collect pairwise human preferences on cases where your current judges disagree, and use them to revise your evaluator prompt step by step.",
+   "tags": [
+    "evaluation",
+    "llm-as-judge",
+    "research"
+   ],
+   "slug": "evalopt-evolving-evaluators",
+   "deck": "Disagreement-based sampling and depth-first revision produce evaluators that agree more often with people.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Microsoft researchers and collaborators from Fudan, USC and other universities published EvalOpt, a framework for evolving evaluators for open-ended tasks from human feedback. The authors note that proxy metrics and model-based judges often fail to match human preferences, and that people can usually tell which of two outputs is better but find it hard to write that judgment down as a procedure.",
+      "Code is at github.com/microsoft/EvalOpt."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "EvalOpt revises an explicit evaluation procedure: its prompts, tool use, component connections and scoring rules. Base-model weights stay fixed. It combines two ideas.",
+      "Disagreement-based preference mining picks which pairs to send to humans, focusing on cases where evaluators disagree. Depth-first evaluator evolution keeps working in one improvement direction across several revisions until diagnostics support moving on or a rejection or resource limit is hit. The authors explain why: a useful direction may need several revisions before it shows a measurable gain, so one failed attempt says little about whether the direction is wrong. Failed candidates guide further work but never replace the best evaluator kept on validation data."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across 19 domains, EvalOpt reached 69.6% held-out decisive-pair accuracy. That is 8.0 points above the initial Seed evaluator and 5.5 points above GEPA, the strongest baseline, under matched feedback and search budgets. On four analysis domains it beat fixed-patience continuation by 3.9 points, and preference mining added 1.8 points over random sampling at the same feedback budget.",
+      "In downstream use, blinded judges preferred EvalOpt-guided outputs over Seed-guided ones at tie-aware rates of 60.8% for critique-guided refinement and 59.1% for reward-guided training."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The approach still needs human pairwise judgments, and the paper includes a dedicated scope and limitations discussion. Accuracy of 69.6% means the evolved evaluators still disagree with humans on a meaningful share of decisive pairs."
+     ]
+    }
+   ],
+   "points": [
+    "Evaluators are improved by revising prompts, tools and scoring rules, not weights.",
+    "69.6% held-out decisive-pair accuracy across 19 domains.",
+    "Beats the Seed evaluator by 8.0 points and GEPA by 5.5 points.",
+    "Preference mining adds 1.8 points over random sampling at the same budget.",
+    "EvalOpt-guided outputs were preferred 60.8% of the time in critique-guided refinement."
+   ],
+   "ideas": [
+    "Route only the pairs where two of your LLM judges disagree to human reviewers to stretch a labeling budget.",
+    "Keep a validation set and a best-so-far evaluator, and only promote a revised judge prompt when it beats the current best.",
+    "Use an improved evaluator as a reward signal and compare outputs against your current judge in a blinded test."
+   ],
+   "source": "Paper",
+   "org": "Microsoft Research",
+   "url": "https://arxiv.org/abs/2612.02431",
+   "hf": "https://huggingface.co/papers/2612.02431",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.02431.png",
+   "published": "2026-12-01"
+  },
+  {
+   "title": "EnvOpt: closed-loop environment generation for training tool-using agents",
+   "summary": "EnvOpt is a Microsoft Research framework that builds and adapts executable training environments for tool-using agents as the target model changes. It ties each new environment to a traceable training target drawn from the model's observed behavior. On τ2-Bench, BFCL-v4 and AppWorld it produced substantial gains, while a vanilla agent baseline showed no consistent improvement.",
+   "why": "Teams generating synthetic environments for agent RL can use its design to keep each training round tied to real failures in the model.",
+   "idea": "Build a behavioral map of your agent's recurring failures and generate one targeted training environment per failure pattern.",
+   "tags": [
+    "agents",
+    "training data",
+    "research"
+   ],
+   "slug": "envopt-closed-loop-environments",
+   "deck": "Even a capable agent loses track of why it is building training data; EnvOpt adds structure to keep that link.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Data-centric recursive self-improvement tries to improve a model by turning its changing behavior into new training data. For tool-using agents the data are executable environments that define state, tool behavior, tasks and outcome verification. Each round needs a tight link from observed behavior, to training intent, to a working environment, to measured learning.",
+      "The authors found that even a capable agent often breaks that link. It analyzes model behavior incompletely, builds environments that do not faithfully match what it intended, and uses feedback across rounds poorly. Case studies in the paper include an agent missing a file-editing failure, new tasks that left reward saturation unchanged, and environments where false claims received full reward. Code is at github.com/microsoft/EnvOpt."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "EnvOpt organizes environment evolution around traceable training targets and has three parts. A traceable behavioral map exposes recurring patterns in the model's behavior. Iterative environment construction turns each training target into a faithful executable environment. Target-conditioned context refinement helps the system make use of feedback gathered over many rounds.",
+      "Together these turn environment generation from a series of isolated attempts into a closed loop that adapts as the target model changes. The paper compares against a vanilla Codex-based agent, fixed environments, and environment synthesis systems such as AWM and EnvScaler."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Experiments on τ2-Bench, BFCL-v4 and AppWorld show substantial improvements in the target model, while the vanilla agent baseline shows no consistent improvement trend. The paper reports that adaptive environment evolution beats fixed environments, that optimizing several benchmarks together improves all of them, and that gains carry over to unseen benchmarks."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The abstract does not give specific score figures, and the paper includes a separate limitations appendix. The method assumes you can observe and categorize the target model's behavior well enough to build a useful behavioral map."
+     ]
+    }
+   ],
+   "points": [
+    "Training data for tool-using agents are executable environments, not static samples.",
+    "A vanilla strong agent often analyzes behavior incompletely and builds unfaithful environments.",
+    "EnvOpt adds a behavioral map, iterative construction and target-conditioned refinement.",
+    "Evaluated on τ2-Bench, BFCL-v4 and AppWorld.",
+    "Gains carry over to benchmarks that were not optimized."
+   ],
+   "ideas": [
+    "Log every agent failure with a category label and use the counts to choose which environments to generate next.",
+    "Add verification checks that catch environments rewarding false claims before using them for training.",
+    "Keep a per-round record linking each environment to the failure it targets and to the score change it produced."
+   ],
+   "source": "Paper",
+   "org": "Microsoft Research",
+   "url": "https://arxiv.org/abs/2611.41901",
+   "hf": "https://huggingface.co/papers/2611.41901",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.41901.png",
+   "published": "2026-11-30"
+  },
+  {
+   "title": "Sage-Interaction: a full-duplex model that hands long tasks to a background agent",
+   "summary": "Shanghai AI Laboratory released Sage-Interaction, an omni model that keeps a real-time audio and video conversation going while delegating longer tasks to a backend. Results come back into the conversation when ready. It reports state-of-the-art scores on FD-Bench V1.5 and on delegation F1 for the Daily Delegation benchmark.",
+   "why": "It gives a concrete design for voice assistants that stay responsive while slow tool calls or reasoning run in the background.",
+   "idea": "Split your voice agent into a fast frontend that keeps talking and a backend worker that runs tool calls, then merge results back into the dialogue.",
+   "tags": [
+    "voice",
+    "multimodal",
+    "agents"
+   ],
+   "slug": "sage-interaction-duplex-delegation",
+   "deck": "A real-time frontend keeps talking while a backend does the slow work.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Assistants for daily life and science need to talk with users in real time while also running tasks that take much longer than a reply. Sage-Interaction, from Shanghai AI Laboratory, combines full-duplex communication with agentic task delegation through asynchronous background execution. It is trained on MiniCPM-o 4.5 and released on GitHub (InternLM/Sage-Interaction) and Hugging Face.",
+      "A user can ask for a task during a spoken conversation, add context while it runs, or refer to something happening in a live video stream, and the assistant keeps paying attention throughout."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "At inference time a real-time frontend model handles interaction and delegates longer-running tasks to a backend model. When the backend finishes, the frontend folds the result into the ongoing conversation.",
+      "For training data, the team built a role-playing multi-agent system grounded in real-world scenarios. Seed examples cover information retrieval, reminders, travel planning, scientific calculation, safety monitoring and laboratory assistance, each with its own environment for context. This produces large-scale trajectories that teach the model which tasks to delegate, how to hand them off, and how to use the results.",
+      "The team also introduced an asymmetric training objective for audio and video, accounting for dense audio supervision and sparser video supervision so both contribute to learning."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On FD-Bench V1.5, Sage-Interaction scored 80.73, ahead of the evaluated open and closed full-duplex systems including Moss-Live and Realtime-Venus. Turn-taking latency on FD-Bench V1 was 1.29 seconds. On video, it scored 41.1 on OmniVideoBench and 40.5 on LVOmniBench, leading the listed systems. On Daily Delegation it reached state-of-the-art delegation F1 with a time-to-speech latency of 1.02 seconds."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper includes a limitations section, and the video results are framed as leading among open models of comparable scale. The authors say the model handles interruptions, background speech and users talking to someone else, but how it performs with very long-running backend tasks is not detailed in the text."
+     ]
+    }
+   ],
+   "points": [
+    "Combines full-duplex audio and video interaction with asynchronous task delegation.",
+    "Trained on MiniCPM-o 4.5 with data from a role-playing multi-agent system.",
+    "Scored 80.73 on FD-Bench V1.5, with 1.29-second turn-taking latency.",
+    "Scored 41.1 on OmniVideoBench and 40.5 on LVOmniBench.",
+    "Time-to-speech latency of 1.02 seconds on Daily Delegation."
+   ],
+   "ideas": [
+    "Add a delegate tool to a voice assistant that submits jobs to a background agent and announces results when they return.",
+    "Generate delegation training dialogues with role-playing agents for your product's own task types.",
+    "Measure time-to-speech separately from task completion time to see whether users wait in silence."
+   ],
+   "source": "Paper",
+   "org": "Shanghai AI Laboratory",
+   "url": "https://arxiv.org/abs/2612.02084",
+   "hf": "https://huggingface.co/papers/2612.02084",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.02084.png",
+   "published": "2026-12-01"
+  }
+ ]
+}
