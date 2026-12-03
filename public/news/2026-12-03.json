@@ -1,0 +1,534 @@
+{
+ "date": "2026-12-03",
+ "headline": "Big tech backs post-quantum crypto as AI security review goes open source",
+ "intro": "Eight major companies, Anthropic among them, back the U.S. push to move to NIST's post-quantum cryptography standards, while Intuit open-sources an AI system that finds authorization flaws across services. We also cover new benchmarks for voice agents, an open 3D-aware vision model, data on how businesses use frontier models, and three papers on generative models and 4D understanding.",
+ "items": [
+  {
+   "title": "Anthropic and seven tech companies back faster move to post-quantum cryptography",
+   "summary": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle published a joint statement supporting U.S. government guidance. The guidance urges organizations to adopt the algorithms in NIST's Post-Quantum Cryptography standards and to speed up the migration. The companies say they are working to help organizations and governments make this change across the internet.",
+   "why": "When the largest cloud, platform and AI providers commit publicly, post-quantum migration moves from a research topic to work on engineering roadmaps.",
+   "idea": "Inventory every place your services do key exchange or signing, and flag which ones would need to move to NIST PQC algorithms.",
+   "tags": [
+    "security",
+    "cryptography",
+    "Anthropic"
+   ],
+   "slug": "joint-statement-post-quantum-cryptography",
+   "deck": "Eight of the largest technology companies publicly back U.S. guidance to adopt NIST's post-quantum standards as soon as possible.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "On December 2, 2026, Anthropic published a joint statement signed by Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle. OpenAI published the same statement on its own site the same day.",
+      "The statement is short. The companies say they strongly support guidance from the U.S. government that urges organizations to move to the algorithms in the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards, and to accelerate that migration as soon as possible.",
+      "They also say they are working to help organizations and governments put this change in place across the internet."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The statement does not name specific algorithms, timelines or products. It points to the NIST PQC standards as the target, and it treats the U.S. government guidance as the reference for what organizations should do.",
+      "Anthropic filed the statement under Security, with the topics Cybersecurity, Partnerships and Government capacity. That framing presents the migration as shared infrastructure work, not something one vendor solves alone."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The statement does not say how each company will support the migration, which services change first, or on what schedule. Engineers will need to follow the U.S. guidance and the NIST standards directly, and watch each vendor's own announcements for concrete product changes."
+     ]
+    }
+   ],
+   "points": [
+    "Signed by Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle.",
+    "Supports U.S. government guidance to adopt NIST PQC standard algorithms.",
+    "Calls for the migration to be accelerated as soon as possible.",
+    "The companies say they are helping organizations and governments implement the change."
+   ],
+   "ideas": [
+    "Build a script that scans your repos and configs for cryptographic libraries and the algorithms they use.",
+    "Add a PQC migration item to your security roadmap with an owner for each internet-facing service.",
+    "Track your cloud and CDN providers' PQC announcements in one shared doc so your team knows what is already handled for you."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+   "hf": null,
+   "image": "https://assets.claude.com/6d4a0d28992ade92d6fa63646fd9c9d318245c6c.jpg",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "Intuit open-sources NightFalcon, an AI system that finds authorization flaws across services",
+   "summary": "Intuit and OpenAI built NightFalcon, an AI security review system that follows business workflows across services and repositories to find flaws in authorization and business logic. It maps code into a graph, sends agents to investigate, and runs adversarial review on higher-severity findings. Intuit reports that 87% of findings were confirmed vulnerabilities that were fixed, and it has open-sourced the system.",
+   "why": "Authorization gaps that span services are among the hardest bugs to catch with tests, and this is an open, documented pattern for using agents to find them.",
+   "idea": "Run NightFalcon against a multi-service workflow you own, such as approvals or payments, and supply your own authorization rules as policy input.",
+   "tags": [
+    "security",
+    "agents",
+    "open source"
+   ],
+   "slug": "intuit-nightfalcon-open-source",
+   "deck": "An open-source agent harness that traces business workflows across services, challenges its own findings, and hands engineers reproduction steps.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Intuit and OpenAI built NightFalcon, an AI-powered security review system for complex business workflows that span multiple services and repositories. It uses OpenAI models available through Daybreak Red and Daybreak Blue.",
+      "The problem it targets is common. As AI speeds up code production, security teams have more code to review, and each change can affect who can access data or where business rules are enforced. A feature can pass its functional tests and still leave a security gap.",
+      "Intuit has open-sourced NightFalcon so other security teams can build on it, and says it welcomes workflow examples, feedback and code improvements."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "NightFalcon starts by mapping how an application's services, data and workflows connect in a code graph. Teams can supply policies and authorization rules, including which service should enforce each permission. Agents then use that context to follow workflows through the application and look for flaws in business logic.",
+      "Higher-severity findings go through adversarial review, where separate agents challenge the evidence. That review can reject a finding, narrow its scope, or raise questions for an engineer to resolve. Final reports include the affected code, supporting evidence, reproduction steps and suggested fixes.",
+      "The example given is a reimbursement flow where one service records requests, another approves them and a third pays. If nothing checks who may edit a request, one user could change another person's approved amount from $50 to $500, and if that edit does not trigger re-approval, the payment service pays the higher amount. Intuit and OpenAI refined agent instructions, context engineering and orchestration on top of Intuit's first version."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Intuit reports that 87% of NightFalcon findings were confirmed vulnerabilities that were fixed, with the rest assessed as benign.",
+      "The most common findings were authorization gaps (about 3 in 10), excessive permissions (nearly 2 in 10) and missing authentication (about 1 in 7)."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The figures come from Intuit's own use of the system. The text does not give the total number of findings, how many vulnerabilities may have been missed, or how results change on codebases without good policy input. Teams adopting it will need to measure recall on their own systems."
+     ]
+    }
+   ],
+   "points": [
+    "Built by Intuit and OpenAI using models from Daybreak Red and Daybreak Blue.",
+    "Maps services, data and workflows into a code graph before agents investigate.",
+    "Higher-severity findings are challenged by separate adversarial agents.",
+    "87% of findings were confirmed and fixed in Intuit's use.",
+    "Open-sourced for other security teams."
+   ],
+   "ideas": [
+    "Write a policy file for one critical workflow listing which service must enforce each permission, and use it as NightFalcon input.",
+    "Copy the adversarial review step into your own agent pipelines so a second agent must challenge any high-severity claim.",
+    "Group findings by root cause to see which shared library or pattern produces the most authorization gaps."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/intuit",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/2L72uPoBSjK97itM3XrvHr/8c94fd50ce5f79ed125d5791815b46a7/Intuit-NightFalcon-SEO.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-03"
+  },
+  {
+   "title": "Voice Code Bench tests whether speech models get exact values right",
+   "summary": "Besimple's Voice Code Bench is now part of the English short-form results on Hugging Face's Open ASR Leaderboard. It holds 300 human-recorded workplace clips with 1,482 annotated values such as command-line flags, file paths and phone numbers. The leaderboard reports a Critical Token Entity Match score next to word error rate.",
+   "why": "Two speech models with nearly the same WER can differ sharply on the exact values your downstream system needs to act on.",
+   "idea": "Sort the leaderboard by Entity Match and rerun the scoring code on your top two ASR candidates before picking one for a voice agent.",
+   "tags": [
+    "speech",
+    "benchmarks",
+    "voice agents"
+   ],
+   "slug": "voice-code-bench-open-asr-leaderboard",
+   "deck": "Word error rate treats every word the same, but emails, IDs and file paths are not the same as filler words.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Besimple built Voice Code Bench to measure how often speech recognition preserves exact values, and it has joined the English short-form results on Hugging Face's Open ASR Leaderboard.",
+      "The motivation is simple. Word error rate measures how similar a transcript is to the reference, treating every word as equal. For things like email addresses, commands, account IDs, URLs, dates, file paths, dollar amounts, product codes and measurements, downstream systems need the exact value."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmark has 300 human-recorded English workplace clips with 1,482 annotated values, including command-line flags, file paths and phone numbers. The leaderboard shows Critical Token Entity Match alongside WER.",
+      "Scoring uses a pinned checkpoint of the open-weight Qwen3.8-27B as a judge. A value gets credit when it can be recovered from the transcript, whether written as --dry-run or spelled out unambiguously. Model weights, dataset revision and scoring code are public, so anyone can inspect the rubric or rerun the evaluation."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Whisper large-v3 and NVIDIA Parakeet TDT 0.6B v3 both landed near 10% WER on Voice Code Bench. Their Entity Match scores were 87.31% and 78.81%, an 8.5 percentage point gap on the same recordings."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The benchmark is English only and short form, with 300 clips. Scoring depends on an LLM judge, so results reflect that judge's rubric, which the authors have made public for inspection."
+     ]
+    }
+   ],
+   "points": [
+    "300 human-recorded English workplace clips.",
+    "1,482 annotated critical values.",
+    "Reports Critical Token Entity Match next to WER.",
+    "Whisper large-v3: 87.31% Entity Match; Parakeet TDT 0.6B v3: 78.81%, both near 10% WER.",
+    "Judge is a pinned Qwen3.8-27B checkpoint; code and data are public."
+   ],
+   "ideas": [
+    "Build a small in-house set of recordings of your product's own IDs and commands and score it with the same entity-match approach.",
+    "Add an entity-match check to your voice agent CI so a model swap cannot silently break ID capture.",
+    "Have your agent confirm back any recognized critical value before calling a tool with it."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/voice-code-bench",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/voice-code-bench/thumbnail.png",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "EVA-Bench adds 8 languages to show where voice agents break",
+   "summary": "ServiceNow-AI released EVA-Multilingual, an extension of EVA-Bench that covers all 213 enterprise scenarios in 9 languages. It targets problems that never show up in English, such as letter and digit homophones, gender agreement and identifiers spelled across scripts. Results for six voice agent systems show English rankings do not hold in every language.",
+   "why": "If your voice agent serves non-English callers, English scores alone will not tell you whether it records IDs correctly or speaks naturally.",
+   "idea": "Run your voice agent through EVA-Multilingual in the languages your customers use and compare against its English score.",
+   "tags": [
+    "voice agents",
+    "benchmarks",
+    "multilingual"
+   ],
+   "slug": "eva-bench-multilingual",
+   "deck": "A benchmark extension that tests voice agents on the errors only non-English conversations produce.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Most voice agent benchmarks, including the first EVA-Bench release, test only English. ServiceNow-AI has released EVA-Multilingual, which covers all 213 enterprise scenarios in 9 languages: English, European French, European Spanish, Italian, German, Dutch, Japanese, Korean and Hindi.",
+      "The scenarios span three domains: airline customer service, medical HR and IT service management. The release reports results for six voice agent systems."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The team targets three categories of language-specific challenges. Entity recognition covers cases like Japanese, where the letter Q and the digit 9 can both be read as kyu. Grammatical agreement and formality covers verb forms that mark speaker gender and levels such as French tu and vous or Japanese keigo. Cross-language boundaries covers English product names inside non-English speech and code-switching, which is standard in Hindi.",
+      "Each scenario keeps its original task and business policies so results stay comparable with English. Caller names, phone numbers, greetings and opening requests are localized and applied consistently to the user simulator, tool database and expected outcomes. Native-speaker linguists wrote language-specific guidance for the LLM judges.",
+      "Scoring uses EVA-A for accuracy (task completion, faithfulness, speech fidelity) and EVA-X for conversational experience (progression, conciseness, turn taking)."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The findings: English rankings do not hold in every language, some languages are much harder than others, systems struggle more on some metrics than others, and no system is accurate across all languages. Example failures include a Japanese agent writing a digit where the caller specified a letter, and a French agent with a female persona using masculine forms."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The release covers 9 languages and three enterprise domains. Judging relies on LLM judges guided by linguist-written instructions, so scores depend on how well that guidance captures native speaker expectations."
+     ]
+    }
+   ],
+   "points": [
+    "213 enterprise scenarios across 9 languages.",
+    "Targets entity recognition, grammatical agreement and formality, and cross-language boundaries.",
+    "Localized data keeps tasks comparable with English.",
+    "English rankings do not carry over to every language.",
+    "No tested system was accurate across all languages."
+   ],
+   "ideas": [
+    "Add a confirmation step that reads back ambiguous characters as letter or digit before writing to a record.",
+    "Write a test that checks your agent's verb forms match its configured persona in each supported language.",
+    "Keep identifiers in their backend form through the whole conversation and only translate surrounding text."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/pcji9hpt2j-SvIv8MLOPS.png",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "Molmo 3: an open vision-language model with depth, 3D grounding and segmentation",
+   "summary": "Ai2 released Molmo 3, a family of vision-language models with open weights, data and code. It adds depth, surface orientation, multi-view pointing, segmentation and 3D bounding boxes while keeping Molmo 2's image and video skills. The 4B and 8B models were trained on 22.32 million examples including 11 new datasets.",
+   "why": "Engineers building robotics, AR or 3D tools get one open model that handles pointing, masks and spatial reasoning without a separate segmentation model.",
+   "idea": "Use Molmo 3's adjustable confidence threshold to build a grounding tool that refuses to point when the object is not in the image.",
+   "tags": [
+    "vision",
+    "open models",
+    "robotics"
+   ],
+   "slug": "molmo-3-open-3d-vision-language",
+   "deck": "Ai2's latest open model locates things in 3D space, not just describes them.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Ai2 released Molmo 3, a vision-language model family with open weights, training data and training code. It is the last of four releases in Ai2's Beyond the Model package.",
+      "Molmo 3 can estimate distance to an object, identify surface orientation, find the same point across camera views and tell when that point is hidden. It can ground objects from natural language using points, segmentation masks or 3D bounding boxes. Given photos of a kettle, it can show points to grab and directions to move it."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Molmo 3 builds on MolmoPoint's attention-based pointing, which uses special tokens to mark image locations instead of writing coordinates as text. Replacing the pointing head with text coordinates reduced performance in Ai2's experiments. A mask token shares components with the pointing head, and a lightweight refinement step sharpens mask boundaries. The model can also take depth maps as input.",
+      "It estimates how likely a queried object is present, and users can set the confidence threshold for returning a result or reporting no match. Training ran in two stages, images first, then video and multi-image inputs, using 22.32 million unique examples.",
+      "Ai2 built 11 new datasets. For DepthPoints, NormPoints and MultiViewPoints it verified examples point by point using geometric evidence across more than 30 source datasets spanning RGB-D, LiDAR, SLAM, stereo video, robotics and simulation."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Accepted surface-normal estimates have a median angular error of 0.79 degrees relative to laser scans. Ai2 reports Molmo 3 beats Gemini 4 Argon and GPT-6 Astra on point-to-depth and point-to-normal prediction, and leads evaluated open-weight models including Qwen3.8-27B and Qwen3-VL on 2D pointing and, on average, spatial and embodied QA.",
+      "As the backbone of a vision-language-action policy, Molmo 3 4B matches similarly sized Qwen models on standard robot manipulation benchmarks and does better on more spatially challenging tasks."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Comparisons are on Ai2's own evaluations and benchmarks. On segmentation, the claim is limited to open-weight vision-language models that support the task."
+     ]
+    }
+   ],
+   "points": [
+    "4B and 8B models with open weights, data and code.",
+    "Native segmentation without a separate model.",
+    "Adjustable confidence threshold for grounding.",
+    "Trained on 22.32 million examples including 11 new datasets.",
+    "Median 0.79 degree normal error against laser scans for accepted labels."
+   ],
+   "ideas": [
+    "Build a pick-point annotator for robot demos that outputs grasp points and motion directions.",
+    "Feed depth maps from a phone LiDAR sensor into Molmo 3 to improve distance questions in an AR prototype.",
+    "Replace a two-model detect-then-segment pipeline with Molmo 3 masks and compare latency."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/allenai/molmo3",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/mpLewATi6p_otMCAqA1eR.png",
+   "published": "2026-12-03"
+  },
+  {
+   "title": "OpenAI: business use of frontier reasoning models grew 3.5x in seven months",
+   "summary": "OpenAI Economic Research studied how ChatGPT Business and Enterprise users use large reasoning models. Weekly frontier-model requests per active user rose 3.5x between April 20 and November 22, against 1.4x for all requests. Technical roles use these models most, and departments with bigger benchmark gains saw faster usage growth.",
+   "why": "It is evidence that teams pick heavier reasoning models for harder work, which affects cost planning and model routing.",
+   "idea": "Log which model tier each internal request uses and compare your own split with the shift OpenAI reports.",
+   "tags": [
+    "usage data",
+    "reasoning models",
+    "economics"
+   ],
+   "slug": "demand-for-frontier-intelligence",
+   "deck": "Usage data shows business users moving toward large reasoning models, led by engineering and IT.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI Economic Research published a report on how businesses use its frontier reasoning models. It looked at behavior around three model releases this year: GPT-5.5 in April, GPT-5.6 in July and GPT-6 in early September.",
+      "The sample covers ChatGPT Business and ChatGPT Enterprise users. Frontier means a large reasoning model, such as GPT-5.5-Thinking or GPT-6-Astra, not lighter variants like GPT-5.5-Instant or GPT-6-Luna."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The study measured request growth per active user, compared frontier usage share across matched industries and departments, and related usage changes to benchmark gains.",
+      "For the last part, the team grouped GDPval tasks by department, measured how much GPT-5.6 improved over GPT-5.5 in each, and compared that with each department's change in frontier usage share. GDPval evaluates models on self-contained professional tasks."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Between April 20 and November 22, weekly frontier-model requests per active business user rose 3.5x, while overall requests per active user rose 1.4x. Business users now send three times as many requests to large reasoning models as seven months ago.",
+      "Users in engineering and IT used frontier models more than users in administration and sales. A Research department user's share of messages sent to frontier models was 1.18 times the average. Across 19 departments, the correlation between capability growth and usage growth was 0.34."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors say a 0.34 correlation suggests benchmarks help forecast usage but do not explain all the factors behind it. GDPval tasks are self-contained, while real knowledge work is often more open-ended."
+     ]
+    }
+   ],
+   "points": [
+    "Frontier requests per active business user rose 3.5x from April 20 to November 22.",
+    "Overall requests per active user rose 1.4x.",
+    "Engineering and IT use frontier models more than administration and sales.",
+    "Correlation between GDPval gains and usage growth across 19 departments was 0.34."
+   ],
+   "ideas": [
+    "Add a router that sends tasks to a reasoning model only when a cheap classifier flags them as hard, and track the ratio over time.",
+    "Map your own team's AI requests by function to see where heavier models pay off.",
+    "Run your top internal tasks against two model tiers after each new release and record where quality actually changes."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/the-demand-for-frontier-intelligence",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/6OmckQSE6VeSswlbPSOkbg/755013556a6364910570cbdf1f3ea5fd/the-demand-for-frontier-intelligence-cover.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "DiffusionPOND: online RL for few-step image and video generators",
+   "summary": "DiffusionPOND is a reinforcement learning method that trains few-step diffusion generators directly, using only black-box rewards. It ranks rollouts into positive and negative sets and uses distribution matching to pull the generator toward high-reward outputs. It works on text-to-image, text-to-video, joint audio-video and autoregressive video models, with code and models released.",
+   "why": "Doing RL directly on the fast model avoids slow multi-step rollouts and the reward loss that comes from distilling afterward.",
+   "idea": "Use the released code to fine-tune a 4-step image model against your own black-box reward, such as a brand-style classifier.",
+   "tags": [
+    "paper",
+    "diffusion",
+    "reinforcement learning"
+   ],
+   "slug": "diffusionpond-few-step-rl",
+   "deck": "A teacher-free RL recipe that tunes fast generators toward a reward using nothing but ranked rollouts.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at Tencent introduced DiffusionPOND, an online RL framework for few-step generative models. Multi-step methods like DDPO, Flow-GRPO and DiffusionNFT need many denoising steps per rollout, and distilling the result afterward can erode the reward gains.",
+      "Existing few-step RL methods still depend on pretrained teachers, composite objectives, reward gradients or learned proxies, or explicit policy likelihoods. DiffusionPOND aims to remove those dependencies."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The method relies only on distribution matching over rollouts from the evolving policy. Using black-box rewards, it ranks rollouts into positive and negative distributions. It then matches a mixture of the online and negative distributions to the positive target, which pulls the generator toward high-reward outputs and pushes it away from low-reward ones.",
+      "Practical pieces include a soft-updated reference policy, a generator update schedule and online rollout replay. Code is on GitHub and models are on Hugging Face."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "For text-to-image at 4 function evaluations on SD3.5-M-Turbo, it leads few-step baselines on six of seven metrics and ranks in the top two on five of seven against 40-step RL baselines. For text-to-video at 4 steps on Wan2.1 1.3B, it beats multi-step and few-step baselines with a VBench score of 84.25.",
+      "At 14B, it improves Gemini-judged test-set video quality by 20.1% over the four-step starting model and 10.9% over the 50-step base model. It also scales to 33B MiniMax-H3 for joint audio-video RL at 6 steps."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "On MiniMax-H3 the authors claim competitive, not leading, results among open-source few-step models. Part of the video evaluation uses Gemini as a judge."
+     ]
+    }
+   ],
+   "points": [
+    "Online RL for few-step generators with black-box rewards only.",
+    "No pretrained teacher, reward gradients or policy likelihoods needed.",
+    "VBench 84.25 on Wan2.1 1.3B at 4 steps.",
+    "Scales to 14B and 33B models.",
+    "Code and models are public."
+   ],
+   "ideas": [
+    "Plug a non-differentiable reward, like an OCR check for text in images, into DiffusionPOND.",
+    "Compare RL-on-few-step against RL-then-distill on your model to measure reward loss.",
+    "Try the method on an autoregressive video model for a short-clip product."
+   ],
+   "source": "Paper",
+   "org": "Tencent Games Central Tech",
+   "url": "https://arxiv.org/abs/2612.03900",
+   "hf": "https://huggingface.co/papers/2612.03900",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.03900.png",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "DriveBlox: driving video generation controlled by a code-defined world",
+   "summary": "DriveBlox is a driving video diffusion model conditioned on a blocks world written in code, which a closed-loop coding agent builds from an image or video. The representation specifies object motion and the ego trajectory. Instance-level KV caching keeps returning vehicles consistent while attending to far fewer tokens than frame-level caching.",
+   "why": "It shows a coding agent producing an editable scene program that drives a video model, a pattern useful well beyond driving.",
+   "idea": "Write a small agent that turns a dashcam frame into a scene program and then edits it to create a counterfactual.",
+   "tags": [
+    "paper",
+    "video generation",
+    "simulation"
+   ],
+   "slug": "driveblox-code-defined-driving-video",
+   "deck": "A coding agent writes the world as code, and a video model renders it with per-object memory.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from the University of Michigan, KAIST and Astemo introduced DriveBlox. Existing driving video generators condition only on traffic participants and road layout, leaving the static world and ego motion underspecified. Frame-level memories also grow quickly and cannot tell which cached tokens belong to which object."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "DriveBlox conditions on a code-defined blocks world, a controllable abstraction of the scene written in code. A closed-loop coding agent builds it from a single image or video, using perception models and an audit-and-fix loop. The representation densely specifies both instance motion and the ego trajectory.",
+      "For long rollouts, each instance's tokens are cached from its most complete observations. When the instance reappears, its tokens are re-embedded where its block projects, so attention covers far fewer tokens than frame-level caching."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors report the most accurate instance placement and ego-motion control among driving generators, with competitive visual quality. It places vehicles doing unseen maneuvers such as spin-outs and substantially improves identity consistency of returning vehicles."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper lists identity switches across chunks and dependence on training-set curation as limitations."
+     ]
+    }
+   ],
+   "points": [
+    "Conditions video on a code-defined blocks world.",
+    "A closed-loop coding agent builds the world from an image or video.",
+    "Instance-level KV caching for returning objects.",
+    "Handles unseen maneuvers like spin-outs."
+   ],
+   "ideas": [
+    "Generate edge-case driving clips by editing one block's trajectory in the scene program.",
+    "Reuse the per-object caching idea for any long video task where entities leave and return.",
+    "Build an audit-and-fix loop for your own agent that writes structured scene descriptions."
+   ],
+   "source": "Paper",
+   "org": "University of Michigan",
+   "url": "https://arxiv.org/abs/2612.04169",
+   "hf": "https://huggingface.co/papers/2612.04169",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.04169.png",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "Quartet4D: express motion from the question's perspective to help MLLMs",
+   "summary": "KAIST AI and NAVER Cloud found that giving multimodal LLMs 3D trajectories in world coordinates helps little on 4D question answering. Expressing the same motion from the perspective the question implies helps much more. Their Quartet4D framework grounds the target and perspective, builds relative trajectories and feeds them to a QA model.",
+   "why": "How you frame geometric inputs for a model can matter as much as whether you provide them at all.",
+   "idea": "When passing positions to an LLM, convert them into the frame of reference the user's question refers to before prompting.",
+   "tags": [
+    "paper",
+    "multimodal",
+    "4D"
+   ],
+   "slug": "quartet4d-question-aligned-trajectories",
+   "deck": "The same 3D trajectory becomes useful to an MLLM once it is expressed from the right point of view.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Understanding motion and changing spatial relations in 3D is hard for multimodal LLMs. In 2D video, object and camera motion are entangled. A controlled study by the authors shows world-coordinate trajectories give only limited gains in 4D QA, while trajectories expressed from the question-aligned perspective improve performance substantially."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Quartet4D has a grounding module that identifies the target entity and the reference position and orientation the question requires. It extracts 3D trajectories, transforms them into relative coordinates, and turns them into trajectory tokens. A Trajectory-QA MLLM then uses that motion evidence to answer."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Experiments on DSI-Bench and VLM4D show consistent improvements over geometry-enhanced models. The abstract does not give specific scores."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The approach depends on accurate grounding and trajectories; the paper includes analysis of how grounding and trajectory accuracy affect results and of robustness to predicted geometry."
+     ]
+    }
+   ],
+   "points": [
+    "World-coordinate trajectories give limited gains for 4D QA.",
+    "Question-aligned relative trajectories help substantially.",
+    "Grounding module picks the target and reference perspective.",
+    "Improves over geometry-enhanced models on DSI-Bench and VLM4D."
+   ],
+   "ideas": [
+    "Add a preprocessing step that rewrites tracked positions relative to the camera or a named object before asking a model about motion.",
+    "Test world-frame versus relative-frame inputs on your own spatial QA set.",
+    "Use a small model to extract the reference entity from a question, then compute coordinates in code."
+   ],
+   "source": "Paper",
+   "org": "KAIST AI",
+   "url": "https://arxiv.org/abs/2612.04349",
+   "hf": "https://huggingface.co/papers/2612.04349",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.04349.png",
+   "published": "2026-12-02"
+  }
+ ]
+}
