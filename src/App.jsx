@@ -579,7 +579,8 @@ function Clients() {
         {list.map((s) => {
           const fb = TESTIMONIALS.find((t) => t[3] === s.name);
           return (
-            <a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="group block">
+            <div key={s.name}>
+            <a href={s.url} target="_blank" rel="noreferrer" className="group block">
               <img src={s.shot} alt={s.name} loading="lazy" className="aspect-[16/10] w-full border border-line object-cover object-top" />
               <div className="mt-3 flex items-baseline justify-between gap-3">
                 <h3 className="text-[15px] font-semibold group-hover:underline group-hover:underline-offset-4">{s.name}</h3>
@@ -588,6 +589,8 @@ function Clients() {
               <p className="text-[13.5px] text-mute">{s.what}</p>
               {fb && <p className="mt-2 font-serif text-[15px] italic leading-snug">“{fb[0]}”</p>}
             </a>
+            {s.ig && <a href={s.ig} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[13px] text-mute underline-offset-4 hover:text-ink hover:underline">Instagram @{s.ig.split("/").filter(Boolean).pop()}</a>}
+            </div>
           );
         })}
       </div>

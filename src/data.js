@@ -285,6 +285,7 @@ export const SKILLS = {
 export const SITES = [
   { name: "Goiás Direto", what: "Economic news portal · MVP", shot: "/kevin/shots/goias.jpg", url: "https://goias-direto.vercel.app" },
   { name: "Avodah SAC", what: "Avodah Optical · customer service & CRM platform", shot: "/kevin/shots/sac-painel.jpg", url: "https://sac.avodahoptical.com.br" },
+  { name: "Íntegra Marketing", what: "Marketing agency · brand site", shot: "/kevin/shots/integra.jpg", url: "https://integra-marketing.vercel.app", ig: "https://www.instagram.com/integra.marketing" },
   { name: "Harmonia das Flores", what: "Florist · live catalog + admin", shot: "/kevin/shots/harmonia.jpg", url: "https://harmonia-das-flores.vercel.app" },
   { name: "Talk With Gabriela", what: "English teacher · personal brand site", shot: "/kevin/shots/gabriela.jpg", url: "https://talk-with-gabriela.vercel.app" },
   { name: "MACKEI", what: "E-commerce demo", shot: "/kevin/shots/mackei.jpg", url: "https://mackei.vercel.app" },
