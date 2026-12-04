@@ -479,7 +479,7 @@ function Carousel({ items, render, dark = false, item = "w-[82%]" }) {
 /* ---------- projetos: cards editoriais, os outros esmaecem no hover ---------- */
 
 /* Que parte de cada print aparece no recorte vertical. */
-const POS = { atlas: "50% center", avodah: "22% center", goias: "18% top", agro: "50% top", farm: "70% center", school: "75% center", prospect: "50% center", corvus: "20% center", comply: "18% center", integra: "80% center" };
+const POS = { atlas: "50% center", avodah: "22% center", goias: "18% top", agro: "50% top", farm: "70% center", school: "75% center", prospect: "50% center", corvus: "20% center", comply: "18% center", integra: "left top" };
 /* A Comply entra como último card, levando para o site do estúdio. */
 const STUDIO = { id: "comply", name: "Comply", kind: "Studio", year: "2026", lede: "My studio: custom web apps, internal systems and 40+ websites for business clients.", url: LINKS.studio };
 
