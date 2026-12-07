@@ -1,0 +1,419 @@
+{
+ "date": "2026-12-07",
+ "headline": "Anthropic and OpenAI flag cryptography weaknesses, push PQC migration",
+ "intro": "Today's lead story is a joint statement from Anthropic and OpenAI: while testing unreleased models, both labs separately found weaknesses in some of the cryptography that protects the internet, and they are moving their own systems to post-quantum standards by the first half of 2027. The rest of the edition covers agents doing real work: a full-workday benchmark, a fast access-control overhaul built with Codex, a research agent you can audit, and new results in sparse attention, edge robotics and long-memory world models.",
+ "items": [
+  {
+   "title": "Anthropic and OpenAI report cryptography weaknesses found while testing unreleased models",
+   "summary": "Researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet while they were testing unreleased models. The weaknesses are in the underlying mathematics. They do not affect NIST's post-quantum standards and are not an immediate threat to the public. Both companies support the US government's call to move to post-quantum cryptography faster, and they are moving their own systems by the first half of 2027.",
+   "why": "If you own systems that use classical public-key cryptography, the labs and the US government are telling you to start the post-quantum migration now rather than years from now.",
+   "idea": "Inventory every place your services use TLS, signatures and key exchange, and draft a plan to move them to NIST's post-quantum standards.",
+   "tags": [
+    "security",
+    "cryptography",
+    "anthropic"
+   ],
+   "slug": "anthropic-openai-cryptography-joint-statement",
+   "deck": "Two AI labs found weaknesses in widely used cryptography and are moving their own migration to post-quantum standards up to the first half of 2027.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "On December 5, 2026, Anthropic and OpenAI published a joint statement on recent advances in cryptography. In recent months, while testing unreleased models, researchers at both companies separately found weaknesses in some of the cryptography that protects the internet. The statement says the weaknesses are in the underlying mathematics and have always been there.",
+      "Both companies reported the findings to the US government promptly and have worked closely with it since. That work included consultation on what to disclose and when. The government referred to these discoveries in its December 2 announcement. The labs also say the weaknesses are unrelated to Anthropic's recent papers on lattice cryptography.",
+      "The statement stresses that the findings do not affect NIST's post-quantum standards and are not an immediate threat to the public."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The labs give no technical details about the weaknesses. They say they have restricted access to the findings, tightened security around their most capable models, and are not publishing their methods or exact discovery timelines.",
+      "The fix they point to is migration. NIST's post-quantum standards rely on different mathematical principles that do not share these weaknesses. Both companies strongly support the government's call to speed up the move to post-quantum cryptography and point to the steps the NSA has laid out as the path for everyone else.",
+      "On their own infrastructure, Anthropic and OpenAI have pulled their migration forward from several years out to the first half of 2027, and critical systems will finish earlier. Both are also adding safeguards to their commercial and internal models so the models do not help develop new attacks on widely used cryptography."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The statement does not say which algorithms or protocols are affected, how serious the weaknesses are in practice, or how the models helped find them. That is deliberate. The labs argue that testing models' cryptographic capabilities before release gives defenders time to act, and they cite Turing Award winner Shafi Goldwasser's view that slowing legitimate research will not stop adversaries from making similar discoveries. They also note that American labs are not the only research labs, so other groups could find the same things. For engineers, the open question is timing: the labs' own deadline is the first half of 2027, and the statement does not set a timeline for anyone else."
+     ]
+    }
+   ],
+   "points": [
+    "Anthropic and OpenAI researchers separately found weaknesses in some internet cryptography while testing unreleased models.",
+    "The weaknesses are in the underlying math and do not affect NIST's post-quantum standards.",
+    "The findings were reported to the US government, which referred to them on December 2.",
+    "Both labs are moving their own systems to post-quantum cryptography by the first half of 2027, with critical systems finishing earlier.",
+    "Methods and exact timelines will not be published, and model safeguards are being tightened."
+   ],
+   "ideas": [
+    "Build a crypto inventory script that scans your repos and configs for key exchange, signature and certificate usage.",
+    "Set up a test environment that runs your TLS endpoints with post-quantum key exchange and measure the latency and handshake size impact.",
+    "Add a CI check that flags new code that adds classical-only public-key primitives without a migration note."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+   "hf": null,
+   "image": "https://assets.claude.com/6d4a0d28992ade92d6fa63646fd9c9d318245c6c.jpg",
+   "published": "2026-12-05"
+  },
+  {
+   "title": "ORGWorld benchmark tests whether AI agents can work a full unsupervised workday",
+   "summary": "ORGWorld is a benchmark of 56 simulated company environments. Each one is a full nine-hour workday with nine business systems, a company handbook and 15 simulated colleagues. Across 18 frontier models, Claude Fable 5.2 solves 69.6% of workdays, Gemini 4 Carbon solves 55.4%, and 13 models stay below 20%.",
+   "why": "It measures what single-task benchmarks miss: whether an agent can juggle obligations, react to new events and coordinate with people over a whole day without breaking rules.",
+   "idea": "Copy ORGWorld's pass rule for your internal agent evals: a run passes only if every required task is done and no prohibited action happens.",
+   "tags": [
+    "agents",
+    "benchmarks",
+    "paper"
+   ],
+   "slug": "orgworld-agent-workday-benchmark",
+   "deck": "A new benchmark from SecondAct asks whether an agent can carry a full day of company work with no human supervision.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "SecondAct researchers released ORGWorld, a benchmark that asks a simple question: can an agent carry out a full day of organizational work correctly without supervision? The authors argue that existing benchmarks mostly test single, well-specified tasks where the goal is clear, the information is available and success depends only on the agent's own actions.",
+      "Real work is messier. Agents have to work out what they are responsible for, reprioritize as conditions change and coordinate with colleagues under time pressure. ORGWorld is built to test all of these at once."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmark has 56 simulated company environments. Each is a nine-hour workday built around nine business systems, a company handbook and 15 simulated colleagues. A workday has two tracks. One is routine operational work. The other is a cross-department project whose subtasks only colleagues can complete, so the agent must follow company procedures through dependent steps and keep things moving as new events arrive.",
+      "Scoring combines expert review and solvability checks with programmatic checks of business outcomes, prohibited actions and time constraints. The bar is strict: a workday counts as solved only when all required responsibilities are completed and no prohibited action occurs, with both tracks passing in the same run.",
+      "The paper also compares agent scaffolds, analyzes root causes of failures and plots success against total API cost to show which models sit on the cost-performance frontier."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across 18 frontier models, Claude Fable 5.2 solves 69.6% of workdays and Gemini 4 Carbon solves 55.4%. Thirteen models remain below 20%. The authors conclude there is still a large gap between current frontier agents and the reliability needed to do organizational work autonomously."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The environments are simulated, with scripted colleagues and a fixed set of business systems, so results may not carry over directly to a specific real company. The all-or-nothing pass rule is a deliberate choice: it rewards reliability, but it hides partial progress. The paper covers this with per-track analyses, failure root causes and checks on whether a bigger budget buys more completed workdays."
+     ]
+    }
+   ],
+   "points": [
+    "56 environments, each a nine-hour workday with 9 business systems, a handbook and 15 simulated colleagues.",
+    "A workday passes only if all responsibilities are met and no prohibited action occurs.",
+    "Claude Fable 5.2 solves 69.6% and Gemini 4 Carbon 55.4%.",
+    "13 of 18 frontier models solve fewer than 20% of workdays.",
+    "The paper compares success against API cost and across agent scaffolds."
+   ],
+   "ideas": [
+    "Build an eval harness that injects timed events into an agent run and checks for missed deadlines.",
+    "Add a list of prohibited actions to your agent tests and fail any run that triggers one, even if the task succeeds.",
+    "Simulate a few scripted colleagues in Slack-like threads to test whether your agent follows up in the right place."
+   ],
+   "source": "Paper",
+   "org": "SecondAct",
+   "url": "https://arxiv.org/abs/2612.04464",
+   "hf": "https://huggingface.co/papers/2612.04464",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.04464.png",
+   "published": "2026-12-02"
+  },
+  {
+   "title": "MiniMax Sparse Attention 2 makes long-context attention fast on real GPUs",
+   "summary": "MiniMax Sparse Attention 2 (MSA2) is a sparse attention design built around GPU hardware limits, not just lower theoretical FLOPs. It pairs a shared-KV MQA main branch with a cheap block-scoring index branch and a two-layer lookahead. Deployed in every attention layer of MiniMax-M4, it cuts per-token, per-layer KV cache by 4x compared with MiniMax-M3.",
+   "why": "Long-running agents push contexts to hundreds of thousands or millions of tokens, and this paper shows how to turn sparse attention into actual speed and memory savings.",
+   "idea": "Profile your long-context inference to see whether attention time is bound by FLOPs, softmax exponentials or memory traffic before choosing a sparse attention method.",
+   "tags": [
+    "long-context",
+    "inference",
+    "paper"
+   ],
+   "slug": "minimax-sparse-attention-2",
+   "deck": "MiniMax shows that sparse attention only pays off when it is designed around the arithmetic intensity, special-function units and memory of the GPU.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "MiniMax published MSA2, the second version of its sparse attention. The paper starts from an observation: limiting how many tokens each query attends to cuts theoretical FLOPs, but that does not automatically produce end-to-end speedups. On modern GPUs, real efficiency depends on the arithmetic intensity of the matrix units, the throughput of special-function hardware, and how compute, communication and memory access are scheduled.",
+      "The authors motivate the work with long-horizon agents that read repositories, browse the web and call tools over hundreds of steps, with contexts reaching hundreds of thousands to millions of tokens. At that scale softmax attention becomes the main cost of both training and inference."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The Main Branch uses shared-KV multi-query attention with more query heads and larger head dimensions. This raises arithmetic intensity, spreads the cost of softmax exponentials over more work, and allows fine-grained block selection. The paper also uses rotary-free values.",
+      "The Index Branch decides which blocks to attend to. It scores blocks with a simple maximum over multi-head logits, using only low-precision matrix multiplications and max reductions, so no exponentials are needed. Its keys are compressed with a learned softmax pooling. A two-layer lookahead feeds each indexer from earlier hidden states. That moves index scoring and KV loading off the critical path and allows the full KV cache to be offloaded during decoding.",
+      "On the systems side, the team wrote custom kernels for sparse attention, Top-k selection and the KL loss used to train the indexer. For training, a context-parallel system called MagiSparse balances causal workloads and overlaps mask-aware, hierarchical KV communication with computation at low compute-unit cost."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "MSA2 runs in every attention layer of MiniMax-M4. It reduces the per-token, per-layer KV cache by 4x compared with MiniMax-M3. In FP8, it reaches 4.48x the sparse attention TFLOP/s of the original MSA in prefill and 8.00x in decoding."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The reported gains are measured against MiniMax's own earlier models and its previous MSA. The design is tied closely to GPU hardware details, so engineers on other accelerators would need to re-check the tradeoffs. The appendices discuss alternative designs that were explored, such as a learned LSE estimator and k-means key compression, which shows that the indexer design still involves open choices."
+     ]
+    }
+   ],
+   "points": [
+    "Designed around GPU arithmetic intensity, special-function throughput and memory access, not only FLOPs.",
+    "Shared-KV MQA with more query heads and larger head dimensions in the main branch.",
+    "Exp-free block scoring with a max over multi-head logits in the index branch.",
+    "Two-layer lookahead allows full KV-cache offloading during decoding.",
+    "4x smaller KV cache than MiniMax-M3; 4.48x prefill and 8.00x decode TFLOP/s over MSA in FP8."
+   ],
+   "ideas": [
+    "Benchmark block-sparse attention against dense attention on your own long-context workload and measure end-to-end latency, not FLOPs.",
+    "Prototype KV-cache offloading to CPU memory for a long-running agent session and measure how much GPU memory it frees.",
+    "Try max-over-logits block scoring as a cheap retrieval filter before full attention in a custom long-document model."
+   ],
+   "source": "Paper",
+   "org": "MiniMax",
+   "url": "https://arxiv.org/abs/2612.07395",
+   "hf": "https://huggingface.co/papers/2612.07395",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.07395.png",
+   "published": "2026-12-04"
+  },
+  {
+   "title": "Sierra rebuilt access control for its internal agent platform in two days with Codex",
+   "summary": "Sierra built an internal AI platform called Pinecone on top of the Codex app server, and had an end-to-end cloud agent running in a week. Three months after launch, more than 90% of the company used it. An engineer then used Codex to ship a role-based access control overhaul covering 80 permissions in two days, work he estimated would have taken at least a quarter.",
+   "why": "It is a concrete example of reusing an existing agent harness and using plan-then-parallel-subagents workflows for large refactors.",
+   "idea": "Run your next cross-cutting refactor as an approved plan split into parallel agent pull requests, followed by an automated verification pass with a testing matrix.",
+   "tags": [
+    "coding-agents",
+    "codex",
+    "case-study"
+   ],
+   "slug": "sierra-codex-pinecone-rbac",
+   "deck": "Instead of building its own agent harness, Sierra plugged into Codex's and spent its engineering time on company-specific features.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Sierra builds AI agents for companies such as DIRECTV and Rocket Mortgage. To use the same technology internally, it built a platform called Pinecone that helps employees find answers, prepare for meetings, ship code and more. Allen Chen, an engineer on Sierra's AI Acceleration team, and colleagues used Codex both to build Pinecone and to handle tasks inside it.",
+      "Three months after the internal launch, more than 90% of Sierra was using Pinecone. Teams in go-to-market, HR, finance and agent development rely on it for open enrollment, internal product and data questions, meeting notes and agendas, code reviews and Slack messages."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Sierra knew from experience that building an agent harness, the software that manages how a model uses tools and carries out tasks, can take whole teams months. So the team connected Pinecone to Codex's harness through the Codex app server. Pinecone relies on it to manage tools, MCP connections and skills, start and stop threads, create side threads and steer work in progress. That freed engineers to build Sierra-specific features, such as keeping internal and customer data separate and custom tools for testing and evaluating agents.",
+      "As adoption grew, Pinecone needed real permissions. Chen had to define roles and permissions, enforce them everywhere relevant, let employees request access and let admins manage users. Pinecone and Codex helped him draw architecture diagrams and lay out hundreds of steps. After he approved the plan, Codex handed work to sub-agents that produced pull requests in parallel. Chen then had the Codex orchestrator verify each pull request with browser tools in Sierra's development environment, and it returned a report with a testing matrix of the scenarios it checked."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The team mapped out much of the sandbox infrastructure and product in a couple of days and had a cloud agent running end to end in one week. The access-control overhaul took two days and covered 80 permissions, major code changes, access-request and admin tools, testing and rollout. Chen estimates the same work would have taken at least a quarter without Codex."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "This is a customer story published by OpenAI, and the time savings are the engineer's own estimates. A human still directed every phase: planning, implementation and verification."
+     ]
+    }
+   ],
+   "points": [
+    "Pinecone runs on the Codex app server for tools, MCP, skills and thread management.",
+    "An end-to-end cloud agent was running within one week.",
+    "More than 90% of Sierra used Pinecone three months after launch.",
+    "The RBAC overhaul covered 80 permissions and shipped in two days.",
+    "Sub-agents opened PRs in parallel; an orchestrator verified them with browser tools."
+   ],
+   "ideas": [
+    "Build an internal assistant on an existing agent harness and spend your effort on data separation and evaluation tools.",
+    "Have an orchestrator agent produce a testing matrix for each AI-generated PR before human review.",
+    "Prototype a permission-audit agent that walks every endpoint and reports which ones lack role checks."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/sierra-internal-ai-codex",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5mpKOX08Mu3GehDy7Tc9Ts/67d3138e9e55851fb909c1ff4a566710/Sierra-SEO-1920.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-04"
+  },
+  {
+   "title": "Ash: a compressed robot model that fits on edge hardware and scores higher",
+   "summary": "Multiverse Computing applied its CompactifAI compression to Physical Intelligence's π0.5 vision-language-action model and produced Ash-Droid and Ash-Libero. Both are about 60% smaller than the original, run in 40-50% less time with about half the memory, and score higher on public benchmarks. They also fit on a Jetson Orin Nano Super where the original runs out of memory.",
+   "why": "Robot models have to run on board next to the motors and cameras, and this shows a large open VLA can shrink enough to run there without losing quality.",
+   "idea": "Try running Ash on a Jetson Orin Nano class board and measure whether its decision latency fits your control loop.",
+   "tags": [
+    "robotics",
+    "edge-ai",
+    "compression"
+   ],
+   "slug": "ash-compact-vla-edge",
+   "deck": "A 1.5B-parameter version of π0.5 beats the 3.62B original on MolmoSpaces and runs on an 8 GB edge computer.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Vision-language-action models (VLAs) take camera images and a written instruction and output robot movements. The best open ones were built for large GPUs, while robots have to answer several times per second on an onboard computer that is already busy with movement, perception and energy management. Sending decisions to the cloud adds delay and can fail when the network drops.",
+      "Multiverse Computing compressed π0.5, which has 3.62 billion parameters in its released checkpoint, into two models. Ash-Droid is a generalist based on the DROID version, trained on real-robot data. Ash-Libero is a specialist based on the LIBERO version, fine-tuned on 40 tasks on one simulated tabletop."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The team used CompactifAI, the same technology behind its compact language models. They say this is the first public application to a robot model. For Ash-Droid they compressed the checkpoint, then fine-tuned the compact model on DROID real-robot data and open simulation data that was not part of either test benchmark. A full-size π0.5 further trained on PolaRiS simulation data served as a teacher.",
+      "The authors state that most of Ash-Droid's gain over the original comes from training data rather than from compression. Latency was measured with TensorRT, and the benchmark scores come from the team's own runs of both models."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Ash-Droid has 1.51B parameters (3.02 GB weights) and Ash-Libero has 1.46B (2.92 GB), compared with 3.62B and 7.47 GB for the original. On MolmoSpaces, Ash-Droid averages 30.8% across nine tasks versus 20.5% for the original, ahead on all nine, and it matches the 29.9% of the PolaRiS-trained teacher at 42% of its size. On RoboLab it scores 41.8% versus 30.6%. On LIBERO-PRO, Ash-Libero scores 58.1% versus 53.7%.",
+      "Latency on an NVIDIA H200 drops from about 26 to 30 ms to 15.6 to 17.1 ms, and on an RTX 5080 from about 51 to 54 ms to 24.2 to 25.7 ms. Peak memory drops from about 7 GB to about 3.5 GB. On a Jetson Orin Nano Super with 8 GB, the original did not fit at full precision, while Ash runs at 221 to 230 ms. On a Raspberry Pi 5 with INT8, latency goes from 16.9 s to 7.1 s, 2.4x faster."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "All benchmark results are from simulation and from the authors' own evaluation harness. The Jetson comparison uses stock PyTorch and TensorRT at full precision, so a quantized original might fit. Edge latency of over 200 ms may also be too slow for some control loops."
+     ]
+    }
+   ],
+   "points": [
+    "Ash-Droid: 1.51B parameters, 58.3% fewer than π0.5's 3.62B.",
+    "MolmoSpaces mean success: 30.8% vs 20.5% for the original.",
+    "About half the peak memory on H200 and RTX 5080.",
+    "Runs on an 8 GB Jetson Orin Nano Super at about 221 to 230 ms per decision.",
+    "Most of the score gain comes from training data, not compression."
+   ],
+   "ideas": [
+    "Benchmark Ash-Libero on a Jetson Orin Nano Super against your current cloud-hosted policy and compare end-to-end task latency.",
+    "Build a fallback controller that switches to an onboard compressed VLA when the network link drops.",
+    "Fine-tune Ash-Droid on a small set of your own teleoperation data and test it in simulation before touching hardware."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/68aea9113e6515ab6246bc1a/qlHcLMa3T031GlcmUkMbY.png",
+   "published": "2026-12-04"
+  },
+  {
+   "title": "Copanion: a research agent built around auditable evidence and human steering",
+   "summary": "Copanion is an autonomous research agent from Renmin University, Shenzhen University and Microsoft Research Asia. It combines experience-driven method evolution, structured evidence contracts, interactive Generative-UI reports, human steering and budget-aware execution. It improves paper-review scores by 7.0% over the strongest baseline and reaches 25% higher reasoning accuracy than Codex on an LLM post-training task.",
+   "why": "Long agent runs are hard to trust and hard to review, and Copanion shows concrete patterns for tying every claim to evidence a human can check.",
+   "idea": "Require your long-running agents to register each claim with an evidence contract that links to the exact files and runs that support it.",
+   "tags": [
+    "agents",
+    "research",
+    "paper"
+   ],
+   "slug": "copanion-trustworthy-research-agent",
+   "deck": "An auto-research agent that aims to keep exploring, prove its claims and let humans step in when it drifts.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The authors argue that current autonomous research systems can get stuck exploring locally and can produce hallucinated or poorly validated findings. As research runs grow longer, it also gets harder for people to assess progress, inspect evidence and intervene. They cite recent benchmarks documenting claims of work that was never done, numbers that do not match execution records and fabricated results.",
+      "To address this, they propose three principles for trustworthy auto-research: Self-Improvement, Auditability and Human Agency. Copanion is the agent built on those principles."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "For self-improvement, Copanion uses Pareto- and insight-guided method evolution, a tree search that ranks candidate methods and refines them using insights from past experience. For auditability, it registers findings as structured evidence contracts and validates them automatically. Progress is shown through interactive Generative-UI reports, which can be scheduled proactively.",
+      "For human agency, researchers can steer proactively or reactively, and the agent runs within explicit budgets. The evaluation spans open-ended scientific research, ML engineering, recommender system optimization and LLM post-training."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Copanion improves paper-review scores by 7.0% over the strongest baseline. It develops recommender models that beat human-designed state of the art and methods developed with Codex. On LLM post-training it achieves 25% higher reasoning accuracy than Codex. Evidence audits show more complete artifacts with 51.7% fewer file reads per claim than the best baseline."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Paper-review scores are an indirect measure of research quality. The human steering benefits are shown through case studies, where steering corrected goal drift and restarted stalled exploration, rather than through a large controlled study. The authors present Copanion as a foundation, not a solved problem."
+     ]
+    }
+   ],
+   "points": [
+    "Three principles: Self-Improvement, Auditability and Human Agency.",
+    "Structured evidence contracts with automated validation.",
+    "7.0% better paper-review scores than the strongest baseline.",
+    "25% higher reasoning accuracy than Codex on post-training.",
+    "51.7% fewer file reads per claim during evidence audits."
+   ],
+   "ideas": [
+    "Add an evidence registry to your agent where every reported metric must reference a logged run ID.",
+    "Generate a periodic HTML status report from agent state so humans can review long runs without reading logs.",
+    "Add budget-aware stopping rules to an experiment-running agent and compare results under fixed time limits."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.04936",
+   "hf": "https://huggingface.co/papers/2612.04936",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.04936.png",
+   "published": "2026-12-03"
+  },
+  {
+   "title": "PokéWorld trains video world models to remember choices made hours earlier",
+   "summary": "Researchers at Seoul National University studied whether video world models stay consistent with gameplay history over hours of play in Pokémon Emerald. They built a benchmark, PokéLogic, and a three-stage training recipe called PokéWorld. Compared with standard training on the same backbone and data, the recipe raises partner recall from 31% to 91% and the history score from 1% to 86%.",
+   "why": "Any interactive simulator or agent built on generative models needs long-term memory, and this paper shows why short-clip training fails at it and how to fix that.",
+   "idea": "Test your own generative simulator by hiding a fact early in a session and checking whether it reappears correctly much later.",
+   "tags": [
+    "world-models",
+    "memory",
+    "paper"
+   ],
+   "slug": "pokeworld-long-context-world-models",
+   "deck": "Standard short-clip training learns controls but forgets the past; stateful and paired rollout training fix much of that.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Video world models trained on games can simulate play at interactive rates, but the authors note that their reported memory ranges from seconds to a minute. Role-playing games need more: choices made minutes or hours earlier decide what appears on screen and whether story events happen.",
+      "The team picked Pokémon Emerald, from a new game to the first gym badge. Using complete playthroughs recorded with frames, button inputs and program state, they built PokéLogic. It tests responses to inputs, persistence of past facts, such as remembering the Pokémon chosen at the start (the partner), and whether story events occur in line with past play."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The authors found that standard training on short clips learns control but fails at long-context game logic. They give three reasons: clips start with no context, moments that need memory are very rare, and recorded frames reveal events once they start, so the model can copy instead of remembering.",
+      "Their recipe has three stages. First, pretraining on short clips. Second, stateful training, which carries the model's recurrent state through whole playthroughs so it learns to recall past facts. Third, paired rollout training, where the model continues from its own frames after two different histories that should lead to different outcomes, so it learns to use what it remembers."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In closed-loop tests that start from recorded history, the recipe improves partner recall from 31% to 91% and the history score from 1% to 86%. The comparison is against standard training of the same backbone on the same data and the same number of training ticks."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The study covers one game and only the part up to the first gym badge. The paper lists failure cases involving on-screen text and evolved partners. It also includes analyses of how facts are stored in the recurrent state, including probing individual heads."
+     ]
+    }
+   ],
+   "points": [
+    "PokéLogic tests control, persistence and history-dependent story events.",
+    "Standard short-clip training learns controls but fails at long-context logic.",
+    "Three stages: short-clip pretraining, stateful training and paired rollout training.",
+    "Partner recall rises from 31% to 91%.",
+    "History score rises from 1% to 86% with the same backbone and data."
+   ],
+   "ideas": [
+    "Write a persistence test suite for a generative simulator that checks hidden facts after long gaps.",
+    "Carry recurrent state across training windows in a sequence model and compare recall against fresh-context training.",
+    "Use paired histories that require different outcomes as a contrastive test for any agent's memory."
+   ],
+   "source": "Paper",
+   "org": "Seoul National University",
+   "url": "https://arxiv.org/abs/2612.07628",
+   "hf": "https://huggingface.co/papers/2612.07628",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.07628.png",
+   "published": "2026-12-04"
+  }
+ ]
+}

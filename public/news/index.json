@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-07",
+  "headline": "Anthropic and OpenAI flag cryptography weaknesses, push PQC migration",
+  "count": 7,
+  "image": "https://assets.claude.com/6d4a0d28992ade92d6fa63646fd9c9d318245c6c.jpg"
+ },
+ {
   "date": "2026-12-04",
   "headline": "OpenAI details how it measures alignment as models notice tests",
   "count": 8,
