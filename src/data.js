@@ -88,7 +88,7 @@ export const CASES = [
     kind: "Marketing agency site",
     badge: "Live · Dec 2026",
     year: "2026",
-    url: "https://integra-marketing.vercel.app",
+    url: "https://integramarketingbrasil.com.br",
     ig: "https://www.instagram.com/integra.marketing",
     desktop: "/kevin/shots/card-integra.jpg",
     mobile: "/kevin/shots/integra-m.jpg",
@@ -307,7 +307,7 @@ export const SKILLS = {
 export const SITES = [
   { name: "Goiás Direto", what: "Economic news portal · MVP", shot: "/kevin/shots/goias.jpg", url: "https://goias-direto.vercel.app" },
   { name: "Avodah SAC", what: "Avodah Optical · customer service & CRM platform", shot: "/kevin/shots/sac-painel.jpg", url: "https://sac.avodahoptical.com.br" },
-  { name: "Íntegra Marketing", what: "Marketing agency · brand site", shot: "/kevin/shots/integra.jpg", url: "https://integra-marketing.vercel.app", case: "integra", ig: "https://www.instagram.com/integra.marketing" },
+  { name: "Íntegra Marketing", what: "Marketing agency · brand site", shot: "/kevin/shots/integra.jpg", url: "https://integramarketingbrasil.com.br", case: "integra", ig: "https://www.instagram.com/integra.marketing" },
   { name: "Harmonia das Flores", what: "Florist · live catalog + admin", shot: "/kevin/shots/harmonia.jpg", url: "https://harmonia-das-flores.vercel.app" },
   { name: "Talk With Gabriela", what: "English teacher · personal brand site", shot: "/kevin/shots/gabriela.jpg", url: "https://talk-with-gabriela.vercel.app" },
   { name: "MACKEI", what: "E-commerce demo", shot: "/kevin/shots/mackei.jpg", url: "https://mackei.vercel.app" },
@@ -570,7 +570,9 @@ export const NOW = [{
 /* Real client feedback, translated from Portuguese. [quote, name, role, project]; project matches SITES[].name. */
 export const TESTIMONIALS = [
   ["I loved it. It looks exactly like me.", "Gabriela", "English teacher, Talk With Gabriela", "Talk With Gabriela"],
-  ["I thought it was incredible, and my customers loved the website too.", "Owner", "Harmonia das Flores, florist", "Harmonia das Flores"],
+  ["Everything turned out excellent and very fast, despite how little time I had. This is a really important step for me.", "Dani", "Founder, Íntegra Marketing", "Íntegra Marketing"],
+  ["I thought it was incredible, and my customers loved the website too.", "Tânia", "Owner, Harmonia das Flores", "Harmonia das Flores"],
+  ["We don't know each other personally, but I really liked your work and how you looked after me. I'm sure we'll make a great partnership.", "Tânia", "Owner, Harmonia das Flores", "Harmonia das Flores"],
   ["I loved the template.", "Lia", "MACKEI", "MACKEI"],
 ];
 
