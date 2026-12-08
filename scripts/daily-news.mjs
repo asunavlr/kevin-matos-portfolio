@@ -74,7 +74,11 @@ function ask(prompt) {
     const res = execFileSync("curl", ["-s", "https://api.anthropic.com/v1/messages", "-H", `x-api-key: ${process.env.ANTHROPIC_API_KEY}`, "-H", "anthropic-version: 2023-06-01", "-H", "content-type: application/json", "-d", "@-"], { input: body, maxBuffer: 1e8 }).toString();
     return JSON.parse(res).content[0].text;
   }
-  return execFileSync("claude", ["-p", "--output-format", "text"], { input: prompt, maxBuffer: 1e8, timeout: 1200000 }).toString();
+  try { return execFileSync("claude", ["-p", "--output-format", "text"], { input: prompt, maxBuffer: 1e8, timeout: 1200000 }).toString(); }
+  catch (e) { // às vezes o CLI termina a resposta mas não sai; aproveita a saída se já tiver o JSON completo
+    const out = e.stdout?.toString() || "";
+    try { JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1)); console.error("claude não saiu, usando a saída"); return out; } catch { throw e; }
+  }
 }
 
 const PROMPT = (items) => `You write "Daily AI", a short daily briefing for software engineers, published on Kevin Matos's portfolio.
