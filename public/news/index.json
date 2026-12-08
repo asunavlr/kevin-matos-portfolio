@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-08",
+  "headline": "AI labs find cryptography weaknesses and push post-quantum migration",
+  "count": 9,
+  "image": "https://images.ctfassets.net/kftzwdyauwt9/2MJtI9kaVZZBILsFWfrO3Y/820e9939bd9ffdd70ee79e74cca8b6de/joint-statement-openai-anthropic-cryptography-social.png?w=1600&h=900&fit=fill"
+ },
+ {
   "date": "2026-12-07",
   "headline": "Anthropic and OpenAI flag cryptography weaknesses, push PQC migration",
   "count": 7,

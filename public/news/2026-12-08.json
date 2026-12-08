@@ -1,0 +1,536 @@
+{
+ "date": "2026-12-08",
+ "headline": "AI labs find cryptography weaknesses and push post-quantum migration",
+ "intro": "OpenAI and Anthropic say unreleased models found weaknesses in some widely used cryptography, and Hugging Face is rotating its SSH host keys to include a post-quantum key. The rest of the edition covers harness adapters for open-weight models, SPECTER3 embeddings for scientific and patent search, Perplexity's use of coding agents, and four papers on faster decoding, multimodal diffusion and robot learning.",
+ "items": [
+  {
+   "title": "OpenAI and Anthropic report weaknesses in some internet cryptography",
+   "summary": "While testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics, and they do not affect NIST's post-quantum standards. Both companies support a faster move to post-quantum cryptography and are moving their own migration up to the first half of 2027.",
+   "why": "If your systems rely on classical public-key cryptography, the timeline for moving to post-quantum standards just got shorter.",
+   "idea": "List every place your services use public-key cryptography (TLS, SSH, signing, token issuance) and mark which ones already support NIST post-quantum algorithms.",
+   "tags": [
+    "security",
+    "cryptography",
+    "anthropic"
+   ],
+   "slug": "openai-anthropic-cryptography-weaknesses",
+   "deck": "Two labs found the problems while testing unreleased models, reported them to the US government and are speeding up their own post-quantum migration.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "In a joint statement, OpenAI and Anthropic said that in recent months, while testing unreleased models, their researchers separately found weaknesses in some of the cryptography that protects the internet. The companies say the weaknesses are in the underlying mathematics and have always existed. In their words, the findings are not an immediate threat to the public.",
+      "Both companies reported the weaknesses to the US government soon after finding them and have worked closely with it since then, including on what to disclose and when. The government referred to the discoveries in its December 2 announcement. The statement also says the weaknesses are unrelated to Anthropic's recent papers on lattice cryptography.",
+      "The companies strongly support the government's call to speed up the move to post-quantum cryptography. The new NIST standards rely on different mathematical principles that do not share these weaknesses."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The companies say they test their models' cryptographic capabilities before release to learn what the models can do, and because finding weaknesses early gives defenders time to act. They describe this as standard practice in cryptography, where systems earn trust by surviving repeated attempts to break them. The statement cites the Turing Award-winning cryptographer Shafi Goldwasser, who wrote this week that slowing legitimate research will not stop adversaries from making similar discoveries.",
+      "On disclosure, the companies have restricted access to the findings, tightened security around their most capable models, and are not publishing their methods or exact discovery timelines. Both are also adding safeguards to their commercial and internal models so the models do not help develop new attacks on widely used cryptography.",
+      "The statement points readers to the steps the NSA has set out and notes that American labs are not the only research labs. It frames the migration as something everyone can act on now."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "OpenAI and Anthropic are moving the migration of their own systems from several years out to the first half of 2027, and critical systems will finish earlier. The government announcement that mentions the findings came out on December 2."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The statement does not say which algorithms or protocols are affected, what methods were used, or when the discoveries were made. That leaves engineers to plan with incomplete information: the clear guidance is to adopt NIST's post-quantum standards sooner, but the urgency for any specific system is not stated."
+     ]
+    }
+   ],
+   "points": [
+    "Researchers at both labs separately found weaknesses in some internet cryptography while testing unreleased models.",
+    "The weaknesses are in the underlying math and do not affect NIST's post-quantum standards.",
+    "The findings were reported to the US government, which referred to them on December 2.",
+    "Both companies are moving their own post-quantum migration to the first half of 2027.",
+    "Methods and exact timelines will not be published, and model safeguards are being increased."
+   ],
+   "ideas": [
+    "Build a scanner that lists the key exchange and signature algorithms used across your TLS endpoints and SSH servers.",
+    "Test a hybrid post-quantum key exchange in a staging environment and measure handshake latency against your current setup.",
+    "Write a migration runbook that ranks systems by how sensitive they are and how long their data needs to stay protected."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/2MJtI9kaVZZBILsFWfrO3Y/820e9939bd9ffdd70ee79e74cca8b6de/joint-statement-openai-anthropic-cryptography-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-05"
+  },
+  {
+   "title": "Harness adapters: LoRA weights that teach open models a specific agent harness",
+   "summary": "Hugging Face describes harness adapters: small LoRA weights trained so an open-weight model works better inside a particular agent harness such as Pi, Hermes Agent or Codex CLI. They trained six adapters for Inkling 2 Mini with TRL's asynchronous GRPO trainer and published the recipe. About 200 runs are already on the Hub under the harness-adapter tag.",
+   "why": "The same model can score very differently from one harness to another, and a small adapter can close part of that gap without retraining the base model.",
+   "idea": "Train a LoRA adapter for the agent harness your team already uses, on tasks your base model sometimes passes and sometimes fails, and compare token use before and after.",
+   "tags": [
+    "agents",
+    "fine-tuning",
+    "open-models"
+   ],
+   "slug": "harness-adapters-open-models",
+   "deck": "A small LoRA, trained with GRPO inside the harness's own loop, helps an open-weight model finish more tasks with fewer tokens and tool calls.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face published a guide to harness adapters, small sets of weights added to a language model to help it use a particular harness. The idea starts from a common observation: the same model can produce different results in Pi and in Codex CLI, because each harness gives it different prompts, tools and ways to work through a task.",
+      "When an open-weight model has had little practice with a harness, it can waste time learning the tools by trial and error. The team trained six adapters for Inkling 2 Mini at high reasoning effort, for Pi, Hermes Agent, Codex CLI, Oh My Pi, OpenCode and DeepSeek Harness. The Pi, Hermes Agent and Codex CLI adapters are published with GGUF files for running locally.",
+      "The training recipes are public. Community members are already building their own adapters, including Hermes Agent adapters and 3D coding models, and about 200 published runs are on the Hub under the harness-adapter tag."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The harness loop stays in place. Only a LoRA is trained, and the base weights are frozen. At inference you can load the adapter next to the base model, or merge the weights and serve a single model to simplify deployment.",
+      "During training, the harness runs a task in a sandbox (a Hugging Face Job) and makes its normal model calls. A proxy records the tokens the model generates, and a verifier checks the result, for example by running tests on a code change. TRL's AsyncGRPOTrainer learns from several attempts at the same task while the next attempts are already running. The reward gives successful attempts a higher score when they use fewer tool calls.",
+      "Task selection matters most. GRPO compares attempts at the same task, so a task where every attempt gets the same reward gives no learning signal. On terminal tasks tried by Qwen3.8-27B and Flash-Next, the tasks split roughly into thirds: all pass, mixed and all fail. The team worked to increase the share of mixed tasks for the model being trained."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On Terminal-Bench 2.1 (89 tasks, three attempts, one-hour limit), the Pi adapter solved 70.8% of tasks in at least one attempt, against 56.2% for the base model. It reached the base model's one-hour score by the 25-minute mark. With a four-hour limit the base model caught up, but the adapter used 38% fewer output tokens and 22% fewer tool calls on the same tasks. In ablations (temperature 1.0, learning rate 1e-5), capping the length penalty at 65,536 tokens and using a tool-call bonus of 0.1·clip(1 − n_calls/30, 0, 1) gave the best token efficiency without lowering scores.",
+      "The Hermes Agent adapter solved 42 of 50 hard SWE-bench Pro tasks, against 36 for the base model, with two hours per attempt. On the 18 tasks both versions always solved, it used 37% fewer output tokens. On Terminal-Bench 2.1 both models averaged 60.9%, but the adapter used 40% fewer output tokens."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors found that results depended on the time limit and on the infrastructure under the harness. Each adapter is evaluated only in the harness it was trained in, so these gains may not carry over to other tools. Accuracy gains varied: in some setups the benefit showed up as efficiency rather than a higher pass rate."
+     ]
+    }
+   ],
+   "points": [
+    "Harness adapters are LoRA weights trained inside a specific agent harness, with the base model frozen.",
+    "Training uses TRL's AsyncGRPOTrainer, a token-recording proxy and a task verifier.",
+    "The Pi adapter scored 70.8% vs 56.2% on Terminal-Bench 2.1 within one hour.",
+    "The Hermes Agent adapter solved 42 vs 36 of 50 hard SWE-bench Pro tasks.",
+    "About 200 community runs are published under the harness-adapter tag."
+   ],
+   "ideas": [
+    "Filter your task set to the ones where your base model has mixed success, then train an adapter only on those.",
+    "Add a tool-call efficiency term to your agent reward and track output tokens per solved task.",
+    "Merge a trained adapter into the base model and compare serving cost with loading the LoRA at runtime."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/harness-adapters-for-all",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/harness-adapters-for-all/thumbnail.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "Hugging Face adds post-quantum SSH host keys to the Hub",
+   "summary": "On December 9, 2026 at 09:00 UTC, Hugging Face will rotate the SSH host keys for hf.co, ssh.hf.space and ssh.hf.jobs. Each new set includes a post-quantum ML-DSA-44 plus Ed25519 host key, and users can optionally use post-quantum SSH keys on their accounts. Anyone who uses Git over SSH or pins host keys in CI needs to update known_hosts.",
+   "why": "Pinned host keys in CI images and deploy scripts will fail on the rotation date unless you update them.",
+   "idea": "Add both the old and new Hugging Face host keys to your CI known_hosts now so pipelines keep working through the cutover.",
+   "tags": [
+    "security",
+    "ssh",
+    "devops"
+   ],
+   "slug": "hugging-face-post-quantum-ssh",
+   "deck": "The Hub rotates its SSH host keys on December 9, and anyone pinning keys in CI should update them before then.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face announced that on Wednesday, December 9, 2026 at 09:00 UTC, it will rotate the SSH host keys of hf.co (Git over SSH), ssh.hf.space (Spaces) and ssh.hf.jobs (Jobs). Each new set includes a post-quantum host key of type MLDSA44-ED25519. Users can also optionally use post-quantum SSH keys on their own accounts.",
+      "You are affected if you connect to the Hub over SSH, either on your own machine or in CI. RSA keys of any size keep working, since every OpenSSH client since 7.2 (2016) signs them with SHA-2. Only older clients, or libraries that always sign with SHA-1, are affected. Anyone still using a DSA key should replace it with an Ed25519 key."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "After the rotation, the next git pull, git push or SSH connection will stop with the 'REMOTE HOST IDENTIFICATION HAS CHANGED' warning. The fix is to remove the old entries with ssh-keygen -R for each host, append the new known_hosts lines from the announcement, and connect with -o StrictHostKeyChecking=yes. If you accept the key interactively, compare the key type and full SHA256 fingerprint with the published list, and contact security@huggingface.co if anything does not match.",
+      "For CI, Docker images and deploy scripts that pin host keys, Hugging Face recommends keeping both old and new sets in the file, because during the few-minute cutover a connection may still reach a server with old keys. Keep strict checking on, make sure the pins are in the known_hosts file your Git process reads, and do not use ssh-keyscan to fill it, because its output is not authenticated. The servers do not support OpenSSH's UpdateHostKeys extension, so clients will not pick up the new keys on their own."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The new hf.co set has four keys: Ed25519, ECDSA, RSA and MLDSA44-ED25519. ssh.hf.space and ssh.hf.jobs each get an Ed25519 and an MLDSA44-ED25519 key. The cutover is expected to take a few minutes."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Post-quantum user keys are optional, so most accounts will keep using classical keys for now. The announcement covers host keys only. Teams with many pinned copies of known_hosts across images will need to find and update each one themselves."
+     ]
+    }
+   ],
+   "points": [
+    "Rotation happens December 9, 2026 at 09:00 UTC for hf.co, ssh.hf.space and ssh.hf.jobs.",
+    "Each host gains a post-quantum MLDSA44-ED25519 host key.",
+    "RSA keys keep working on OpenSSH 7.2 or newer; replace DSA keys with Ed25519.",
+    "Keep both key sets in CI during the cutover and keep StrictHostKeyChecking=yes.",
+    "Do not use ssh-keyscan to fill known_hosts, and UpdateHostKeys is not supported."
+   ],
+   "ideas": [
+    "Search your repos and Dockerfiles for hf.co known_hosts entries and update them in one pull request.",
+    "Add a CI check that fails if a known_hosts file contains a host key that is not on an approved fingerprint list.",
+    "Generate a post-quantum SSH key for a test account and confirm your OpenSSH version supports it."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ssh-post-quantum",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/ssh-post-quantum/thumbnail.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "SPECTER3: open embedding models for scientific papers and patents",
+   "summary": "Ai2 released SPECTER3, four embedding models from 270 million to 4 billion parameters, for scientific search and patent retrieval. The models read full papers up to 32,000 tokens, follow task instructions, and are trained with compression in mind. Ai2 also released SPECTER-Bench, which has twice as many retrieval tasks as the earlier SciRepEval.",
+   "why": "Retrieval quality decides how well a RAG system or research agent answers, and these models are trained on real scientific search tasks rather than general-purpose queries.",
+   "idea": "Swap SPECTER3 into a paper or patent RAG pipeline and compare recall against your current general-purpose embedder.",
+   "tags": [
+    "embeddings",
+    "retrieval",
+    "rag"
+   ],
+   "slug": "specter3-scientific-embeddings",
+   "deck": "Ai2's new embedding family reads whole papers, follows task instructions and supports compressed indexes.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Ai2 introduced SPECTER3, a family of embedding models for scientific papers and patents, together with SPECTER-Bench, a set of datasets and tasks for training and evaluating scientific search and patent retrieval. Ai2 is releasing four models along with training data and evaluation code.",
+      "SPECTER3 follows SPECTER2, which has been downloaded more than 12 million times from Hugging Face. OpenReview offers SPECTER2 for matching submissions with reviewers, and Semantic Scholar shares SPECTER2 paper embeddings through its APIs. Ai2 notes that off-the-shelf LLM-based embedders now beat SPECTER2 on scientific retrieval, but they are trained on general queries rather than the tasks scientific search depends on."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "SPECTER2 reads up to 512 tokens and uses adapters to switch tasks. SPECTER3 reads whole papers of up to 32,000 tokens and follows task instructions. For literature search, each query is embedded with a task-specific instruction and compared against papers embedded once without prompts. For paper recommendation, where the query is itself a paper, a single stored embedding serves both query and candidates.",
+      "Training uses contrastive learning with the InfoNCE objective, custom prompts per search task, long-context processing and distillation from a stronger reranking model. The data combines citation relationships, as in earlier SPECTER models, with real research queries and relevance signals (citations, clicks and quoted sections) from opt-in Asta logs, plus patents recently added to Semantic Scholar.",
+      "For large indexes, Ai2 experimented with Matryoshka learning, which produces useful embeddings at several dimensions, and evaluated binary quantization, which uses 32 times fewer bits per dimension. The model is also trained with a compression-aware objective."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The four models range from 270 million to 4 billion parameters. Context length goes from 512 tokens in SPECTER2 to 32,000 in SPECTER3. SPECTER-Bench has twice as many retrieval tasks as SciRepEval and filters false negatives."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Smaller models cost less in compute and memory, while larger models have more capacity at a higher cost, so teams have to choose a size for their workload. Compression reduces storage but involves a tradeoff with retrieval quality. The excerpt does not include the detailed benchmark scores."
+     ]
+    }
+   ],
+   "points": [
+    "Four models from 270M to 4B parameters, with training data and evaluation code.",
+    "Reads full papers up to 32,000 tokens and uses task instructions instead of adapters.",
+    "Trained on citations, opt-in Asta query logs and patents.",
+    "Supports Matryoshka embeddings and binary quantization with 32x fewer bits per dimension.",
+    "SPECTER-Bench doubles the number of retrieval tasks compared with SciRepEval."
+   ],
+   "ideas": [
+    "Build a patent prior-art search that indexes both patents and papers with SPECTER3.",
+    "Benchmark binary-quantized versus full embeddings on your own corpus to find an acceptable storage and recall tradeoff.",
+    "Use the single-embedding recommendation mode to build a 'related papers' feature for an internal research wiki."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/allenai/specter3",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/UVYoZDibbfOsHTn8i1wGv.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "LoopMax speeds up looped Transformer decoding 9.9x with speculative decoding",
+   "summary": "Looped Transformers reuse one stack of blocks across several recurrent depths, which keeps them small but makes decoding slow. LoopMax drafts tokens at shallow depth using the model's own weights and final-loop KV cache, then checks several draft blocks in one full-depth pass. Across three looped models and seven benchmarks, it speeds up decoding 9.9x on average.",
+   "why": "Looped models are a way to get more reasoning from fewer parameters, and LoopMax tackles their main serving cost.",
+   "idea": "If you serve a looped model, try shallow-depth self-drafting as a speculative decoder before training a separate draft model.",
+   "tags": [
+    "inference",
+    "speculative-decoding",
+    "paper"
+   ],
+   "slug": "loopmax-speculative-decoding-looped-transformers",
+   "deck": "A shared-backbone drafter and verification across recurrent depths raise mean acceptance length above 16 tokens.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at the National University of Singapore introduced LoopMax, a speculative decoding framework built for looped Transformers. These models apply a shared stack of Transformer blocks several times to increase effective depth, which can strengthen reasoning while keeping parameter counts compact.",
+      "The cost is latency. Each new token passes through the recurrent weights several times, and common implementations keep a separate KV cache for each loop. Earlier speculative methods for looped models draft from shallow loops, but when the full-depth model accepts only a short prefix, the verification cost is spread over too few tokens."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The authors name three factors for aggressive speculative decoding: a fast, cheap drafter, close alignment between drafter and target, and spreading each full-depth verification over as many tokens as possible. Looped models help with all three. Shallow passes act as a fast drafter that reuses pretrained weights. The final-loop prefix KV cache gives the drafter deeply processed context, which helps it match the target. The drafter learns only copied attention projections for bidirectional block prediction.",
+      "LoopMax also adds speculative verification across recurrent depths. Shallow target loops pre-check drafts first: consecutive matches signal that a draft is good enough to extend, and under sampling, probabilistic acceptance tests provide that signal. This lets the drafter propose several blocks before one full-depth verification pass."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across three looped Transformers and seven benchmarks, LoopMax speeds up autoregressive decoding by 9.9x on average. That is 1.9 times the speedup of DFlash and 2.8 times that of LoopSpec.",
+      "Mean acceptance length is above 16 tokens, which is 2.8 times DFlash's and 3.5 times LoopSpec's."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The method is designed specifically for looped Transformers and relies on their recurrent structure, so it does not apply directly to standard models. The results cover three looped models, and the paper includes serving and ablation studies whose details are not in the abstract."
+     ]
+    }
+   ],
+   "points": [
+    "Looped Transformers trade parameter count for repeated computation, which slows decoding.",
+    "LoopMax drafts at shallow depth using the target's weights and final-loop KV cache.",
+    "Shallow loops pre-verify drafts so one full-depth pass can accept several blocks.",
+    "Average speedup is 9.9x across three models and seven benchmarks.",
+    "Mean acceptance length exceeds 16 tokens."
+   ],
+   "ideas": [
+    "Measure acceptance length versus draft depth on a looped model to find a good shallow-loop setting.",
+    "Prototype multi-stage verification, where a cheap check filters drafts before the expensive pass, in your own speculative decoder.",
+    "Compare per-token latency and KV cache memory for a looped model with and without shared prefix caching."
+   ],
+   "source": "Paper",
+   "org": "National University of Singapore",
+   "url": "https://arxiv.org/abs/2612.11533",
+   "hf": "https://huggingface.co/papers/2612.11533",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11533.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "How Perplexity uses Codex and Daybreak to build and secure its agent platform",
+   "summary": "OpenAI published a case study on Perplexity, whose agent platform Computer coordinates models including GPT-6 Astra and GPT-6 Sol. Perplexity's engineers use Codex across a fleet of remote development instances for writing code, tests, reviews and security checks. The security team is testing Cyber models and the Daybreak platform to find issues that only appear when several systems are viewed together.",
+   "why": "It shows one concrete way a team runs coding agents in production: remote instances, triggered from phones and Slack, that return pull requests.",
+   "idea": "Set up a Slack command that starts a coding agent on a remote dev instance and posts the resulting pull request back to the thread.",
+   "tags": [
+    "coding-agents",
+    "security",
+    "case-study"
+   ],
+   "slug": "perplexity-codex-daybreak",
+   "deck": "Perplexity hands more of its software lifecycle to coding agents and uses Daybreak to connect security findings across systems.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI described how Perplexity uses its models and tools. Perplexity is building Computer, an agentic platform for knowledge work that coordinates models, including GPT-6 Astra and GPT-6 Sol, to help users complete tasks from writing software to creating documents. Nate Kupp, Perplexity's VP of Engineering for Enterprise and Infrastructure, says the goal is to help users finish complex work that may take hours or days.",
+      "Users can pick a model or let Computer pick one that matches the task. Kupp welcomed the launch of GPT-6.1 Sol and said Ultrafast mode helps in finance, legal and other workflows where performance matters most."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Perplexity's engineering team uses Codex and models like GPT-6 Astra for all software development, including writing code and tests, reviewing code and checking the security implications of a pull request. Kupp says the team can increasingly hand more of the end-to-end engineering lifecycle to coding agents.",
+      "Engineers mainly run Codex across a fleet of remote development instances. Kupp says engineers produce code from their phones and directly from Slack, triggering work and having Codex return pull requests.",
+      "On security, Perplexity has been testing Cyber models and the Daybreak platform in extensive reviews of its product and infrastructure. Daybreak helps the team connect findings across many systems. A single system may look fine alone, but several systems viewed together can reveal an issue that needs fixing."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "This is a vendor case study, and it reports no metrics on code quality, review outcomes or the security issues found. It does not say how agent-written pull requests are reviewed before merging."
+     ]
+    }
+   ],
+   "points": [
+    "Perplexity's Computer platform coordinates models including GPT-6 Astra and GPT-6 Sol.",
+    "Users can choose a model or let Computer match the model to the task.",
+    "Engineers run Codex on remote dev instances, triggered from phones and Slack.",
+    "Codex is used for code, tests, reviews and pull request security checks.",
+    "Daybreak helps find security issues that appear only across multiple systems."
+   ],
+   "ideas": [
+    "Add an agent step to your CI that comments on the security implications of each pull request.",
+    "Build a model router that picks a cheaper or stronger model based on a quick estimate of task difficulty.",
+    "Feed findings from several services into one review prompt to look for cross-system security issues."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/perplexity-builds-and-secures-codex",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/wGvW7AaxivnlRvLvZU7CE/146fd791b18b52b67dbb0a3692357a72/square.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "Unified Continuous Diffusion generates both text and images with one objective",
+   "summary": "Most unified multimodal models generate text with next-token prediction and images with continuous diffusion, and the two objectives can compete in training. This paper studies a model that uses continuous diffusion for both, trained from scratch and compared with autoregressive and discrete diffusion baselines. It finds better image generation and VQA, while autoregressive modeling stays ahead on language generation, short captions and OCR.",
+   "why": "It gives controlled evidence on when diffusion-based text generation helps or hurts in multimodal models.",
+   "idea": "Test diffusion-based captioning for long, detailed image descriptions where autoregressive captions start to repeat.",
+   "tags": [
+    "multimodal",
+    "diffusion",
+    "paper"
+   ],
+   "slug": "unified-continuous-diffusion-multimodal",
+   "deck": "Using one generative objective for both modalities aligns gradients and improves image generation, with clear tradeoffs on text tasks.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from KAIST and several other universities studied Unified Continuous Diffusion, a unified multimodal model that generates text and images with continuous diffusion. Recent continuous diffusion language models make it practical to generate text like images, by denoising continuous text latents in parallel.",
+      "They compared it with autoregressive and discrete diffusion language modeling under controlled pretraining from scratch, asking whether one objective eases competition between modalities and how diffusion language modeling behaves on multimodal tasks."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The model uses flow matching with x-prediction for both vision and language, with length-aware language generation. Because text is denoised over several steps, the model supports inference-time control such as length-controlled generation, progressive refinement and classifier-free guidance.",
+      "The authors also ablate the language latent space. A T5 vocabulary embedding stays competitive with a T5 encoder, and a vision-aligned SigLIP2 latent is robust on captioning even with a weak language prior."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Unifying the objective aligned language and vision gradients, and the model scored 74.0 on DPG-Bench for image generation, against 65.2 for the autoregressive baseline. It led on VQA, especially Vision-Centric benchmarks, by 13.2 points.",
+      "For long captions, going from 128 to 256 tokens improved the CAPTURE score by 1.9 for diffusion but changed it by −0.2 for autoregressive. At 256 tokens, 4-gram repetition was 0.4% for diffusion and 47.0% for autoregressive."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors list limited training and data scale, a limited ablation scope and dependence on a given output token length. Autoregressive modeling still leads on language generation, short captioning and OCR."
+     ]
+    }
+   ],
+   "points": [
+    "One continuous diffusion objective is used for both text and images.",
+    "Image generation scored 74.0 vs 65.2 on DPG-Bench against the autoregressive baseline.",
+    "VQA improved by 13.2 points on Vision-Centric benchmarks.",
+    "4-gram repetition in 256-token captions was 0.4% vs 47.0% for autoregressive.",
+    "Autoregressive modeling still wins on language generation, short captions and OCR."
+   ],
+   "ideas": [
+    "Measure n-gram repetition in your captioning model's long outputs to see if it has the plateau problem described here.",
+    "Use a fixed output length budget with a diffusion text model for structured fields that have predictable size.",
+    "Compare gradient conflict between text and image losses in your own multimodal training runs."
+   ],
+   "source": "Paper",
+   "org": "KAIST AI",
+   "url": "https://arxiv.org/abs/2612.06732",
+   "hf": "https://huggingface.co/papers/2612.06732",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.06732.png",
+   "published": "2026-12-04"
+  },
+  {
+   "title": "ReEmbody transfers robot demonstrations to new robots without new demos",
+   "summary": "ReEmbody converts demonstrations recorded on one robot into training data for a differently built robot, without collecting task demonstrations on the target. An LLM agent writes target-specific controllers guided by task relation contracts and evidence from replaying the source. Policies trained on the transferred data reached 78.3 to 85.0% mean success on two real robots.",
+   "why": "It shows an LLM agent writing and refining controller code from measured feedback, a pattern that carries over to other agentic coding work.",
+   "idea": "Use an LLM agent loop that writes code, runs it in simulation, reads measured feedback and revises, for a control or automation task you already have.",
+   "tags": [
+    "robotics",
+    "llm-agents",
+    "paper"
+   ],
+   "slug": "reembody-cross-embodiment-transfer",
+   "deck": "An LLM agent writes target-specific controllers from source replays, and rendered executions become policy training data.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at Peking University presented ReEmbody, a framework for zero-shot cross-embodiment data transfer. Robot datasets keep growing, but a new robot can still lack data for tasks already shown on other robots, because actions depend on each robot's mechanics and control interface and observations depend on its cameras.",
+      "ReEmbody turns source demonstrations into ready-to-use training data for a target robot without collecting task demonstrations on that robot."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Predefined task-family relation contracts are bound to reconstructed source objects to keep task relations and interaction order. For example, opening a drawer, placing a block and closing it can be done by different robots with different motions. Replaying the source adds grasp, contact and timing evidence.",
+      "An LLM agent uses these cues to develop controllers with target-specific grasps and motions. It revises them across scene variations using measured relations, contacts, clearance and joint-limit margins. Executions that pass task and physical checks are rendered in a target workspace model, producing synchronized target-camera observations paired with target actions for policy fine-tuning."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across three tasks on two differently configured real robots, policies fine-tuned on transferred data reached 78.3 to 85.0% mean success without further real-world training.",
+      "Across 16 RoboTwin 2.0 task and body pairs, ReEmbody reached 67.7% controller success and 51.8% learned-policy success, compared with 50.9% and 33.3% for the authors' RoboTwin code-generation baseline."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The method depends on predefined task-family contracts and a target workspace model, so new task families need new contracts. The real-world tests cover three tasks on two robots."
+     ]
+    }
+   ],
+   "points": [
+    "Transfers source robot demonstrations to a new robot without target demonstrations.",
+    "Relation contracts and source replay guide an LLM agent writing controllers.",
+    "Controllers are refined with measured contacts, clearance and joint-limit margins.",
+    "Real-robot policies reached 78.3 to 85.0% mean success.",
+    "On RoboTwin 2.0, policy success was 51.8% vs 33.3% for the baseline."
+   ],
+   "ideas": [
+    "Write explicit 'contracts' for the invariants a generated program must keep, and check them automatically after each run.",
+    "Use replay logs from an existing system as evidence in the prompt when asking an agent to port behavior to a new platform.",
+    "Add a physical or resource check gate that rejects agent-generated solutions before they enter a training set."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.11007",
+   "hf": "https://huggingface.co/papers/2612.11007",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11007.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "Seoul Drive Model combines city traffic simulation with video generation",
+   "summary": "Seoul Drive Model is a driving world model that grounds both the look and the traffic of Seoul. An LLM server agent turns natural-language what-if requests into executable simulation programs, while LLM client agents drive surrounding vehicles based on what they observe. A video generator renders the result from any vehicle, and a Consensus Cache keeps separate views consistent.",
+   "why": "It is a clear example of an LLM writing, running and fixing programs against a simulator, a pattern useful well beyond driving.",
+   "idea": "Build a what-if tool where an LLM turns plain-language scenarios into simulation scripts and retries when the simulated outcome does not match the request.",
+   "tags": [
+    "world-models",
+    "simulation",
+    "paper"
+   ],
+   "slug": "seoul-drive-model",
+   "deck": "An LLM server agent writes simulation programs from what-if requests, and video generation shows the result from any vehicle.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from KAIST AI, NAVER AI Lab and SNU AIIS presented Seoul Drive Model (SDM). Existing world models of real cities condition video generation on street-view images, so they capture how a city looks but not how its traffic moves. Signal changes, traffic flows and driver reactions do not appear in static images.",
+      "SDM couples a city-scale traffic simulation with video generation so users can ask what-if questions, such as closing a lane for construction or dispatching an ambulance, and watch traffic respond."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The simulation is built on lane-level road maps, signal data and traffic measurements. A server agent acts like a traffic control center: it writes a new executable program for each request, runs it in the simulator and revises it through self-feedback when the requested event does not happen. LLM client agents control surrounding vehicles and decide whether to yield, change lanes or brake from local observations, without knowing the original request. They interact through driving behavior and cues such as horns and sirens.",
+      "A video generator conditioned on the simulated state and retrieved street-view images renders the world from any vehicle, starting at any moment. The Consensus Cache stores vehicle and scene appearance so independently generated views show one consistent world."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The abstract gives no quantitative results. The paper evaluates on nuScenes-Ref-Bench and a Seoul-Request-Bench and has a limitations section, but those details are not in the provided text. The system is built for one city's data."
+     ]
+    }
+   ],
+   "points": [
+    "Grounds both street appearance and traffic behavior for Seoul.",
+    "A server agent converts what-if requests into executable simulation programs and self-corrects.",
+    "Client agents drive vehicles from local observations only.",
+    "Video is rendered from any vehicle, starting at any moment.",
+    "A Consensus Cache keeps appearance consistent across views."
+   ],
+   "ideas": [
+    "Give an LLM a simulator API and a check on the outcome so it can rewrite its scenario script until the event actually happens.",
+    "Run several agents that see only local state and compare their emergent behavior with a scripted baseline.",
+    "Cache entity appearance or state across separately generated outputs to keep a multi-view system consistent."
+   ],
+   "source": "Paper",
+   "org": "NAVER AI Lab",
+   "url": "https://arxiv.org/abs/2612.11222",
+   "hf": "https://huggingface.co/papers/2612.11222",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11222.png",
+   "published": "2026-12-07"
+  }
+ ]
+}
