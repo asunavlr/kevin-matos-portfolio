@@ -1,0 +1,366 @@
+{
+ "date": "2026-12-09",
+ "headline": "The harness tax: same agent success, very different bills",
+ "intro": "Today's edition is about what sits around a model: the coding-agent harness, the voice pipeline, the benchmark loop and the training recipe. Six new papers measure where cost, accuracy and generalization actually come from, with plenty for engineers who ship agents.",
+ "items": [
+  {
+   "title": "HarnessTax: how much the harness matters for coding agents",
+   "summary": "Researchers at UC Berkeley ran eight models in three production coding-agent harnesses (Claude Code, Codex and Pi) across four benchmarks. For a fixed model, the harness had little effect on success rate but a large effect on cost, which the authors call the harness tax. Pi, which has only four tools, sat on the cost-success Pareto frontier on every benchmark.",
+   "why": "If your agent's success rate depends mostly on the model, the harness's token overhead is the cost you can actually control.",
+   "idea": "Log the share of each model call spent on the system prompt, tool definitions and re-sent context, then prune the tools your agent never calls.",
+   "tags": [
+    "coding agents",
+    "cost",
+    "benchmarks"
+   ],
+   "slug": "harnesstax-coding-agent-harness-cost",
+   "deck": "A systematic study finds the harness rarely changes what a model can solve but often changes what it costs.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Every coding agent runs a model inside a harness: the software that supplies the system prompt, defines the tools, manages context and loops the model through a task. The authors argue that the field lacks a principled understanding of what the harness adds and which of its parts matter. Their paper, HarnessTax, presents what they describe as the first systematic study of how production coding-agent harnesses and their individual components affect cost and success rate.",
+      "The study evaluates eight models in three production harnesses: Claude Code, Codex and Pi. Each combination runs on four benchmarks: SWE-bench Lite, Terminal-Bench 2.0 and 4.0, and Terminal-Bench Science 0.1. The goal is to see where the harness adds cost and when it changes what a model can solve."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The design holds the model fixed and swaps the harness around it, then compares cost and success rate on the same benchmarks. That separates the model's contribution from the harness's. The authors also look at individual harness components to see where the extra cost comes from.",
+      "Their answer points to repeated overhead. Much of the extra cost comes from the system prompt, the tool definitions and the accumulated context that the harness re-sends with every model call. That includes definitions of tools the model never uses. Because these tokens are sent on every turn, they add up over a long agent session even when they do nothing for the task.",
+      "The study also looks at running models outside their provider's own harness. Models performed competitively in other harnesses, often at a lower cost."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "For a fixed model, the harness had little effect on success rate but a much larger effect on cost. In one example, with Claude Fable 5 on Terminal-Bench 4.0, Claude Code cost 2.1 times as much as Pi, and there was no statistically detectable gap in success rate between them.",
+      "Pi, which ships with only four tools, was on the cost-success Pareto frontier on every one of the four benchmarks."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The results cover three harnesses, eight models and four benchmarks, so they describe those settings rather than every agent workload. A finding of no statistically detectable gap in success rate is not proof that the harnesses are equal, only that this study could not separate them. The study also measures cost and success rate, not other things a richer harness may provide."
+     ]
+    }
+   ],
+   "points": [
+    "Eight models tested in Claude Code, Codex and Pi on four benchmarks.",
+    "For a fixed model, the harness barely moves success rate but strongly moves cost.",
+    "Claude Fable 5 on Terminal-Bench 4.0 cost 2.1x more in Claude Code than in Pi, with no detectable success gap.",
+    "Pi, with four tools, is on the cost-success Pareto frontier on every benchmark.",
+    "Re-sent system prompts, tool definitions and context drive most of the extra cost."
+   ],
+   "ideas": [
+    "Build a token audit that splits each agent call into system prompt, tool schemas, history and new content.",
+    "Run your own agent tasks in a minimal four-tool harness and compare cost and pass rate with your current setup.",
+    "Load tool definitions lazily so the model only sees tools relevant to the current step."
+   ],
+   "source": "Paper",
+   "org": "University of California, Berkeley",
+   "url": "https://arxiv.org/abs/2612.05657",
+   "hf": "https://huggingface.co/papers/2612.05657",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.05657.png",
+   "published": "2026-12-03"
+  },
+  {
+   "title": "Speak early, commit late: thinking while speaking in a full-duplex voice model",
+   "summary": "Sophon-Realtime v2 is a single 27B audio-language model on one GPU that plays three roles at once: turn judge, a private reasoner called the executive producer (EP), and a speaking anchor. A commitment policy stops the anchor from stating a verdict or a number until the EP supports it. On 1,000 Big Bench Audio questions, the policy alone raised spoken-answer accuracy from 83.1% to 97.6%.",
+   "why": "It offers a concrete pattern for voice agents that need to start talking fast without saying wrong answers they must later retract.",
+   "idea": "Add a commitment gate to a streaming voice agent that blocks numbers and final verdicts until a background reasoning stream confirms them.",
+   "tags": [
+    "voice",
+    "agents",
+    "latency"
+   ],
+   "slug": "sophon-realtime-v2-speak-early-commit-late",
+   "deck": "A news-anchor and producer split lets one voice model talk right away while holding back answers until its reasoning catches up.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A voice assistant needs to start replying within a second, but a hard question needs seconds of reasoning. The authors note that deployed voice systems usually choose one side. Some answer at once and are wrong more often: on a spoken reasoning benchmark, a strong full-duplex model answering directly is close to chance at 52.7%. Others think first and leave the user in silence, or play a stalling phrase and then go quiet.",
+      "The paper borrows a solution from live television. A news anchor keeps the programme moving without dead air, while an executive producer in the earpiece works out facts, figures and conclusions. The anchor fills time with what is already known and states a figure or verdict only once the EP has supplied it. The authors call this approach speak early, commit late, and build it into Sophon-Realtime v2."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "A single 27B model on one GPU runs three concurrent roles. It judges when the user has finished speaking, reasons privately from the user's audio as the EP, and speaks as the anchor, clause by clause, reading whatever reasoning has arrived so far.",
+      "The key question is when a spoken utterance may commit to an answer, because once heard it can only be retracted. The commitment policy lets the anchor talk freely but not state a verdict or a number until the EP supports it. A second mechanism, pacing, lets the anchor write its next clause only when the queued speech is about to run out. That holds output to the speed of speech and leaves compute for the EP.",
+      "Training uses clause-level teacher rollouts that never show the anchor reasoning it would not yet have, and group-relative training that teaches the EP to reason briefly and correctly. Weights, serving code and evaluation scripts are released under Apache-2.0."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "With the same weights, GPU and 1,000 Big Bench Audio questions, and with the anchor and EP already running concurrently, the commitment policy alone raised spoken-answer accuracy from 83.1% to 97.6%. First stated answers that were correct rose from 81.2% to 97.0%, and retractions fell from 11.6% to 2.2%. That is 159 questions corrected and 14 lost, a gain of 14.5 points with a 95% interval of 12.0 to 16.9, for 0.34 s of extra delay to the first sound.",
+      "Compared with answering directly, the full structure raised Big Bench Audio from 52.7% to 97.6%, VoiceBench BBH from 68.0 to 88.5 and MMSU from 59.2 to 82.3, and the first sound arrived 4.4 s earlier than when thinking first. The released 29B system scores 97.1% on Big Bench Audio judged on the audio it speaks, above every OpenAI realtime model on the public leaderboard and within 2.1 points of the best closed system."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors say the structure costs instruction following on written formats, and short factual recall gains little. Their engineering lessons: pacing must count text not yet voiced, a streaming speech model must never be left waiting for text, and training data where the answer contradicts the reasoning teaches the anchor to ignore the EP."
+     ]
+    }
+   ],
+   "points": [
+    "One 27B model on one GPU acts as turn judge, private reasoner and speaker.",
+    "The commitment policy raised spoken accuracy from 83.1% to 97.6% for 0.34 s of extra delay.",
+    "Retractions dropped from 11.6% to 2.2%.",
+    "The full structure lifts Big Bench Audio from 52.7% to 97.6% versus answering directly.",
+    "Weights, serving code and eval scripts are released under Apache-2.0."
+   ],
+   "ideas": [
+    "Prototype an anchor and producer split with two streams in a voice agent and gate numbers on the reasoning stream.",
+    "Measure retraction rate as a first-class metric in your voice assistant evals.",
+    "Add pacing that generates the next spoken clause only when queued audio is nearly exhausted."
+   ],
+   "source": "Paper",
+   "org": "Adventists.ai",
+   "url": "https://arxiv.org/abs/2612.12517",
+   "hf": "https://huggingface.co/papers/2612.12517",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.12517.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "ZGCM-1.5-27B: a fully open study of the gains and limits of benchmaxxing",
+   "summary": "ZGCM-1.5-27B is a fully open model post-trained from Qwen3.8-27B by turning model failures into new, contamination-screened executable tasks and environments. It outperforms Ornith-1.5-122B and Nex-N2.5-397B on in-distribution evaluations and is competitive with GLM-5.2 on held-out benchmarks. The authors also report that higher benchmark scores can hurt user experience.",
+   "why": "It is an open, end-to-end recipe for agentic post-training, with weights, data, environments and infrastructure code you can inspect.",
+   "idea": "Turn your own agent's failure logs into new verified tasks and collect successful trajectories for fine-tuning.",
+   "tags": [
+    "open models",
+    "post-training",
+    "agents"
+   ],
+   "slug": "zgcm-1-5-27b-benchmaxxing-study",
+   "deck": "A 27B open model shows what targeted post-training on benchmark gaps buys, and what it costs users.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The paper studies a form of benchmaxxing: using public benchmarks to diagnose capability gaps, then guiding post-training on newly built tasks that are screened for contamination. The result is ZGCM-1.5-27B, a fully open model built from Qwen3.8-27B by Zhongguancun Academy and the Zhongguancun Institute of Artificial Intelligence.",
+      "The training tasks span software engineering, terminal operation, and scientific and professional workflows. The team released model weights, training data, environments and infrastructure code."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The core method is called Environment-Task RSI. The team iteratively converts model failures into new executable tasks and environments, then collects verified successful trajectories to train on. The appendix describes per-benchmark task construction for sources including APEX-Agents, DeepSWE, GDPval, NL2Repo, SWE-Atlas-QnA, Terminal-Bench, Toolathlon and WorkspaceBench, with decontamination and overlap checks.",
+      "Trajectories come from direct teacher distillation, skill-assisted teacher distillation and skill-assisted self-distillation. On the infrastructure side, AI4AI infrastructure optimization and quantization-aware post-training with MXFP4 speed up both training and inference."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On in-distribution evaluations, ZGCM-1.5-27B outperforms Ornith-1.5-122B and Nex-N2.5-397B and exceeds publicly reported GLM-5.2 scores on most benchmarks. On held-out out-of-distribution benchmarks such as ALE and OfficeQA-Pro V2, it is competitive with GLM-5.2.",
+      "Infrastructure work delivered 3.23x faster training and 3.16x faster MXFP4 inference."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors draw three lessons from seven findings. Rollout-time skills improve both teacher distillation and self-distillation without being needed at inference. Training on complementary tasks can improve targeted benchmarks and transfer to tasks needing similar capabilities. And higher benchmark scores can come at the expense of user experience, with longer reasoning, redundant tool calls and failures to deliver before the context window runs out."
+     ]
+    }
+   ],
+   "points": [
+    "Built from Qwen3.8-27B and released with weights, data, environments and code.",
+    "Environment-Task RSI converts failures into new executable, contamination-screened tasks.",
+    "Beats Ornith-1.5-122B and Nex-N2.5-397B in-distribution.",
+    "3.23x faster training and 3.16x faster MXFP4 inference.",
+    "Higher scores can mean longer reasoning and redundant tool calls."
+   ],
+   "ideas": [
+    "Add redundant tool calls and context exhaustion to your agent eval, not just pass rate.",
+    "Give rollout agents task-family skill notes during data collection, then train without them.",
+    "Try MXFP4 inference of the released 27B model for local agent workloads."
+   ],
+   "source": "Paper",
+   "org": "ZGCAGI",
+   "url": "https://arxiv.org/abs/2612.09708",
+   "hf": "https://huggingface.co/papers/2612.09708",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.09708.png",
+   "published": "2026-12-06"
+  },
+  {
+   "title": "RSI-Exam 1.0: benchmarking whether agent research improvements generalize",
+   "summary": "RSI-Exam 1.0 is a benchmark of 80 research tasks in six domains where an agent has up to 12 hours to improve a working method. A separate verifier then runs the submission once on hidden inputs, so the score reflects whether the gain generalizes. The best of 19 systems, GPT-6.2 Astra with Codex, scores 48.7 out of 100.",
+   "why": "It tests the gap between improving a metric an agent can see and producing a method that holds up on unseen data.",
+   "idea": "Add a sealed hidden test set to your own agent optimization loops and track the visible-to-hidden score drop.",
+   "tags": [
+    "benchmarks",
+    "agents",
+    "research"
+   ],
+   "slug": "rsi-exam-recursive-self-improvement-benchmark",
+   "deck": "A new benchmark asks whether long-running research agents actually improve methods, or just the numbers they can see.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "LLM agents can run the research loop for hours, revising code, running experiments and feeding results into the next revision. The authors point out that a loop that runs is not a loop that improves: an agent can raise the metric it observes while producing a method that fails on unseen inputs. Most existing evaluations check whether an agent can complete a task from a specification, not whether it can improve a method that already works.",
+      "RSI-Exam 1.0 targets that gap. It has 80 research tasks in six domains, 35 public and 45 private, contributed by more than 130 domain experts from 50 institutions."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "In each task, the agent starts from a working method and gets up to 12 hours to improve it, with a self-check on visible inputs. A separate verifier then executes the submitted method once on hidden inputs. Each task passes four stages of review before it is admitted.",
+      "Scores use a common scale: the starter scores 0, a measured reference solution scores 60 and a justified ceiling scores 100. Code, public tasks and the leaderboard are available at rsi-exam.ai."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Among 19 model-harness systems, the strongest, GPT-6.2 Astra with Codex, has a mean score of 48.7 out of 100, below the reference solution level of 60. Every system scored lower on hidden inputs than on visible ones, and the drop was smallest for the Claude models.",
+      "Stronger systems still improved many tasks even when starting from the strongest available submission, whereas a weaker system rarely did."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper covers failure modes and reward hacking in its experiments. Because 45 tasks are private, outside researchers can reproduce only part of the benchmark directly."
+     ]
+    }
+   ],
+   "points": [
+    "80 tasks in six domains, 35 public and 45 private.",
+    "Agents get up to 12 hours; a verifier runs the result once on hidden inputs.",
+    "Top system GPT-6.2 Astra with Codex scores 48.7 out of 100.",
+    "Every system drops from visible to hidden inputs; Claude models drop least.",
+    "Tasks come from 130+ experts at 50 institutions."
+   ],
+   "ideas": [
+    "Track visible versus hidden score gaps in any autonomous tuning loop you run.",
+    "Run a public RSI-Exam task against your own agent harness to compare with the leaderboard.",
+    "Use the 0, 60, 100 normalization to report agent gains on internal tasks."
+   ],
+   "source": "Paper",
+   "org": "University of North Carolina at Chapel Hill",
+   "url": "https://arxiv.org/abs/2612.12838",
+   "hf": "https://huggingface.co/papers/2612.12838",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.12838.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "Code-Any-Shape: generating editable 3D programs from a single image",
+   "summary": "Code-Any-Shape is a vision-language model that turns a single image into an editable 3D program in one forward pass. It uses a new geometry language, GeoFunc, and a corpus of 617K image-3D-code triplets called CAS-600K. It matches agent-based render-and-compare methods at roughly 200x lower cost.",
+   "why": "It shows that a loop run at inference time can be moved into training, cutting latency and cost for code-generating vision tasks.",
+   "idea": "Generate a GeoFunc program from a product photo and expose its named parameters as sliders in a web editor.",
+   "tags": [
+    "3D",
+    "code generation",
+    "vision"
+   ],
+   "slug": "code-any-shape-image-to-3d-program",
+   "deck": "Instead of iterating render-and-compare at inference, this model learns the image-to-code mapping up front.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Most 3D shapes are stored as meshes or other dense formats, which are unstructured and hard to edit. Programs offer an alternative: they express shapes as structured compositions of parametric operations with named parameters, and they can be generated by language models. Existing image-to-program methods are either limited to mechanical CAD models or rely on agents that render, compare and revise code over multiple rounds, which costs a lot at inference.",
+      "Researchers from Johns Hopkins University and collaborators present Code-Any-Shape, a vision-language model that generates image-aligned 3D programs in a single forward pass."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The authors' core idea is to learn visual-geometric alignment instead of searching for it at test time, moving the render-and-compare loop from inference into training. That needs three ingredients. First, GeoFunc, a unified general-purpose geometry language, since existing geometry code is fragmented and raw Blender scripts are verbose and stateful. Second, CAS-600K, a corpus of 617K image-3D-code triplets spanning 19.8K categories across five domains. Third, CAS-Bench, an evaluation benchmark.",
+      "Training runs in two stages: supervised fine-tuning, then reinforcement learning with hierarchical execution-grounded rewards."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The model surpasses frontier proprietary models in geometric accuracy, matches agent-based methods at roughly 200x lower cost, and achieves state-of-the-art results on CAS-Bench and three external benchmarks: 3DCodeBench, CADBench and BenchCAD."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper includes a failure analysis, a limitations section and a study of transfer to color images, but the summary text does not detail the specific failure cases."
+     ]
+    }
+   ],
+   "points": [
+    "Single forward pass from image to editable 3D program.",
+    "GeoFunc is a new unified geometry language.",
+    "CAS-600K holds 617K triplets across 19.8K categories.",
+    "Matches agent methods at about 200x lower cost.",
+    "SFT followed by RL with execution-grounded rewards."
+   ],
+   "ideas": [
+    "Build a photo-to-parametric-model tool for quick 3D mockups.",
+    "Use execution-grounded rewards to fine-tune a model on your own code DSL.",
+    "Replace an iterative render-and-compare agent with a single-pass model and compare cost."
+   ],
+   "source": "Paper",
+   "org": "Johns Hopkins University",
+   "url": "https://arxiv.org/abs/2612.11712",
+   "hf": "https://huggingface.co/papers/2612.11712",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11712.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "ECOS: stopping exploration collapse in on-policy self-distillation",
+   "summary": "Reward extrapolation sharpens on-policy self-distillation but can make training collapse within a few steps, with entropy and output length dropping toward zero. ECOS estimates each extrapolated target's effect on entropy and recalibrates targets that would cut it too aggressively. Across fifteen task and scale settings it improves both performance and cross-seed stability.",
+   "why": "Teams distilling reasoning models can use entropy flux as an early warning before a run collapses.",
+   "idea": "Log completion entropy and length during distillation runs and alert on sudden joint drops.",
+   "tags": [
+    "training",
+    "distillation",
+    "stability"
+   ],
+   "slug": "ecos-exploration-calibrated-self-distillation",
+   "deck": "A targeted fix for runs where the student suddenly becomes deterministic and starts producing short, degenerate outputs.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "On-policy self-distillation (OPSD) trains a student on its own sampled trajectories, while a teacher with access to the verified answer provides next-token log probabilities along the same prefixes. Reward extrapolation strengthens this by amplifying teacher-student log-probability gaps, a variant called ExOPSD.",
+      "The authors found that ExOPSD can be very unstable across random seeds. In an experiment with Qwen3-1.7B on the Physics subset of SciKnowEval, OPSD fluctuated without collapse, while ExOPSD showed an early joint drop in completion length and entropy, both staying near zero afterward. They call this exploration collapse."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "ECOS uses entropy flux, an estimate of how a small update toward a candidate target would change the student's completion-level entropy. A more negative flux predicts a stronger loss of exploration.",
+      "Not every entropy reduction is harmful, since normal teacher supervision can rightly raise confidence. So ECOS uses the entropy flux of the ordinary teacher target as a reference. It keeps extrapolated targets whose entropy reduction is consistent with the teacher and recalibrates those that would reduce entropy too aggressively."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Experiments across fifteen task-scale settings show that ECOS achieves better task performance with improved cross-seed stability."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper discusses sensitivity to extrapolation strength and training overhead, plus a limitations section, but the summary text does not give those figures."
+     ]
+    }
+   ],
+   "points": [
+    "Reward-extrapolated self-distillation can collapse within a few steps.",
+    "Collapse signature: entropy and completion length drop to near zero together.",
+    "ECOS uses entropy flux relative to the plain teacher target.",
+    "Tested across fifteen task-scale settings."
+   ],
+   "ideas": [
+    "Add entropy-flux monitoring to an existing distillation pipeline as an early-warning signal.",
+    "Rerun a distillation job across several seeds to measure your own stability before tuning extrapolation strength.",
+    "Compare plain OPSD with extrapolated targets on a small model like Qwen3-1.7B."
+   ],
+   "source": "Paper",
+   "org": "AMAP-ML",
+   "url": "https://arxiv.org/abs/2612.09310",
+   "hf": "https://huggingface.co/papers/2612.09310",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.09310.png",
+   "published": "2026-12-06"
+  }
+ ]
+}

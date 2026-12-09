@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-09",
+  "headline": "The harness tax: same agent success, very different bills",
+  "count": 6,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.05657.png"
+ },
+ {
   "date": "2026-12-08",
   "headline": "AI labs find cryptography weaknesses and push post-quantum migration",
   "count": 9,
