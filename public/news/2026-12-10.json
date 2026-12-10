@@ -1,0 +1,528 @@
+{
+ "date": "2026-12-10",
+ "headline": "AI agents move into the lab, the crash test and the security team",
+ "intro": "Today's edition looks at agents doing real engineering work: tracing a Microsoft vulnerability across products, reshaping car parts in simulation, and running optics experiments. We also cover OpenAI's per-query energy and water figures, new tools for testing agent memory and triggering agents from events, and three benchmarks that show where multimodal models still fall short.",
+ "items": [
+  {
+   "title": "OpenAI uses Codex to coordinate the response to critical vulnerabilities",
+   "summary": "OpenAI describes how it uses Codex and its frontier models to trace a vulnerability across products, find where customers are exposed, and test temporary protections before a patch ships. The main example is NemesIIS, a chain of logic flaws in software shared by Microsoft Exchange Server and SharePoint Server. It was found by Searchlight Cyber using Codex and OpenAI's Daybreak models.",
+   "why": "As AI speeds up how fast vulnerabilities are found, the time defenders have to assess impact and protect systems gets shorter.",
+   "idea": "Use a coding agent to diff how two products call the same shared library, so you can see which configurations a reported flaw can actually reach.",
+   "tags": [
+    "security",
+    "codex",
+    "agents"
+   ],
+   "slug": "codex-coordinated-vulnerability-response",
+   "deck": "One flaw in shared Microsoft code behaved very differently in Exchange and SharePoint, and Codex helped work out by how much.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI says AI is helping security researchers find vulnerabilities in software that has been in use for decades. It wants Codex to be as useful to the engineer who receives a vulnerability report as it is to the researcher who files it. A lot of the slowest security work starts after the report arrives, because one flaw in widely used software can affect many products, and small differences in how those products are built or configured change who is at risk.",
+      "The example is NemesIIS. Adam Kues of Searchlight Cyber's research team found a serious vulnerability in .NET on Windows using Codex and OpenAI's Daybreak models. It involved a chain of logic flaws in software that Microsoft Exchange Server and SharePoint Server both use. Searchlight Cyber shared the finding with OpenAI, and the two worked together to understand how far it reached.",
+      "They reported their findings to Microsoft together and notified the U.S. Cybersecurity and Infrastructure Security Agency (CISA). While Microsoft built a patch, OpenAI used Codex to design and test temporary protections in its lab."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Exchange and SharePoint use the shared software differently, so showing that one was vulnerable said little about the other. OpenAI describes this as the labor-intensive part of an investigation: installing and configuring several versions of the same software, comparing how they behave, and checking which versions and configurations are affected.",
+      "OpenAI used Codex to analyze the binaries of both products, then checked the findings independently in controlled research environments on systems it owned. On the Exchange server it tested, an attacker could run code without signing in, which is unauthenticated remote code execution. On the SharePoint server it tested, the same attack needed an account allowed to add or edit site content. For a team that runs both systems, that difference affects which servers to fix first and how to protect them.",
+      "The post also mentions earlier work. In October, researchers at Calif used an OpenAI model to find a critical vulnerability in PHP. PHP's maintainers led the fixes, and OpenAI helped coordinate with Wiz, Cloudflare and others, and released a tool to help organizations find potentially vulnerable PHP versions."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI says attackers will increasingly have access to the same capabilities, which leaves defenders a narrowing window. It has widened Daybreak access for trusted researchers, security companies, open source maintainers and organizations that protect essential services, and runs Patch the Planet to help maintainers investigate and test patches. The post presents the time from discovery to a deployed fix as the key measure of progress, but gives no figures for it."
+     ]
+    }
+   ],
+   "points": [
+    "NemesIIS is a chain of logic flaws in software shared by Exchange Server and SharePoint Server.",
+    "Searchlight Cyber found it using Codex and OpenAI's Daybreak models.",
+    "Exchange allowed unauthenticated RCE; SharePoint needed an account that can add or edit site content.",
+    "Findings went to Microsoft and CISA, and Codex helped test temporary protections before the patch.",
+    "Daybreak access was widened for trusted researchers, vendors and maintainers."
+   ],
+   "ideas": [
+    "Build an agent workflow that spins up several versions of a product in containers and checks whether each is exposed to a reported flaw.",
+    "Have a coding agent draft temporary mitigation rules, such as WAF or config changes, and test them against a reproduction in a lab.",
+    "Write a scanner, like the PHP tool OpenAI released, that flags vulnerable dependency versions across your fleet."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/vulnerability-response-with-ai",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/3CVU88rLjMFTtBOWozIHvQ/1b46d9532542cbe2c7d68a33cef7df8c/vulnerability-response-with-ai-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "Mazda and OpenAI use Astra agents to optimize crash parts and aerodynamics",
+   "summary": "OpenAI's Forward Deployed Engineers worked with Mazda's crash safety and aerodynamics teams, using Astra to change part shapes, run simulations and iterate on its own. A redesigned crash can absorbed nearly twice the energy of its starting shape in simulation. Teams of agents found a CX-5 design with 9.3% lower estimated drag.",
+   "why": "It shows agents running inside real engineering tools such as Siemens NX, HyperMesh and OpenFOAM, and it shows why you have to check results with higher-fidelity simulation.",
+   "idea": "Turn your team's simulation guidelines into agent skills and let an agent run a loop of modifying, simulating and analyzing against a single metric.",
+   "tags": [
+    "agents",
+    "simulation",
+    "engineering"
+   ],
+   "slug": "mazda-openai-astra-automotive-design",
+   "deck": "Agents changed car parts in CAD, simulated them and learned from the results, and one apparent win turned out to make the car worse overall.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI's Forward Deployed Engineers worked with Mazda's aerodynamics and crash safety teams to see how AI could fit into their existing tools, workflows and design constraints. There were two main projects: a crash can, the part behind the bumper that crumples to absorb energy in a collision, and the face upper, the panel that connects the grille and the hood.",
+      "For the crash can, Astra started from a simple rectangular blank. The goal was to absorb as much energy as possible while keeping the peak force passed to the rest of the vehicle under a set limit. After dozens of iterations, Astra found a design that in simulation absorbed nearly twice as much energy as the blank, weighed less and passed on the same peak force.",
+      "On the face upper, Astra cut the local pressure deficit by 12.8% compared with the production panel. When Mazda ran higher-fidelity whole-car simulations in STAR-CCM+, the gain at the nose held, but total drag went up. Mazda's engineers found that the airflow leaving the nose kept more energy, curled around the rear of the car and disturbed the wake there."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The team first wrote Mazda's design and simulation guidelines into Codex skills. Astra used those skills to try crash can shapes in Siemens NX, mesh them in HyperMesh and run crash simulations. It looked at how the part folded in each run to decide where to change the 3D shape next. For aerodynamics, it reshaped the panel, ran OpenFOAM simulations and used the local total-pressure deficit to measure energy loss, while keeping the mounting points fixed and limiting how far the panel could extend.",
+      "The drag surprise led to whole-vehicle optimization of a 2017 Mazda CX-5 with four teams of four agents, each running on an internal OpenAI model. In each team, a lead agent coordinated three agents working on different parts of the car. Teams posted designs and results on a shared message board. When one team posted a longer rear spoiler and reshaped rear corners, another team combined those changes with its own nose and wheel changes."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The crash can absorbed nearly twice the energy of the blank. In about 24 hours, Astra tested dozens of face upper designs and found one with a 12.8% lower local pressure deficit. The combined multi-team design was estimated in a longer OpenFOAM run at 9.3% lower drag than the baseline CX-5."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "As more designs were explored in parallel, simulation time became the bottleneck. High-fidelity runs can take days or weeks per design, which led the team to look at surrogate models. The nose panel result also shows that optimizing one part can make the whole system worse."
+     ]
+    }
+   ],
+   "points": [
+    "Astra ran Siemens NX, HyperMesh and OpenFOAM using Codex skills built from Mazda's guidelines.",
+    "The crash can absorbed nearly 2x the energy at lower weight and the same peak force, in simulation.",
+    "The face upper cut the local pressure deficit by 12.8% but raised total drag in whole-car simulation.",
+    "Four teams of four agents reached an estimated 9.3% lower drag on a 2017 CX-5.",
+    "Simulation time became the main bottleneck."
+   ],
+   "ideas": [
+    "Write a skill file that holds your simulation setup rules so an agent can prepare and launch runs the same way each time.",
+    "Set up a shared message board where parallel agents post designs and scores and build on each other's results.",
+    "Always check a locally optimized part with a full-system simulation before accepting it."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/mazda-openai-automotive-design-astra",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/1bnaBYCERiCxW37ZXdSIFr/77e342c3a6ef97573d2b02a24a586029/mazda-openai-automotive-design-astra-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "OpenAI estimates the energy, water and emissions per ChatGPT and Codex query",
+   "summary": "OpenAI published estimates of the electricity, water and emissions used to answer ChatGPT and Codex queries in July 2026, based on real requests and records from data centers. It reports medians, averages and 90th percentiles. It says this is the first industry study to count both water used at data centers and water used to generate their electricity.",
+   "why": "Engineers sizing AI workloads get measured per-query figures and a clear sense of how far heavy agent jobs sit from typical queries.",
+   "idea": "Log per-request token counts in your app and estimate its energy use by modeling the median and the long tail separately.",
+   "tags": [
+    "sustainability",
+    "inference",
+    "infrastructure"
+   ],
+   "slug": "openai-ai-water-electricity-per-query",
+   "deck": "A typical query uses 0.33 watt-hours, but long agent jobs pull the average far higher.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Past estimates of AI's water and power use range from a bottle of water per short email to a few drops per prompt. OpenAI says this is because studies measure different things. Some count only direct use at the data center, others include indirect use such as water consumed by power plants, and each uses its own assumptions, locations and energy sources.",
+      "OpenAI put together its own estimate for ChatGPT and Codex queries in July 2026. A query covers one request and everything needed to answer it, including multiple steps, web searches, images and audio, plus the cooling and spare equipment used to serve it."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each measure is reported as a median, an average and a 90th percentile, and the medians should not be added together. The median and the average are far apart because a small share of long, demanding jobs, such as asking Codex to pick a leading drug candidate from lab data, use much more power. In some cases this pushes the average above the 90th percentile.",
+      "Water use varies even more because the data centers use different cooling systems. Closed-loop cooling reuses the same water, while evaporative cooling uses water but can need less electricity."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Median electricity is 0.33 watt-hours, about what a TV uses in 15 seconds. Median water at the data center is 0.002 milliliters, with 1.0 milliliter at the 90th percentile. One water figure reaches 11 milliliters at the 90th percentile. Median emissions are 0.15 grams of CO2 equivalent. A microwave running for one minute equals 51 median queries or about 6 average ones.",
+      "From March to July, average electricity per query fell 27% and average data center water fell 49%, even though the average query used more tokens. OpenAI credits most of that to software improvements."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The data covers just over a quarter of OpenAI's inference capacity and a single month. Grid water and emissions figures are U.S.-only and reflect the local grid, not clean-energy purchases. The headline numbers leave out training, API traffic, data center construction and chip manufacturing. For one recent flagship model, pretraining works out to about 2.43 watt-hours per query so far. The study does not show total footprint or effects on any particular community."
+     ]
+    }
+   ],
+   "points": [
+    "Median query: 0.33 Wh and 0.15 g CO2e.",
+    "Median data center water: 0.002 mL; 90th percentile: 1.0 mL.",
+    "Long agent jobs push the average far above the median.",
+    "Average electricity fell 27% and water fell 49% from March to July.",
+    "Excludes training, API traffic and hardware; covers just over a quarter of capacity."
+   ],
+   "ideas": [
+    "Add per-request energy estimates to your observability dashboards, tracked separately for chat and agent workloads.",
+    "Flag long-tail agent runs in your app so you can see which ones drive most of your resource use.",
+    "Compare your token use per task month over month to see whether your own efficiency is improving."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/7Aae6wokZ2a4HDnvg2n2sD/a3684220c0b37e946e680650fa819426/how-much-water-and-electricity-does-ai-use-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "recall-eval: a benchmark for memory tools in coding agents",
+   "summary": "Hugging Face released recall-eval, a dataset that measures how well memory tools find answers in real coding-agent transcripts. It has 676 questions across six sets in English, Chinese and Portuguese. It also ships message-level ground truth, a scorer with no dependencies and a baseline tool.",
+   "why": "Coding-agent sessions are mostly tool calls and tool results, so chat-based memory benchmarks such as LongMemEval do not test what these agents actually need to recall.",
+   "idea": "Run your agent's memory or RAG layer against recall-eval and track found@8 alongside reply size.",
+   "tags": [
+    "agents",
+    "memory",
+    "benchmark"
+   ],
+   "slug": "recall-eval-agent-memory-benchmark",
+   "deck": "Can your memory tool find the answer when the question shares no words with it?",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The authors were improving funes, their open-source memory tool for coding agents, and needed a benchmark. LongMemEval did not fit because it is built from chat histories. So they built huggingface/recall-eval from real coding-agent transcripts.",
+      "Four of the six sets come from coding-agent transcripts published on the Hub. The two sharegpt sets come from a Chinese-English chat dataset. They contain no tool calls and pair the same chats in two languages, which makes them a clean chat control."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each question asks about one thing from past work, labeled as a decision, an investigation or a verdict. Wording rules stop a question from matching its answer word for word. In one example, the answer is at message 341, but the identifying terms in the question appear 16 messages earlier. The gold labels also list later restatements of the answer, such as summaries or commit messages, and finding any of them counts.",
+      "You write hits.jsonl with up to 8 hits per question and the reply size, then run score.py, which uses only the Python standard library. It reports hit@1, hit@5, found@8 and MRR, along with the median reply size. Reporting size stops a tool from looking good just by dumping whole transcripts into the context. baseline.py runs single-message BM25 with cross-encoder reranking."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On the thomasmustier set of 100 questions, funes 1.14.0 scores hit@1 of 38, hit@5 of 79, found@8 of 87 and MRR of 0.543, with a median reply of 15,656 characters. The authors say hybrid search and exchange framing push funes well past the ceiling of single-message retrieval."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors note that funes was tuned on this dataset, so its scores are not a neutral comparison. Swapping in other rerankers improves the baseline's ranking but does not recover answers that single-message retrieval misses."
+     ]
+    }
+   ],
+   "points": [
+    "676 questions across six sets in English, Chinese and Portuguese.",
+    "Questions are written so they do not match their answers word for word.",
+    "score.py reports hit@1, hit@5, found@8, MRR and median reply size.",
+    "funes 1.14.0 reaches found@8 of 87 on the thomasmustier set, but it was tuned on this data.",
+    "funes now runs on Windows and supports Google Antigravity."
+   ],
+   "ideas": [
+    "Benchmark your RAG memory layer on recall-eval before and after switching rerankers.",
+    "Try exchange framing, which returns a tool call together with its result, instead of single messages.",
+    "Build a similar question set from your own team's agent transcripts and score it with score.py."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/recall-eval",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/recall-eval/thumbnail.jpg",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "IBM's CUGA adds events and channels so agents start from triggers, not prompts",
+   "summary": "IBM Research shows how CUGA agents can wake up on a cron schedule, a webhook, a polling check or a chat message, then post results to Discord, Slack, WhatsApp, Telegram or the CUGA web chat. The example is a GitHub Watcher that reads the CUGA repositories and reports to the team. The full agent is three YAML files and one small tool.",
+   "why": "Much of the work teams hand to agents is not a question, so a clean trigger and delivery layer is what turns an agent into a background teammate.",
+   "idea": "Build a read-only watcher that polls a system every 30 minutes without an LLM and only calls a model when something changes.",
+   "tags": [
+    "agents",
+    "automation",
+    "open-source"
+   ],
+   "slug": "cuga-event-driven-agents",
+   "deck": "A GitHub Watcher posts a daily report, reacts to webhooks and answers questions in Discord.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Most agents wait in a chat window and answer only when someone types. IBM Research describes agents that start from a signal instead. CUGA, the Configurable Generalist Agent, is an open-source agent harness that plans, runs tools and code, and checks each step. IBM says it reached #1 on AppWorld and WebArena.",
+      "The authors say the work started after OpenClaw became popular in early 2026 as an always-on personal agent. They wanted the same idea for enterprise teams, with shared automations, read-only access and an admin who can see every run."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Four events can wake the GitHub Watcher. A cron job at 09:00 posts a daily report. A GitHub webhook, such as a new star, produces a one-line post about a minute later. A 30-minute poll posts only when something changed, and a check with no change takes about 1.5 seconds without an LLM. A chat question gets an immediate \"On it\" and a full answer later in the same thread. The agent only reads GitHub. It never comments, labels or merges.",
+      "The system has two layers. The events service handles runtime: it checks that events are genuine, routes them to automations, runs schedules, remembers what was already posted and keeps secrets like the GitHub token away from the agent. It makes no model calls and can sit in front of any agent. CUGA core is the agent layer: a supervisor sends each run to a sub-agent that writes short Python to call tools. All sub-agents use gpt-oss-120b on watsonx.ai, which works because the harness does the counting and makes the decisions."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Today each automation is one trigger and one agent turn, while real work is often longer. The demo uses one person's read-only token, which stops working when it expires. In an enterprise the agent would use an identity owned by the organization. Users cannot start team automations from chat."
+     ]
+    }
+   ],
+   "points": [
+    "Triggers: cron, webhook push, polling and chat.",
+    "Delivery to Discord, Slack, WhatsApp, Telegram and CUGA web chat.",
+    "The events service makes no model calls and keeps secrets away from the agent.",
+    "The agent is defined in three YAML files plus one tool, installed with pip install cuga.",
+    "Admins monitor each run in CUGA Studio."
+   ],
+   "ideas": [
+    "Make a daily digest agent for your repos that posts open PRs waiting for review to Slack.",
+    "Put CUGA's events service in front of an agent you already have, so it gets schedules and webhooks without a rewrite.",
+    "Move counting and diffing into deterministic code so a smaller open model can do the writing."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/649d9ad1500fd8d51a675a93/bU3HqSuURgkn_11rg9haM.png",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "PsyPhys-Bench: vision-language models see emotions but miss pulse and breath",
+   "summary": "PsyPhys-Bench tests whether VLMs can perceive both facial cues and physiological signals from video, using 10,110 items from 21 public datasets with labels from contact sensors. Across 31 VLMs, emotion and eye state are recognized well, but heart rate and breathing estimates do not follow the sensors. The authors trace the failure to the visual encoder and build PsyPhys-VLM to fix it.",
+   "why": "Anyone using VLMs for driver monitoring or health-adjacent features should know that these models cannot read vital signs from video.",
+   "idea": "Feed measured vitals to your VLM as text instead of asking it to infer them from frames.",
+   "tags": [
+    "multimodal",
+    "benchmark",
+    "health"
+   ],
+   "slug": "psyphys-bench-vlm-physiology",
+   "deck": "The pulse is in the frames, but the encoder throws it away.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Existing human-centric benchmarks test cues that annotators can see in a face. PsyPhys-Bench adds physiological signals measured by contact sensors. It covers six facial and physiological signals and three states that depend on them, such as driver attention and recent exercise.",
+      "Across 31 VLMs, emotion and eye state are recognized well above chance and gaze partly. Physiological estimates do not follow the sensors (r ≤ 0.17), whatever the model size or thinking mode. Driver attention, which depends on gaze, is judged above chance in nearly every run. Recent exercise, which depends on heart rate, is recognized in almost none."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "When three large VLMs were given the measured heart rate as text, they did recognize recent exercise, so the failure is in perception, not reasoning. Probes show that the pulse and breathing are present in the input frames. The encoder's early layers suppress the small color change of the pulse, and no component before the language model compares neighboring frames.",
+      "PsyPhys-VLM adds skin-color averaging and frame comparison alongside the encoder of a 2B VLM."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On held-out datasets, PsyPhys-VLM beats every evaluated VLM on heart rate, with a 4.9 bpm mean error, and on respiration. It recognizes recent exercise from its own readings at 60.9% balanced accuracy, compared with at most 52.7% for the other VLMs."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper lists limitations around SpO2, skin type and the scope of its probes. It also reports an identity shortcut in the engagement task. The license is CC BY-NC-SA 4.0."
+     ]
+    }
+   ],
+   "points": [
+    "10,110 items from 21 datasets, with physiological labels from contact sensors.",
+    "31 VLMs tested; physiological correlation r ≤ 0.17.",
+    "Given heart rate as text, large VLMs recognize recent exercise.",
+    "Early encoder layers suppress the pulse color signal.",
+    "PsyPhys-VLM: 4.9 bpm heart-rate error, 60.9% balanced accuracy on recent exercise."
+   ],
+   "ideas": [
+    "In a monitoring app, run a dedicated rPPG model and pass its readings to the VLM as text.",
+    "Test your VLM pipeline for identity shortcuts by evaluating on held-out subjects.",
+    "Add a frame-differencing stream next to a frozen encoder for tasks that depend on motion."
+   ],
+   "source": "Paper",
+   "org": "FacePhysAI",
+   "url": "https://arxiv.org/abs/2612.13820",
+   "hf": "https://huggingface.co/papers/2612.13820",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.13820.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "CausalViT: a causal vision encoder that scales to millions of video tokens",
+   "summary": "KlingAI Research introduces CausalViT, a vision encoder that is bidirectional within each frame and strictly causal across frames, with history memory that stays constant as video grows. It pairs Kimi Delta Attention with Mixture-of-Time Attention. A token selector called PatchSelector removes 60% to 75% of visual tokens with near-lossless accuracy.",
+   "why": "Long videos and live streams overload LLM context, and an encoder with bounded memory plus token pruning cuts prefill cost directly.",
+   "idea": "For a video agent, prune visual tokens before the LLM and measure how much prefill time you save at long context.",
+   "tags": [
+    "vision",
+    "video",
+    "efficiency"
+   ],
+   "slug": "causalvit-causal-vision-encoder",
+   "deck": "A fixed-size recurrent state plus a short window over recent frames keeps memory flat for hour-long video.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Mainstream encoders such as SigLIP 2, Perception Encoder, MoonViT and Qwen2.5-VL's encoder process single frames or short clips, which pushes long-context reasoning onto the LLM. Full spatiotemporal attention has quadratic cost. CausalViT aims for fine spatial detail and causal temporal modeling at bounded cost.",
+      "The authors present it as a drop-in backbone for image understanding, hour-long video reasoning, live streams and multi-turn multimodal agents."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The backbone uses a 3:1 hybrid design. Kimi Delta Attention carries long-range temporal context through a fixed-size recurrent state with channel-wise decay gates. Mixture-of-Time Attention attends globally within the current frame and to a bounded local neighborhood in recent frames. Both the recurrent state and the short-window KV cache stay constant regardless of video length. Continuous-time encoding handles variable frame rates and image sizes, and custom TileLang kernels with FlashAttention keep it efficient.",
+      "Pretraining has two stages: 20B image-text pairs, then 5B image-text pairs plus 1M hours of video-text data. PatchSelector is a query-independent sparse token selector trained with dense-to-sparse on-policy distillation."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Under fair comparisons, CausalViT beats mainstream vision encoders on image retrieval, image understanding (+3.40 average) and frozen-encoder long-video benchmarks. PatchSelector removes 60% to 75% of visual tokens with near-lossless accuracy and gives a 2.23x LLM prefill speedup at 256K context."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Because PatchSelector is query-independent, the same tokens are dropped no matter what the user asks. The abstract describes accuracy as near-lossless, not lossless."
+     ]
+    }
+   ],
+   "points": [
+    "Bidirectional within frames, causal across frames.",
+    "Constant history memory through KDA and a bounded MoTA window.",
+    "Pretrained on 20B image-text pairs, then 5B pairs plus 1M hours of video.",
+    "+3.40 average on image understanding against mainstream encoders.",
+    "PatchSelector drops 60% to 75% of tokens for a 2.23x prefill speedup at 256K."
+   ],
+   "ideas": [
+    "Use a causal encoder for live-stream agents so new frames do not require re-encoding the history.",
+    "Benchmark query-independent token pruning on your own video QA set before deploying it.",
+    "Track prefill latency at long context as a first-class metric in multimodal pipelines."
+   ],
+   "source": "Paper",
+   "org": "KlingAI Research",
+   "url": "https://arxiv.org/abs/2612.11463",
+   "hf": "https://huggingface.co/papers/2612.11463",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11463.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "TWMI-Bench: active visual agents struggle to coordinate tools across images",
+   "summary": "TWMI-Bench tests whether multimodal models can use tools or code to work across several images, where evidence from one image decides how to process another. It has 1,349 human-verified tasks and 61 visual tools. The best model reaches 62.86% accuracy, and specialized think-with-images models stay below 29%.",
+   "why": "Adding tools to a visual agent does not reliably help, and this benchmark shows how tool selection and coordination fail.",
+   "idea": "Log your visual agent's tool trajectories and check whether it ever calls multi-image tools when the task needs them.",
+   "tags": [
+    "multimodal",
+    "agents",
+    "benchmark"
+   ],
+   "slug": "twmi-bench-multi-image-agents",
+   "deck": "Tools helped GPT-5.4 Thinking by 11 points and hurt Thyme by 5.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Think-with-Images treats images as a workspace that a model can crop, transform and look at again. The authors say existing evaluations focus on one image, use small fixed toolsets and score against a single reference trajectory. TWMI-Bench extends this to multiple images."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The 1,349 tasks cover eight categories: focusing, anti-interference, counting, shape and color, charts, OCR, template search, and math and logic. They are split by three difficulty levels and by strong or weak dependency between images. Ten MLLMs are tested under four protocols: Direct, Tool, Tool Search and Code. The tool protocols expose 61 single- and multi-image tools.",
+      "Process scoring measures trajectory intent, step correctness and tool-use efficiency, and accepts equivalent operations and different valid execution orders."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The strongest model reaches 62.86%, and specialized TWI models stay below 29%. Tool access improved GPT-5.4 Thinking by 11.16 points but reduced Thyme by 4.92 points. Most models badly underuse multi-image tools compared with expert trajectories, and better trajectories consistently go with better final accuracy."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors conclude that success depends on choosing and coordinating the right operations, not on having tools available. Code is at github.com/lxysl/TWMI-Bench."
+     ]
+    }
+   ],
+   "points": [
+    "1,349 human-verified tasks in eight categories.",
+    "61 visual tools across four protocols.",
+    "Best accuracy is 62.86%; specialized TWI models are below 29%.",
+    "Tools helped GPT-5.4 Thinking by 11.16 points and hurt Thyme by 4.92.",
+    "Trajectory quality tracks final accuracy."
+   ],
+   "ideas": [
+    "Add a tool-search step to a visual agent with a large tool library and measure retrieval misses.",
+    "Score agent trajectories with process metrics, not only final answers.",
+    "Test your visual agent on tasks where one image's result has to guide how another is processed."
+   ],
+   "source": "Paper",
+   "org": "Nanjing University",
+   "url": "https://arxiv.org/abs/2612.13699",
+   "hf": "https://huggingface.co/papers/2612.13699",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.13699.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "OpticsLab tests whether LLM agents can run lab experiments",
+   "summary": "OpticsLab is an interactive benchmark that simulates tabletop optics with a four-layer physics engine and six classes of real-world imperfections. Its 20 lab topics come from published experiments and metrology standards, and hidden physical states serve as ground truth. Even the best model solves only about half of the tasks.",
+   "why": "It separates knowing a procedure from producing a correct measurement with an honest error bar, which is the gap that matters for agents working with real instruments.",
+   "idea": "When you evaluate an agent on noisy tools, score whether its reported uncertainty covers the true value, not just the point estimate.",
+   "tags": [
+    "agents",
+    "science",
+    "benchmark"
+   ],
+   "slug": "opticslab-llm-agents-lab-experiments",
+   "deck": "Models know the procedure but cannot deliver the result.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The Beijing Academy of Artificial Intelligence argues that in experimental science a sound argument is not enough. Answers have to come from noisy, imperfect instruments under a limited budget, and be reported with an error bar that covers the truth. OpticsLab moves evaluation from reasoning to hands-on experimentation."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The engine covers geometric routing, wave propagation, light-matter interaction and detection. It adds six kinds of imperfection: fabrication tolerances, mount offsets, actuator backlash, thermal drift, detector noise and irreversible optical damage. Tasks are generated procedurally under hidden physical states, which act as verifiable ground truth.",
+      "The 20 labs range from fiber coupling and Fabry-Perot cavities to chirped-pulse sum-frequency generation and Z-scan nonlinearity under damage risk. Evaluation reports a pass rate and a procedure score, and the authors note that the expert protocol is not an answer key. The paper includes sim-to-real validation against real data."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "According to the paper's results, even the best-performing model solves only half of the tasks, and difficulty varies sharply across labs. Every model shows a gap between knowing and doing, and neither procedure scores nor raw accuracy predict the pass rate."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors note that real instruments have nuisances the default simulation leaves out, and they list remaining sim-to-real gaps. Ablations cover privileged information, web search, calibration thresholds, numerical tools and visual input."
+     ]
+    }
+   ],
+   "points": [
+    "Four-layer optics engine with six real-world error types.",
+    "20 labs based on published experiments and metrology standards.",
+    "Hidden physical states provide verifiable ground truth.",
+    "The best model solves about half of the tasks.",
+    "Procedure knowledge does not predict pass rate."
+   ],
+   "ideas": [
+    "Build a simulated instrument with injected drift and backlash to stress-test your lab automation agent.",
+    "Require agents to report uncertainty budgets and check calibration against the hidden truth.",
+    "Add irreversible failure states, like damage, to agent environments to test how carefully agents act."
+   ],
+   "source": "Paper",
+   "org": "Beijing Academy of Artificial Intelligence",
+   "url": "https://arxiv.org/abs/2612.13082",
+   "hf": "https://huggingface.co/papers/2612.13082",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.13082.png",
+   "published": "2026-12-09"
+  }
+ ]
+}
