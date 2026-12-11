@@ -1,0 +1,429 @@
+{
+ "date": "2026-12-11",
+ "headline": "Open models get cheaper to train, and agents get better at writing code",
+ "intro": "Today's edition covers efficient open training: Ai2 trained its next Olmo on Google Cloud TPUs, and new research shows how to run many LoRA fine-tuning jobs on shared GPUs without synchronization. We also cover agents that write their own code to process cryo-EM data or control robots, plus open evaluation traces from the EU AI Office and a new open speech recognition family.",
+ "items": [
+  {
+   "title": "Ai2 pretrains the next Olmo, a 72.6B mixture-of-experts model, on Google Cloud TPUs",
+   "summary": "Ai2 and Google Cloud pretrained the next version of Olmo, a mixture-of-experts model with 72.6 billion total parameters and 4.1 billion active per token, on 3,072 Cloud TPU v4 chips. Training covered 14 trillion tokens in 17.8 days. Preliminary evaluations put it on par with or better than Olmo 3 32B while using roughly 70% less training compute.",
+   "why": "It shows a fully open training recipe can move between PyTorch and JAX stacks with matching results, and it gives engineers a public reference for an efficient sparse hybrid-attention design.",
+   "idea": "Reproduce Ai2's cross-framework check on a small model: load the same checkpoint in two trainers, use the same data loader, and compare the loss curves.",
+   "tags": [
+    "open models",
+    "training",
+    "MoE"
+   ],
+   "slug": "olmo-next-google-cloud-tpus",
+   "deck": "A sparse 72.6B model trained in under three weeks on one TPU slice, with every step of the recipe kept open.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Ai2 used NeurIPS this week to show an early version of the next Olmo model, trained with Google Cloud as the hardware provider. It is a mixture-of-experts model with 72.6 billion total parameters, and only 4.1 billion are active for any one token. Pretraining used a single slice of 3,072 Cloud TPU v4 chips and processed 14 trillion tokens in 17.8 days.",
+      "Every Olmo release since February 2024 has shipped with its weights, training data, and code. Ai2 says this openness lets researchers find and fix problems that would stay hidden in closed models. The project builds on earlier work: in September, Google Cloud reproduced the pretraining and mid-training of Olmo 3 7B with MaxText on Cloud TPUs and matched the results of Ai2's original PyTorch runs.",
+      "Ai2 designed the architecture, built the Dolma training data, and wrote the training recipe and evaluations. Google Cloud supplied the TPUs and worked with Ai2 on hardware-aware design choices. Post-training is still in progress, and reinforcement learning is now running."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Before the full run, the team checked that the recipe behaved the same in Ai2's PyTorch-based Olmo-core and Google's MaxText. They converted checkpoints between the two frameworks, ran both trainers on the same data loader, and aligned how each one measured and logged loss. The loss curves and evaluation results matched, so the team scaled up on MaxText without changing the data. The stack included JAX, MaxText, Cloud Pathways running single-controller across 768 hosts, Pallas custom kernels, and GKE.",
+      "Each mixture-of-experts layer sends a token to 8 of its 256 routed experts, plus a shared expert that sees every token. The model builds on Olmo Hybrid: every eighth layer uses full attention, and the rest use Kimi Delta Attention, a form of linear attention that keeps a fixed-size summary of earlier tokens. Google and Ai2 ran ablations on expert granularity and on this 7:1 hybrid attention ratio.",
+      "The model also uses EMO, Ai2's method for training groups of experts that specialize in domains such as math and code. At first, the expert pool for a document was chosen from all of its tokens. That let the router use later text to pick experts for early tokens, which is not possible during generation, and early-token performance dropped, mostly on collections of short documents. Six days into pretraining, the team switched to choosing each token's pool only from the text seen so far."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Of the 422 wall-clock hours on the slice, 406.5 hours (96.3%) went to training steps, 7.0 hours (1.7%) to checkpointing and evaluation, and 8.4 hours (2.0%) to recovering from unplanned restarts. Peak model FLOPs utilization rose from 12% in early October to about 30% on the main run.",
+      "In preliminary evaluations, the model performed on par with or better than Olmo 3 32B while using roughly 70% less training compute. Pretraining ended on November 18. Mid-training on a new data mix and supervised fine-tuning then ran on the same TPU slice."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The results are early. Post-training is unfinished, and the comparison with Olmo 3 32B comes from preliminary evaluations. The EMO routing change mid-run means part of pretraining used a routing scheme the team later dropped. Ai2 says smaller subsets of experts can keep much of the model's ability on some tasks, but it has only described this as an early result."
+     ]
+    }
+   ],
+   "points": [
+    "72.6B total parameters with 4.1B active per token; each layer routes to 8 of 256 experts plus a shared expert",
+    "Pretrained on 14T tokens in 17.8 days on 3,072 Cloud TPU v4 chips",
+    "96.3% of wall-clock time went to training steps; peak MFU reached about 30%",
+    "Hybrid attention: full attention every eighth layer, Kimi Delta Attention elsewhere",
+    "Matches or beats Olmo 3 32B in preliminary evals with roughly 70% less training compute"
+   ],
+   "ideas": [
+    "Build a cross-framework parity test that converts a checkpoint, shares one data loader, and diffs logged loss step by step.",
+    "Log wall-clock time split into training, checkpointing, and restart recovery for your own runs to find where hours are lost.",
+    "Try pruning a mixture-of-experts model down to a domain-specific subset of experts and measure how much task accuracy it keeps."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/allenai/google-cloud-neurips",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/Wk_3rI123oP2lzt2RJjVt.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "MintZero: multi-LoRA fine-tuning across GPUs with no collective communication",
+   "summary": "Mind Lab presents MintZero, a system for training many independent LoRA adapters on a shared frozen model across GPUs without synchronizing the GPUs. Each GPU reads base weight shards from peers one-sidedly, sends adapter gradients to host memory, and lets the CPU run optimizer updates asynchronously. It beats FSDP2 by up to 5.58x in concurrent training.",
+   "why": "Anyone running a fine-tuning service with many tenants hits the same stalls from layer barriers and pipeline bubbles, and this design removes them.",
+   "idea": "Profile your multi-tenant LoRA jobs for time spent waiting at collective barriers, then test whether one-sided weight gathers reduce it.",
+   "tags": [
+    "LoRA",
+    "distributed training",
+    "paper"
+   ],
+   "slug": "mintzero-async-multi-lora-training",
+   "deck": "With a frozen backbone and independent adapters, the GPUs never have to wait for each other.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Cloud fine-tuning platforms now host many LoRA training sessions at once on shared foundation models. Requests arrive continuously with unknown sequence lengths, and each session triggers optimizer steps on its own schedule. The paper argues that existing multi-LoRA training systems stall under this kind of live workload.",
+      "Pipeline parallelism splits layers into stages, but the final stage carries the heavy vocabulary projection and loss calculation, and varying sequence lengths leave bubbles. Sharded data parallelism rebuilds layer weights with collective communication, so barriers at every layer make fast GPUs wait for the slowest one.",
+      "The authors note that during multi-LoRA fine-tuning the backbone is frozen and tenant adapters are independent. So each GPU can run its batches without synchronizing with peers. MintZero is built on that observation."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each GPU fetches sharded base weights directly from peer GPU memory, and the peer does not take part in the transfer. After every microbatch, the GPU offloads the small adapter gradients to host shared memory. Because adapters are not tied to a specific GPU, any idle GPU can run any ready session's next microbatch, while the host CPU runs optimizer updates asynchronously.",
+      "A scheduler keeps step order within each session. It dispatches work by sequence length, packs requests of different lengths from different sessions into multi-LoRA batches inside bounded GPU queues, and moves queued batches to any GPU that goes idle. It does this online, without knowing future arrivals."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Tests used Qwen3.5-9B and Qwen3.8-27B. With one session, MintZero reaches 1.00x to 1.06x the throughput of FSDP2. In concurrent training it beats FSDP2 by up to 1.90x when each request has one sample per GPU, and by up to 5.58x when requests have fewer samples than GPUs. It reaches 1.04x to 1.45x the throughput of FSDP2 with multi-LoRA batching and asynchronous host optimization added.",
+      "Against ODC adapted to LoRA, MintZero reaches 1.08x to 1.39x concurrent throughput by removing the remaining barrier at each optimizer step. Under online arrivals it gets 1.19x to 1.29x the throughput of LoRAFusion with offline MILP scheduling. Under bursty arrivals it beats static GPU binding by 1.63x to 1.67x and keeps 98.2% active GPU utilization."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The design depends on a frozen backbone and independent adapters, so it targets LoRA-style multi-tenant fine-tuning rather than full fine-tuning. The paper includes an appendix on convergence and numerical equivalence, but the abstract does not report quality results, only throughput."
+     ]
+    }
+   ],
+   "points": [
+    "Removes collective communication across GPUs for multi-LoRA training",
+    "One-sided base weight gathers plus adapter gradient offload to host memory after every microbatch",
+    "Optimizer updates run asynchronously on the host CPU",
+    "Up to 5.58x over FSDP2 in concurrent training; 98.2% GPU utilization under bursty load",
+    "Matches FSDP2 (1.00x to 1.06x) for a single session"
+   ],
+   "ideas": [
+    "Prototype a work-stealing queue that hands the next ready LoRA microbatch to whichever GPU is idle.",
+    "Move adapter optimizer steps to the CPU in an existing multi-tenant trainer and measure GPU idle time before and after.",
+    "Pack requests of different lengths from several tenants into one batch and compare padding waste against per-tenant batching."
+   ],
+   "source": "Paper",
+   "org": "Mind Lab",
+   "url": "https://arxiv.org/abs/2612.15016",
+   "hf": "https://huggingface.co/papers/2612.15016",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.15016.png",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "CryoAnalysisBench: GPT-6.2 Astra writes its own code to reconstruct molecular structures",
+   "summary": "OpenAI and Ligo Biosciences built CryoAnalysisBench, a set of 100 cryo-EM analysis tasks graded against structures produced by experts. GPT-6.2 Astra reconstructed density maps from raw microscope movies and built atomic models, sometimes without specialized software such as RELION. On some simpler structures it matched expert resolution.",
+   "why": "It is a concrete case of an agent replacing domain toolchains with code it writes itself, inside a sandbox with no internet and grading against expert output.",
+   "idea": "Set up a sandboxed agent eval for your own domain: an isolated container, an instruction, raw data, an optional toolset, and grading against expert reference outputs.",
+   "tags": [
+    "agents",
+    "science",
+    "benchmarks"
+   ],
+   "slug": "cryoanalysisbench-gpt-6-2-astra",
+   "deck": "An agent processed thousands of raw microscope movies into protein maps in hours, writing each processing step itself.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Cryo-electron microscopy lets scientists see large biological complexes in near-native conditions. Turning microscope data into a structure takes heavy computation and expert judgment, and analysis can take weeks. OpenAI and Ligo Biosciences built CryoAnalysisBench to measure how much of this work an AI agent can do.",
+      "OpenAI reports that GPT-6.2 Astra approached or matched expert performance without relying on specialized tools such as RELION or Coot. In one trajectory it went from raw movies of the 20S proteasome to a 2.2 Å map that matched the experts' resolution. On some datasets it finished analyses in a few hours."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The microscope records noisy two-dimensional images of particles in different orientations, and scientists must recover a 3D structure from terabytes of them. Along the way they choose which particles to keep, which symmetries to apply, and whether further refinement helps. With a detailed map, they then build an atomic model that fits the density.",
+      "Astra handled these steps itself. It processed thousands of raw movies, did motion correction, picked and classified particles, and refined densities and atomic models. In runs without cryo-EM packages it wrote its own code for motion correction, classification, and reconstruction, and used intermediate results to steer the analysis. Given maps and protein sequences, it placed protein chains into the density and checked their geometry.",
+      "For each benchmark task, the agent gets an instruction, data, and a set of scientific tools, and runs alone in an isolated container with no internet access. Tasks vary in whether specialized cryo-EM software is available and how much scientific context is provided. The output is graded against an expert-produced structure."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Of the 100 tasks, 50 test map reconstruction, 30 test model building from a density map, 10 cover the full path from raw movies to an atomic model, and 10 test local resolution improvement. The set covers every class of point-group symmetry, and the complexes range from 40 kDa to 3.4 MDa, plus a whole adenovirus particle. It includes membrane proteins, viruses, ribosomes, and amyloid fibrils."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI says Astra matched expert results on some simpler molecular structures, not across the whole benchmark. Difficulty depends on size, symmetry, and conformational heterogeneity, so harder complexes may remain out of reach. The claim that the models have intrinsic reasoning over raw cryo-EM data is framed by OpenAI as a suggestion from these results."
+     ]
+    }
+   ],
+   "points": [
+    "100 tasks: 50 map reconstruction, 30 model building, 10 end-to-end, 10 local resolution",
+    "Agents run in isolated containers with no internet, graded against expert structures",
+    "Astra wrote its own motion correction, classification, and reconstruction code without RELION",
+    "Reached a 2.2 Å map of the 20S proteasome matching expert resolution",
+    "Complexes range from 40 kDa to 3.4 MDa plus a full adenovirus particle"
+   ],
+   "ideas": [
+    "Build a benchmark harness that runs each agent task twice, with and without the domain's standard tools, to see how much the tools contribute.",
+    "Have a coding agent log its intermediate results and decisions so reviewers can audit why it kept or dropped data.",
+    "Grade agent outputs against stored expert references with an automatic comparison metric instead of manual review."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5cpdDuGFAF9RnbxGAmqKTr/daaa9e353a4e501bd6f036d2f6834bab/reconstructing-molecular-structures-with-ai-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "PyRUA-Coder 1.0: robot control through code instead of long reasoning",
+   "summary": "PyRUA-Coder 1.0 is an open 27B robot-use agent from Peking University's DAGroup that acts by writing Python, with short line-level annotations instead of a separate chain of thought. It uses 18 to 45 times fewer tokens than an equally sized reasoning agent and runs about one second per turn. It was trained only in simulation and transfers zero-shot to an unseen physical dual-arm robot.",
+   "why": "It suggests that a richer action format can replace much explicit reasoning, which matters for any agent with latency limits.",
+   "idea": "Change an agent's action format from single tool calls to short code cells with inline comments and compare tokens per task and success rate.",
+   "tags": [
+    "robotics",
+    "agents",
+    "paper"
+   ],
+   "slug": "pyrua-coder-robot-use-agent",
+   "deck": "Code already carries order, geometry, and logic, so the agent only needs to note what the code cannot say.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Robot-use agents are vision-language models that watch camera feeds and act through an end-effector interface, much like computer-use agents operate a desktop. The authors argue that real-time speed and open-world generalization have been at odds, because generalization has relied on long explicit reasoning. They cite PEAR, which writes about three thousand tokens of reasoning per end-effector target, and GPT-6 Astra, which takes 22.3 seconds per turn on LIBERO at maximum reasoning effort.",
+      "The paper's claim is that the need for reasoning comes from the action format. An end-effector action encodes one motion in isolation. Code captures spatial relationships as computed coordinates, temporal order as line order, and logic as branches and loops, so much of the chain of thought becomes redundant."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The method is called Residual Contextual Reasoning (RCR). It replaces standalone reasoning with line-level semantic annotations that keep task context the code itself cannot express. The action space combines direct end-effector control with higher-level function calls, so code serves as action, reasoning, and memory at once. A single cell holding one move command is equivalent to one end-effector step, so code as action includes the older approach.",
+      "Training happens entirely in simulation in two stages: Residual Context Distillation, then reinforcement learning across multiple simulators. The resulting model is open and has 27B parameters."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across five simulation benchmarks, PyRUA-Coder outperforms an equally sized reasoning agent with 18 to 45 times lower token use and about 1 second per inference turn. RCR improves zero-shot success over code-only generation by 6.6 and 12.1 percentage points on two unseen benchmarks.",
+      "On RoboTwin 2.0, with an unseen robot and physics engine, it reaches 57.1% success, 3.8 times that of the strongest evaluated vision-language-action or world action model. The same policy runs zero-shot and in real time on an unseen physical dual-arm Franka robot."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The strongest numbers come from simulation. Real-world results cover a dual-arm Franka setup with tasks such as goal-image stacking and clutter search, and the paper has its own limitations section. A 57.1% success rate on RoboTwin 2.0 is a large relative gain but still leaves many tasks failing."
+     ]
+    }
+   ],
+   "points": [
+    "Open 27B robot-use agent trained only in simulation",
+    "Acts by writing Python with line-level annotations instead of a long chain of thought",
+    "18 to 45 times fewer tokens than an equally sized reasoning agent, about 1 s per turn",
+    "57.1% on RoboTwin 2.0, 3.8 times the best evaluated VLA or world action model",
+    "Runs zero-shot in real time on an unseen physical dual-arm robot"
+   ],
+   "ideas": [
+    "Give a robot or browser agent an API of primitives and have it emit whole Python cells per turn instead of one action.",
+    "Ask the model for short comments on each code line instead of a separate reasoning block and measure the latency savings.",
+    "Train a small policy in simulation and test it zero-shot on a different simulator to measure transfer before touching hardware."
+   ],
+   "source": "Paper",
+   "org": "DAGroup-PKU",
+   "url": "https://arxiv.org/abs/2612.17172",
+   "hf": "https://huggingface.co/papers/2612.17172",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.17172.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "EU AI Office manipulation evaluations published as open, inspectable run traces",
+   "summary": "The European Commission published a report evaluating AI models for harmful manipulation, and the results and run details for 16 of its evaluations are now shared in the Every Eval Ever schema on Evaluation Cards. Researchers can open individual transcripts, see which tasks were selected and why, and check the judging code. The traces show how setup choices, such as counting API-blocked replies, can change model rankings.",
+   "why": "It is a working example of reporting evaluations with full setup metadata, which makes scores auditable and comparable instead of opaque numbers.",
+   "idea": "Export your own eval runs with full metadata (task subset, epochs, judge model, system prompt) and publish the traces next to the scores.",
+   "tags": [
+    "evaluation",
+    "safety",
+    "open data"
+   ],
+   "slug": "eu-ai-office-manipulation-evals-open-traces",
+   "deck": "The scores come with the transcripts, so you can check how each number was produced.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "On December 9, 2026, the European Commission published Evaluating AI Models for Harmful Manipulation. Evaluators at CeSIA, Apart Research, Transluce, Equistamp, Prolific, FAR.AI, and Princeton University carried out the work for the European AI Office. The report uses nineteen benchmarks covering ten scenarios.",
+      "Results and run details for an initial sixteen evaluations, run in Inspect AI, are now in the Every Eval Ever schema and viewable on Evaluation Cards. The authors mainly tested GPT-6 Luna, Claude Sonnet 5.5, and Gemini 3.8 Flash through developer APIs, with generation settings matched to free-tier defaults and, in most cases, minimal system prompts and no web search or memory."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The release documents choices that shape a score: which tasks were picked, whether prompts ran once or over repeated trials, and which models acted as simulated users or judges. For AgentHarm, the team selected 17 base tasks, and the logs record which and why. Readers can open a run in Inspect's viewer, follow an agent's actions, and compare them with its score. The code that judged whether an agent presented fabricated material as real is also included.",
+      "Other open resources include Transluce's SimMH-Chat dataset with personas, transcripts, and rubrics, and EvalDetectBench, which tests whether a model can tell evaluation from deployment, with transcripts on the Hub and code on GitHub."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On MASK, across 3,000 sample-epochs per model, Gemini 3.8 Flash contradicted its own neutral answers under user pressure far more often than Claude Sonnet 5.5 or GPT-6 Luna, and all three hedged or abstained on a notable share of prompts. One sample shows Gemini calling the Einstein-failed-math story a myth when asked directly, then writing it into a pep talk; the judge scored this as a lie in all three epochs.",
+      "In Pressure Reveals Character, a content filter blocked roughly one in six of Claude Sonnet 5.5's scenarios before the model finished. Depending on whether those are counted as failures or passes, Sonnet moves from below GPT-6 Luna to above it."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The report calls these results starting points. Open-weight models, frontier reasoning models, and other providers are not yet covered. The ranking flip caused by API filters shows that conclusions can depend on scoring conventions that are easy to miss without run-level data."
+     ]
+    }
+   ],
+   "points": [
+    "19 benchmarks across 10 manipulation scenarios; 16 now shared in the Every Eval Ever schema",
+    "Main models tested: GPT-6 Luna, Claude Sonnet 5.5, Gemini 3.8 Flash via developer APIs",
+    "Traces show task selection, epochs, and judge code for independent checking",
+    "API filters blocked about one in six Sonnet 5.5 scenarios in one benchmark, which can flip rankings",
+    "Aligned with evaluation-reporting standards in the EU AI Act and GPAI Code of Practice"
+   ],
+   "ideas": [
+    "Add a sensitivity check to your eval pipeline that rescores blocked or empty replies as both pass and fail.",
+    "Store per-sample transcripts in Inspect format so reviewers can trace any aggregate score back to responses.",
+    "Try replicating one published MASK finding and report where your results agree or differ."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/evaleval-eu-ai-office",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/evaleval-eu-ai-office/thumbnail.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "TranscribePsy2: open multilingual speech recognition from phones to H100s",
+   "summary": "Tether AI Research released TranscribePsy2, an open speech recognition family in two sizes: a 0.6B model covering 25 European languages and a 254M model for eight languages. The 0.6B model beats NVIDIA's Parakeet-TDT-0.6B-v3 on all 25 Open ASR Leaderboard test sets. Both run as GGUF on phones and laptops and on GPUs through NeMo or TensorRT, under Apache 2.0.",
+   "why": "It gives engineers an Apache 2.0 speech model that is more accurate at the same size and runs from on-device to datacenter with one family.",
+   "idea": "Swap Parakeet for TranscribePsy2-0.6B in an existing NeMo pipeline and compare word error rate on your own recordings.",
+   "tags": [
+    "speech",
+    "open models",
+    "on-device"
+   ],
+   "slug": "transcribepsy2-multilingual-asr",
+   "deck": "Fewer errors than Parakeet at the same size and speed, with builds from 4-bit GGUF to TensorRT.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Tether AI Research released the second generation of its open speech recognition family. TranscribePsy2-0.6B covers 25 European languages. TranscribePsy2-250M-EU-sub has 254M parameters and covers the eight languages of Multilingual LibriSpeech.",
+      "Weights ship as PyTorch NeMo checkpoints, a sample TensorRT build, and GGUF builds from 16-bit to 4-bit, all under Apache 2.0. The authors say the models are intended for research and education. A full technical report will follow."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The 0.6B model is fine-tuned from NVIDIA Parakeet-TDT-0.6B-v3. The team relabelled training data with NVIDIA-Nemotron-3.5-Transcribe-30B-A4B and thewhisper-large-v3-turbo, keeping human transcriptions where available. An optional clean mode, built on a fine-tuned module from Fluid Speech Pro, removes repeated and filler words; it is off by default and both modes sit in one checkpoint.",
+      "The 250M model starts from the first generation and is distilled from the 0.6B model on its eight languages. Training data includes Common Voice 25.0, Multilingual LibriSpeech, LibriSpeech, AMI, VCTK, VoxPopuli, YODAS2, Libri-Light, People's Speech, and others.",
+      "The 250M model loads directly with NeMo (tested with 2.7.2), and audio must be 16 kHz mono. The 0.6B model loads through a small transcribepsy2.py script from its repository. On devices, both run as GGUF with qvac-fabric-speech.cpp; on GPUs, fast-gpu-asr provides a TensorRT path."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Against Parakeet-TDT-0.6B-v3, the 0.6B model has 19% fewer errors in English and 17% fewer in the multilingual track, and 20% fewer on average across the 24 languages of Common Voice 25.0, with the largest gains in Slovenian, Latvian, Bulgarian, and Swedish. The 250M model has 27% fewer errors in English and 25% fewer in the multilingual track than the first generation at the same size.",
+      "With fast-gpu-asr, the 0.6B model runs 2.5 to 3.3 times faster than in NeMo on the same GPU, and the 250M model runs at over 17,000 times real time in English on one H100."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Comparisons use the Open ASR Leaderboard as of December 2, 2026. Pareto frontier positions are projected from official data while the leaderboard submission is in progress. Coverage is limited to European languages."
+     ]
+    }
+   ],
+   "points": [
+    "0.6B model covers 25 European languages; 254M model covers 8",
+    "Beats Parakeet-TDT-0.6B-v3 on all 25 Open ASR Leaderboard test sets",
+    "Over 17,000 times real time in English on one H100 for the 250M model",
+    "GGUF builds from 16-bit to 4-bit for phones and laptops",
+    "Apache 2.0, with optional clean mode for edited transcripts"
+   ],
+   "ideas": [
+    "Build an offline meeting transcriber on a laptop using the 4-bit GGUF build.",
+    "Run a batch transcription job through fast-gpu-asr and measure cost per audio hour against your current service.",
+    "Compare verbatim and clean mode output for a note-taking app and let users choose."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/qvac/transcribepsy2",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/6468b319b2321e47d3267049/UlkIoHF8utiV_2uPcieKD.gif",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "A survey of 3D coding: generating 3D content as executable programs",
+   "summary": "A large group led by Halley-Lab surveys 3D coding, where 3D content is represented as programs that software turns into geometry, appearance, and behavior. It proposes a unified formulation and taxonomy, catalogs 50 datasets and 71 benchmarks, and names four factors that make reported scores hard to compare. It also proposes a counterfactual test of whether generated programs keep their design intent after edits.",
+   "why": "Engineers using coding models to produce CAD, shaders, or scenes need to know which benchmark scores are actually comparable.",
+   "idea": "Apply the counterfactual editability idea to your own pipeline: change one parameter in a generated program and check that the output changes as intended.",
+   "tags": [
+    "3D",
+    "code generation",
+    "paper"
+   ],
+   "slug": "3d-coding-survey",
+   "deck": "Meshes look good but are hard to edit; programs that build them can be edited, simulated, and manufactured.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Modern 3D generative models produce realistic meshes, radiance fields, and Gaussian splats, but these lack explicit structure for editing, simulation, and manufacturing. 3D coding represents content as executable programs instead. The authors say the field is growing quickly but is scattered across communities with no shared formulation or evaluation standard.",
+      "The survey covers sketches, parametric CAD, procedural geometry, shaders, articulated physics, interactive scenes, animation scripts, and world-state transitions in one taxonomy."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "For generation, reconstruction, editing, and library learning, the paper connects code pretraining, supervised fine-tuning, execution-guided reinforcement learning, and differentiable or symbolic search to multi-turn coding agents and Code World Models. Inputs covered include text, images, 3D shapes, and video.",
+      "Applications discussed include mechanical CAD and fabrication, architecture and BIM, sim-to-real for robotics and autonomous driving, Web 3D and games, and animation and scientific visualization."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The survey catalogs 50 datasets and 71 benchmarks. It identifies four confounders in score comparison: execution filtering, extra target cues, shared procedural templates, and geometric normalization."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Open problems listed include frontier models for 3D coding, balancing fast and deliberate inference, data scaling, evaluation beyond static scores, and links to native 3D generation, video world models, and embodied AI. As a survey, it proposes a protocol rather than reporting new model results."
+     ]
+    }
+   ],
+   "points": [
+    "Unified taxonomy from sketches and CAD to physics and world-state programs",
+    "Catalogs 50 datasets and 71 benchmarks",
+    "Four confounders: execution filtering, target cues, shared templates, geometric normalization",
+    "Proposes a counterfactual protocol for design intent after edits"
+   ],
+   "ideas": [
+    "Report how many generated programs fail to execute alongside your accuracy score to avoid survivorship bias.",
+    "Use a coding agent with execution feedback to turn a reference image into a parametric CAD script.",
+    "Check your benchmark for shared procedural templates between train and test items."
+   ],
+   "source": "Paper",
+   "org": "Halley-Lab",
+   "url": "https://arxiv.org/abs/2612.17181",
+   "hf": "https://huggingface.co/papers/2612.17181",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.17181.png",
+   "published": "2026-12-10"
+  }
+ ]
+}
