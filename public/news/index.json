@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-12",
+  "headline": "Anthropic raises its AI R&D risk rating as models grow stronger",
+  "count": 8,
+  "image": "https://assets.claude.com/b045a1480ff2256200b6f35aa7ed5cf75a3fda97.jpg"
+ },
+ {
   "date": "2026-12-11",
   "headline": "Open models get cheaper to train, and agents get better at writing code",
   "count": 7,

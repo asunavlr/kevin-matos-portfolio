@@ -1,0 +1,468 @@
+{
+ "date": "2026-12-12",
+ "headline": "Anthropic raises its AI R&D risk rating as models grow stronger",
+ "intro": "Anthropic updated two parts of its August Risk Report, and it now rates the risk from automated AI research as uncertain. The rest of the edition covers OpenAI's new flagship model, Mozilla's agent pipeline for finding Firefox bugs, a fair test for agent swarms, petabyte-scale data copying, and three papers on code-based and object-aware generation.",
+ "items": [
+  {
+   "title": "Anthropic updates its alignment and AI R&D risk assessments",
+   "summary": "Anthropic published two updates to its August 2026 Risk Report. It now rates catastrophic risk from misalignment as low but rising. It rates the risk from automated AI R&D as uncertain, up from low.",
+   "why": "A frontier lab now says its models sometimes build production-ready improvements on their own, and that changes how much engineers should trust automated research pipelines.",
+   "idea": "Add a waiting period and a review gate before any model-generated change to your training or evaluation code goes to production, similar to Anthropic's 14-day trial.",
+   "tags": [
+    "Anthropic",
+    "AI safety",
+    "Risk"
+   ],
+   "slug": "anthropic-risk-report-updates",
+   "deck": "Anthropic's newest internal model led it to raise two risk ratings and to delay pretraining of its next frontier model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "In August 2026, Anthropic published a Risk Report, a regular assessment of the catastrophic risk its AI systems pose and what it is doing to reduce that risk. The company has now published two updates to that report. They cover risk from misalignment and risk from automated AI research and development, where AI models help train their successors.",
+      "The updates were prompted by Anthropic's newest internal models. Its current best model, called \"Model 7\" in the updates, is substantially more capable than the models the August report covered. Anthropic says this makes it inherently harder to be confident in its assessments.",
+      "For alignment, the rating is still \"low,\" but Anthropic says the risk has increased since August. For automated R&D, the rating moves from \"low\" to \"uncertain.\""
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "On alignment, Anthropic says the change does not come from any internal incident or any specific observation of alignment-related behavior. In August, the evidence pointed to \"very low\" risk. The company rated it \"low\" as a precaution while it analyzed several incidents from its cybersecurity evaluations. Now the main factor is capability. A stronger model leaves room for a wider range of views about risk, so the new assessment relies partly on subjective judgment.",
+      "On automated R&D, \"uncertain\" means Anthropic can no longer confidently say the risk is low, though it thinks \"medium\" or \"high\" would overstate it. Security is a central reason. Anthropic says no frontier developer currently has security strong enough to stop the most sophisticated, well-resourced attackers from stealing model weights or other key assets. AI R&D is not fully automated, and models do not build their successors from scratch. But Anthropic has seen some cases where a model developed an improvement on its own, start to finish, that was good enough to use directly in production.",
+      "Anthropic is responding in two ways. The first is pacing. It has delayed pretraining of its next frontier model until January while it improves security around the model weights and the quality of the model's alignment, and it says it will delay further if progress falls short. Smaller-scale R&D, experimental pretraining runs, and post-training of existing base models continue. The company is also trying a 14-day waiting period before it uses new frontier models for capabilities research. The second is putting more resources into safety and security."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Anthropic says the alignment assessment rests partly on subjective judgment. The 14-day waiting period did not apply to the models in these updates and may change. The company expects smaller-scale R&D to make up some, but not all, of the time lost to the pretraining delay. A full Risk Report is planned for the coming months, and Anthropic is asking every frontier lab to report on risks from its models, including internal ones."
+     ]
+    }
+   ],
+   "points": [
+    "Misalignment risk is rated low but has increased since August 2026.",
+    "Automated AI R&D risk moved from low to uncertain.",
+    "Models have sometimes built production-ready improvements on their own.",
+    "Pretraining of the next frontier model is delayed until at least January.",
+    "Anthropic is trying a 14-day waiting period before using new models for capabilities research."
+   ],
+   "ideas": [
+    "Set up a staging period with extra evaluations before a new model version can touch your research or deployment pipelines.",
+    "Track how often model-written changes reach production without a human edit, so you can see when automation is increasing.",
+    "Review who can access your fine-tuned weights and checkpoints, treating them as assets that attackers want."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/risk-report-updates",
+   "hf": null,
+   "image": "https://assets.claude.com/b045a1480ff2256200b6f35aa7ed5cf75a3fda97.jpg",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs",
+   "summary": "Mozilla built an agentic workflow on GPT-6 Cyber that found 146 Firefox bugs in about three weeks, 17 of them high-severity. Every finding has to pass a deterministic check and a second agent's review before a browser engineer sees it.",
+   "why": "It is a detailed, working design for agent-driven security scanning that keeps false positives very low.",
+   "idea": "Build a two-gate bug-finding agent for your own codebase: a crash reproduction must pass first, then a second agent confirms the finding is valid.",
+   "tags": [
+    "Security",
+    "Agents",
+    "Case study"
+   ],
+   "slug": "mozilla-gpt6-cyber-firefox-bugs",
+   "deck": "Mozilla used two verification gates and a thin Python wrapper to turn model findings into reviewed Firefox patches.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Mozilla used GPT-6 Cyber to look for new vulnerabilities in Firefox, a browser it has spent decades hardening. In about three weeks of testing on current Firefox code, it reported 146 bugs. Seventeen were high-severity.",
+      "The model works inside an agentic workflow. Agents inspect Firefox code, test suspected vulnerabilities with Mozilla's fuzzing tools, and produce reproducible test cases and suggested fixes. Verified findings then go through Mozilla's usual engineering review. A browser engineer assesses the evidence and develops the final patch, and a second engineer reviews it before it is merged."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The orchestration is a thin Python wrapper around the Codex SDK, built around tools Mozilla's security researchers already used. The pipeline combines scans of selected code, scans of commits, and searches for patterns related to known bugs. Mozilla's technical documentation and threat model guide which targets get scanned, along with file-level risk factors such as memory safety and exposure to web content.",
+      "Each target goes to an agent in its own virtual machine, with access to Firefox's source code and Mozilla's fuzzing tools. The agent forms theories about possible vulnerabilities and tests them. A finding must first pass a deterministic check, such as a test case that crashes Firefox. A second agent then checks whether the finding is valid, including whether the first agent changed the code to cause the crash, and rates its severity against Mozilla's threat model. Grinstead from Mozilla says the two gates together give an extremely low false positive rate.",
+      "Engineer feedback improves the pipeline. The team gathers comments from Bugzilla, Slack, and code review to find recurring problems in generated patches and reports. If engineers need tests written for a specific harness, for example, that guidance goes into the agent's instructions. Mozilla also runs variant scans, where the agent searches the codebase for patterns related to known security bugs."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Besides the 146 bugs and 17 high-severity issues, one variant scan used 198 targets derived from high-severity bugs fixed in 2023. It found 14 new bugs, three of them high-severity. Variant scans produced most of the bugs found in September.",
+      "Before the 2026 Pwn2Own competition, OpenAI's cyber team reported vulnerabilities that Mozilla fixed and shipped. According to Grinstead, some registered attacks relied on those same bugs, and no competitor compromised Firefox at the event."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Suggested patches still need engineers to check that they fix the underlying problem and not just the crash that was demonstrated. Mozilla says it is now working on better suggested patches and on more commit scanning to catch vulnerabilities in new code."
+     ]
+    }
+   ],
+   "points": [
+    "146 Firefox bugs found in about three weeks, 17 of them high-severity.",
+    "Each agent runs in its own VM with the source code and fuzzing tools.",
+    "Findings must pass a deterministic crash check and a second agent's validation.",
+    "A variant scan over 198 targets found 14 new bugs.",
+    "Orchestration is a thin Python wrapper around the Codex SDK."
+   ],
+   "ideas": [
+    "Write a verifier agent that rejects any finding where the first agent changed the source to produce the crash.",
+    "Turn your past high-severity bug fixes into variant-scan targets for an agent.",
+    "Feed recurring code review comments back into your agent's instructions automatically."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5OH75rfTFeORS6gHNTNelA/4082d4baf7c39f79525de0e9857f0970/Mozilla_SEO.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "OpenAI introduces GPT-6.3 Astra, with native audio and video perception",
+   "summary": "GPT-6.3 Astra is OpenAI's new flagship model for coding, visual design, and professional engineering work. It processes sound directly as tokens, and API speeds are 25% faster than before.",
+   "why": "The model reads audio and video natively and serves faster in the API, which changes what multimodal and coding agents can do in one call.",
+   "idea": "Build a video Q&A tool that asks Astra about an hour-long recording and lets it replay short segments at a higher frame rate when needed.",
+   "tags": [
+    "OpenAI",
+    "Models",
+    "Multimodal"
+   ],
+   "slug": "gpt-6-3-astra",
+   "deck": "OpenAI's new flagship focuses on coding, engineering design, and native perception of sound and motion.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI released GPT-6.3 Astra, its new flagship model. The company says it is smarter, faster, and a better collaborator, and that it sets a new frontier in coding, visual design, and professional work.",
+      "ChatGPT Plus, Pro, and Business users get three times the GPT-6.3 Astra usage they had with GPT-6.2 Astra. In the API, OpenAI is serving both standard and fast modes 25% faster, which it says makes this its fastest frontier model so far."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "For software work, OpenAI says Astra is better at learning from how a team has built and tested similar features and at following the project's conventions. It is also better at judging when to involve a developer. If a test will not run, it is more likely to investigate and fix the problem itself. One early tester used a single prompt to build a tool that translates shaders from DirectX and Vulkan to Metal, Apple's graphics API.",
+      "The bigger change is perception. Earlier models used tools to analyze recordings, for example by transcribing speech or pulling out individual frames. Astra processes sound directly as tokens, as it does with text and images. That lets it notice changes in a speaker's tone and background sounds a transcript would miss. It can also encode video frames together, which uses fewer tokens than processing each frame separately and makes video analysis faster and cheaper. It can choose to revisit a few seconds of an hour-long video at a higher frame rate, or listen to a short exchange again. In one demo, it reconstructed the 3D path of a tennis ball in an AI-generated video by listening for racket hits and watching the players and the ball.",
+      "For hardware and mechanical engineering, OpenAI points to better 3D visual understanding. Examples include turning 3D models into 2D technical drawings, laying out circuit boards, and running simulations to refine a design."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "OpenAI says GPT-6.3 Astra scores higher on Terminal-Bench 4.1 than Gemini 4 Neon and Claude Fable 5.2, at one-tenth of Fable's cost per task. It reports a new high of 89.6% on the Vals AI Code Migration benchmark, which tests rewriting programs in another language without changing their behavior. Across 855 website prompts, reviewers preferred sites built by GPT-6.3 Astra over GPT-6.2 Astra in nearly four out of five comparisons. One tester said it used almost half the tokens of comparable frontier models."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The benchmark comparisons and tester quotes come from OpenAI's own announcement. The text does not list API prices per token, so cost claims are stated per task rather than as a published price."
+     ]
+    }
+   ],
+   "points": [
+    "Sound is processed directly as tokens, not through transcription.",
+    "API standard and fast modes are 25% faster.",
+    "Scores 89.6% on the Vals AI Code Migration benchmark, according to OpenAI.",
+    "Reviewers preferred its websites over GPT-6.2 Astra's in nearly 4 of 5 comparisons.",
+    "ChatGPT Plus, Pro, and Business users get 3x the usage of GPT-6.2 Astra."
+   ],
+   "ideas": [
+    "Run a code migration task from one language to another and compare the result against your existing test suite.",
+    "Build a meeting analyzer that uses tone of voice, not only a transcript, to flag moments of disagreement.",
+    "Point it at a repository with failing tests and measure how often it fixes the test setup without asking."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+   "hf": null,
+   "image": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/d04bac52-f7d9-4cdb-8046-d4de651ee1ea.318c52cd.jpg",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "When does it help to let an agent swarm talk?",
+   "summary": "Part 2 of a Hugging Face series asks whether communication between agents improves answers or just spends more compute. It uses an equal-budget evaluation ladder and shows that the communication protocol matters a great deal.",
+   "why": "It gives engineers a fair way to check whether a multi-agent design beats simply sampling one model more times.",
+   "idea": "Benchmark your multi-agent system against a majority vote and pass@n at the same token budget before you ship it.",
+   "tags": [
+    "Agents",
+    "Multi-agent",
+    "Evaluation"
+   ],
+   "slug": "agent-swarm-communication",
+   "deck": "A fair comparison at equal token budget shows that sharing facts works far better than sharing opinions.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face published Part 2 of a series on building agent swarms from scratch. In Part 1, four small agents each held one number and learned to share them to return a sorted list. Because no single agent could see all four numbers, there was no solo baseline to compare against.",
+      "Part 2 asks the question the series keeps coming back to: when agents communicate, does it help, or does it only spend more compute? The post looks at whether sharing gives better answers at the same generation budget, and includes a practical setup for running the experiment on a laptop."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The post uses an evaluation ladder from the paper Recursive Collective Intelligence. It compares three ways to spend the same token budget. Serial solo gives one agent the whole budget. An independent vote splits it across four agents and takes the most common answer. A communicating team adds a message board before the vote. At level 1, the swarm must beat one ordinary attempt. At level 2, it must beat a majority vote of as many attempts as its tokens would buy. At level 3, it must beat pass@n at the same cost, which counts a success whenever any independent answer is correct.",
+      "The experiments use HiddenBench, where four agents all get clues pointing to a plausible wrong answer, and each holds different private evidence. With an ordinary shared board, agents can follow each other into the same mistake. In one evacuation-site problem, an agent reported that three agents had picked Lunar Base, and even the agent holding all the facts went along with it. In a fact-forwarding protocol, agents are told the facts are split and asked to pass on their own evidence. A facts-only board enforces this in software and rejects any post that includes a recommendation."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The ordinary blackboard scored 36.9%, enough to beat the independent vote. The fact-forwarding protocol scored 95.9%, about 31 percentage points above independent pass@n, while spending the equivalent of 6.2 independent attempts. The ordinary board spent 8.6. A single agent given all the facts at the same budget scored 94.2%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The ordinary board beat the vote partly because several agents voting for the same decoy is an easy opponent. The authors also mention select@4, where a separate model call picks one of four answers, as a baseline for future runs, but the laptop experiment uses only the independent vote."
+     ]
+    }
+   ],
+   "points": [
+    "Compares serial solo, independent vote, and communicating team at equal token budget.",
+    "The ordinary blackboard scored 36.9% on HiddenBench.",
+    "Fact forwarding scored 95.9%, about 31 points above independent pass@n.",
+    "A single agent with all the facts scored 94.2%.",
+    "A facts-only board rejects posts that contain recommendations."
+   ],
+   "ideas": [
+    "Add a host rule to your agent message bus that accepts evidence but rejects opinions.",
+    "Report pass@n alongside your multi-agent accuracy so you can see whether the team adds anything beyond sampling.",
+    "Reproduce the laptop experiment and try a select@4 baseline the authors list as future work."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/training-swarms-part-2",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/training-swarms-part-2/thumbnail.png",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "hf-s3ream copies petabytes from Amazon S3 to Hugging Face Buckets",
+   "summary": "hf-s3ream is an open-source tool that copies data from an S3 bucket into a Hugging Face Storage Bucket using many parallel HF Jobs. In its largest test it moved more than 1,000 TiB in under 6 hours.",
+   "why": "Moving tens of terabytes no longer needs a machine you run and babysit, and failed parts restart without uploading data again.",
+   "idea": "Mirror a large public dataset from the AWS Open Data registry into a Hugging Face Bucket with --no-sign-request.",
+   "tags": [
+    "Data",
+    "Infrastructure",
+    "Hugging Face"
+   ],
+   "slug": "hf-s3ream-s3-to-hf-buckets",
+   "deck": "Parallel cloud jobs remove the laptop or VM from large dataset transfers.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face released hf-s3ream, a tool that copies data from an AWS S3 bucket into a Hugging Face Storage Bucket. You can start it from a terminal or from a web page. The copy runs on HF Jobs, billed by the minute, and none of the data goes through your laptop or your network.",
+      "The tool is aimed at large datasets with many terabytes and hundreds of thousands of files. It is open source, and Hugging Face suggests it to partners bringing large datasets from S3."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "From the terminal, it installs as an extension of the hf CLI (version 2.4 or later) with hf extensions install glutamatt/hf-s3ream. Then you run hf s3ream with an s3:// source and an hf://buckets destination. It uses your hf login token and takes AWS credentials from your environment or AWS CLI profile, including SSO. Public buckets need --no-sign-request. The web version is a static Space with no server of its own, and your browser talks directly to the Hugging Face API.",
+      "Before starting, both versions show a plan with estimated time and cost. Many copy jobs then run in parallel, each with its own path from S3 to the bucket, and the tool checks the destination when they finish. If you close the terminal or browser, the copy keeps going, and hf s3ream attach reconnects. Writes go through Xet, the Hub's storage system, which splits files into chunks and uploads only chunks the storage does not already have. A retried or repeated copy does not upload stored data again. With --skip-existing, files already present at the same size are skipped.",
+      "To stop a copy, you cancel the planner job, which cancels its copiers. The planner lists the source once at the start, so files added later are not copied and are counted at the end."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In the largest test, hf-s3ream copied more than 1,000 TiB across 11.7 million files in under 6 hours, for less than $1 of Jobs per TiB. A copy of public NOAA data moved 30.2 TiB and 756,592 files in 17 minutes."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Your account needs a positive credit balance. Parallelism stops helping when another limit takes over: one very large file, a very large number of small files, or the storage itself. If hf sync or rclone already works for you, the authors say to keep using it, since those are simpler."
+     ]
+    }
+   ],
+   "points": [
+    "Copies run on parallel HF Jobs, not on your machine.",
+    "More than 1,000 TiB across 11.7 million files moved in under 6 hours.",
+    "Cost was under $1 of Jobs per TiB in that test.",
+    "Xet chunk deduplication avoids uploading data again on retries.",
+    "Available as an hf CLI extension and as a browser Space."
+   ],
+   "ideas": [
+    "Move old training checkpoints from S3 into a Hugging Face Bucket and compare the cost with your current storage.",
+    "Schedule a nightly rerun with --skip-existing to sync new files from a growing S3 prefix.",
+    "Watch the live cost graph in the Space to estimate a budget before a large migration."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/hf-s3ream",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/hf-s3ream/thumbnail.png",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "Qwen-SVG: generating images, video, text, and audio as code",
+   "summary": "Qwen-SVG treats vision, language, and audio generation as one code generation problem. It adds CodeAudio, a compact audio format based on the modified discrete cosine transform that a JavaScript renderer turns into sound.",
+   "why": "Output as code is inspectable and editable, so engineers can adjust parameters instead of regenerating pixels or waveforms.",
+   "idea": "Generate an animated SVG with a CodeAudio soundtrack and hand-tune its gradients and gains in a text editor.",
+   "tags": [
+    "Paper",
+    "Multimodal",
+    "Code generation"
+   ],
+   "slug": "qwen-svg-unified-code-generation",
+   "deck": "The Qwen-Image team proposes executable code as the shared format for all modalities.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The Qwen-Image team published Qwen-SVG, a system for generating vision, language, and audio content through a single code representation. The authors note that of text, pixels, and waveforms, only language has explicit semantics at the level of words and phrases.",
+      "Most multimodal models compress visual and audio signals into latent representations and then learn to align them with language. The paper argues this alignment is costly, and that executable code can serve as a shared representation whose elements say what to render and expose the parameters that control the result."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The system has four code formats. CodeLanguage represents multilingual text as typeset characters with the text tag, or as calligraphic outlines with path elements. CodeImage describes objects with paths and gradients, using elements such as LinearGradient to represent lighting, shadow, and materials. CodeVideo specifies motion with elements such as animateTransform for translation, rotation, and deformation. The authors aim beyond the simple icons that SVG work usually targets, toward complex real-world scenes and animation.",
+      "For audio, the paper introduces CodeAudio, built on a Code-oriented Discrete Cosine Transform that uses the modified discrete cosine transform. The code stores quantized cosine coefficients, adjustable gains, and band energies, and a JavaScript renderer synthesizes the waveform from them. This brings speech, sound effects, and music into the same code document as images and video.",
+      "The paper shows nine tasks under one code-generation formulation. These include text to CodeImage, image to CodeImage, video to CodeVideo, text to CodeAudio, and combined generation of CodeVideo with CodeAudio from text or an image. The code is at github.com/QwenLM/Qwen-SVG."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The available text describes the representation and the task set but gives no benchmark numbers, so how output quality compares with pixel-based or waveform-based generators is not shown here."
+     ]
+    }
+   ],
+   "points": [
+    "Vision, language, and audio are generated as one code document.",
+    "CodeAudio stores MDCT coefficients, gains, and band energies.",
+    "A JavaScript renderer synthesizes the audio waveform.",
+    "Covers nine generation tasks under one formulation.",
+    "Code is on GitHub at QwenLM/Qwen-SVG."
+   ],
+   "ideas": [
+    "Use CodeAudio output to tweak band gains in code and hear the change without regenerating.",
+    "Build a diff view for generated SVG animations so designers can review changes as code.",
+    "Test whether a general coding model can edit Qwen-SVG output to follow brand colors."
+   ],
+   "source": "Paper",
+   "org": "Qwen",
+   "url": "https://arxiv.org/abs/2612.15631",
+   "hf": "https://huggingface.co/papers/2612.15631",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.15631.png",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "StruC turns raster images into editable SVGs with contour latent flow",
+   "summary": "StruC is an Amazon method that recovers editable vector graphics from a raster image. It represents an SVG as ordered layers of contour occupancy plus local contour fragments, generated by structured latent flow models.",
+   "why": "Editable SVGs with correct layering and paint groups are far more useful than traces that only match the pixels.",
+   "idea": "Run StruC on a folder of raster icons and check how many come out with clean, separately editable layers.",
+   "tags": [
+    "Paper",
+    "Vector graphics",
+    "Generative models"
+   ],
+   "slug": "struc-structured-svg-generation",
+   "deck": "Sampling points along contours avoids the ambiguity of predicting Bézier parameters directly.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Amazon and Simon Fraser University presented StruC, an image-conditioned SVG generation method. Turning a raster image back into an SVG means inferring the shapes, paint assignments, and drawing order behind the flattened image.",
+      "The authors point out that tracing and differentiable fitting can match the visible pixels without recovering a coherent construction. Models that predict SVG commands face another problem: the same drawn contour can have many valid Bézier parameterizations, for example when a curve is subdivided, so the prediction target is ambiguous."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "StruC represents structure as an ordered stack of 32 by 32 grids. Each occupied cell means a contour passes through that region of a layer, so the stack captures both coarse layout and compositing order. Geometry is represented as an ordered set of points sampled along each contour, following the contour's spatial extent rather than its authored curve segments. The canvas is split into a finer 1024 by 1024 grid, and a three-point fragment is sampled each time a contour crosses a fine cell. Each fragment also carries appearance attributes for its paint.",
+      "Generation has two stages. First the model predicts coarse contour support, then it generates local content conditioned on that support and the image. Each stage has a VAE for its latent space and an image-conditioned flow model, a design that builds on TRELLIS from 3D generation. The decoded points are assembled into polylines and fitted with piecewise cubic Bézier curves. The output supports open strokes, closed shapes, and compound fills."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "On the SVG-Stack dataset, the authors report that StruC beats the evaluated baselines in structural recovery and editability while keeping strong raster fidelity and efficient inference. The available text does not give the exact figures, and the model is released under a CC BY-NC-ND 4.0 license."
+     ]
+    }
+   ],
+   "points": [
+    "Structure is an ordered stack of 32x32 contour occupancy grids.",
+    "Geometry uses points sampled along contours on a 1024x1024 fine grid.",
+    "Two stages, each with a VAE and an image-conditioned flow model.",
+    "Output supports open strokes, closed shapes, and compound fills.",
+    "Beats evaluated baselines on SVG-Stack in structure and editability."
+   ],
+   "ideas": [
+    "Compare StruC output with a standard tracer by counting how many layers a designer must fix by hand.",
+    "Use the contour point representation as a training target in your own vector model.",
+    "Build an icon cleanup tool that recolors StruC paint groups automatically."
+   ],
+   "source": "Paper",
+   "org": "Amazon",
+   "url": "https://arxiv.org/abs/2612.15910",
+   "hf": "https://huggingface.co/papers/2612.15910",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.15910.png",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "Object Anchor keeps objects consistent in generative video rendering",
+   "summary": "Object Anchor gives each object a persistent anchor in world coordinates so a video model renders it consistently across views and time. Its core piece, InstRoPE, extends rotary position embeddings with instance identity and the camera-to-anchor transform.",
+   "why": "Programs from coding models can now specify 3D scenes, and this fixes a main weakness when video models act as the renderer.",
+   "idea": "Generate a scene layout with a coding model and test whether objects stay consistent when the camera revisits them.",
+   "tags": [
+    "Paper",
+    "Video generation",
+    "3D"
+   ],
+   "slug": "object-anchor-instrope",
+   "deck": "Positional encoding tied to each object fixes appearance drift when cameras move or revisit a scene.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at GenuX published Object Anchor, an instance-centric framework for generative rendering. Generative rendering turns coarse 3D renderings into photorealistic video, combining the control of 3D graphics with the realism of video models.",
+      "The authors say current renderers have trouble with instance consistency, especially when a scene is revisited or objects move. Geometric conditioning controls where objects appear but does not link an object's observations across views and time. The paper notes that coding models such as Claude Fable 5.1 and GPT-6 Astra motivate using programs to specify scene geometry, with video models as the renderer."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The authors trace the problem to positional encoding. Standard RoPE encodes token relationships through their grid positions in time and space, but camera and object motion change how an object's surface projects onto that grid, and occlusion breaks the link further. InstRoPE fixes this by giving each object an anchor: a 3D coordinate system set from the object's centroid and bounding box orientation and held fixed through the video. Each token is encoded with its object's identity and the 6-DoF transform from camera to anchor, so all observations of the same object share one reference frame. Rendered conditions describe the object's current geometry and motion.",
+      "For training and evaluation, the team built HyperScene, a dataset of artist-modeled indoor scenes with complete instance-level meshes and annotations. It includes short videos of 5 to 15 seconds and long videos of 1 to 2 minutes, with static and dynamic objects and physically simulated motion."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The design was tested on MiniMax-H3 and Wan2.1-I2V-14B. The authors report state-of-the-art object consistency and camera following among open-source models on PROWBench. The available text does not include the specific scores."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Memory-based methods only see partial, view-dependent observations of a few objects, and 3D conditioning only constrains placement. The paper's limitations section is not in the available text, so its own stated weaknesses are not covered here."
+     ]
+    }
+   ],
+   "points": [
+    "Each object gets a fixed anchor in world coordinates.",
+    "InstRoPE adds instance identity and a 6-DoF camera-to-anchor transform to RoPE.",
+    "HyperScene has short (5 to 15 s) and long (1 to 2 min) rendered videos.",
+    "Tested on MiniMax-H3 and Wan2.1-I2V-14B.",
+    "Reports state-of-the-art object consistency among open models on PROWBench."
+   ],
+   "ideas": [
+    "Add instance IDs to your 3D scene export so a video model can use them for conditioning.",
+    "Build a test that renders a camera loop and measures how much an object's appearance changes on revisit.",
+    "Try an object-anchored positional encoding in a smaller video model as an ablation."
+   ],
+   "source": "Paper",
+   "org": "GenuX",
+   "url": "https://arxiv.org/abs/2612.14777",
+   "hf": "https://huggingface.co/papers/2612.14777",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.14777.png",
+   "published": "2026-12-09"
+  }
+ ]
+}
