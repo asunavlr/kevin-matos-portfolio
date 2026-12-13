@@ -121,7 +121,7 @@ function Wordmark({ compact = false, className = "" }) {
 /* ---------- navegação ---------- */
 
 const MENUS = [
-  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["Instagram campaigns", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
+  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["grand. — Instagram campaign", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
   ["Clients", [["Client sites", SITES.slice(0, 6).map((x) => [x.name, x.url])], ["More", [["All client sites", "#clients"], ["Client feedback", "#feedback"], ["Comply studio", LINKS.studio]]]]],
   ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Blog", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
 ];
@@ -687,7 +687,7 @@ function Design() {
           </button>
         ))}
       </div>
-      <p className="mt-12 mb-4 font-mono text-[12px] uppercase tracking-[.14em] text-mute">Instagram campaigns · grand. · Comply · Harmonia</p>
+      <p className="mt-12 mb-4 font-mono text-[12px] uppercase tracking-[.14em] text-mute">grand. · Instagram campaign</p>
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         {DESIGN.posts.slice(0, all ? undefined : 6).map((src, i) => (
           <button key={src} onClick={() => setOpen(src)} className="block overflow-hidden"><img src={src} alt={`Instagram post ${i + 1}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-[1.03]" /></button>
