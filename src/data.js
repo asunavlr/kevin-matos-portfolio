@@ -326,6 +326,14 @@ export const SITES = [
   { name: "Mheraky", what: "Marketing agency", shot: "/kevin/shots/mheraky.jpg", url: "https://mheraky.vercel.app" },
 ];
 
+export const MOTION = [
+  { name: "Kevin Matos · Portfolio film", what: "16 s showreel · 1920×1080 · sites, systems, AI and motion, cut to the beat", video: "/kevin/video/motion-kevin.mp4", poster: "/kevin/video/motion-kevin.jpg", wide: true, featured: true },
+  { name: "Comply · Portfolio film", what: "16 s studio promo · 1920×1080 · sites, landing pages, video and systems, cut to the beat", video: "/kevin/video/motion-comply.mp4", poster: "/kevin/video/motion-comply.jpg", wide: true, featured: true },
+  { name: "Harmonia das Flores · Estudo Botânico", what: "15 s brand film · 1920×1080 · beat-synced, with sound design", video: "/kevin/video/motion-harmonia-estudo.mp4", poster: "/kevin/video/motion-harmonia-estudo.jpg", wide: true },
+  { name: "grand. · Free website", what: "Instagram promo · 1:1 · motion sting with sound design", video: "/kevin/video/motion-grand.mp4", poster: "/kevin/video/motion-grand.jpg", square: true },
+  { name: "Harmonia das Flores · Reel", what: "15 s Instagram reel · 9:16 · springs, masks and SFX on the beat", video: "/kevin/video/motion-harmonia-flow.mp4", poster: "/kevin/video/motion-harmonia-flow.jpg" },
+];
+
 export const JOBS = [
   { co: "Goiás Direto", via: "Client · through Comply", role: "MVP · economic news portal", when: "Nov 2026 to Present", pts: ["MVP of a news portal for Goiás on the AgroPujante base: editorial home, article pages, light and dark themes and app-style mobile navigation", "Scope, timeline and pricing delivered as a web page and PDF"] },
   { co: "Avodah Optical", via: "Client · with my business partner", role: "Customer service platform (SAC)", when: "Sep 2026 to Present", pts: ["Built and run the customer service platform of an eyewear distributor: WhatsApp inbox for stores, customers and sales reps, tickets and queues, knowledge base, dashboards and an AI agent layer", "Next.js 16, PostgreSQL 17 + pgvector, Redis, self-hosted Ubuntu"] },

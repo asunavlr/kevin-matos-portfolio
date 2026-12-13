@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useScroll, useTransfo
 import { Analytics } from "@vercel/analytics/react";
 import { RUNNERS } from "./runners";
 import Blog from "./Blog";
-import { CASES, CERTS, JOBS, LINKS, NOTES, REPOS, SITES, STATS, TESTIMONIALS } from "./data";
+import { CASES, CERTS, JOBS, LINKS, MOTION, NOTES, REPOS, SITES, STATS, TESTIMONIALS } from "./data";
 
 const ease = [0.22, 1, 0.36, 1];
 const W = "mx-auto max-w-[1440px] px-5 sm:px-[68px]";
@@ -602,6 +602,35 @@ function Clients() {
   );
 }
 
+/* Motion design: vídeos feitos em código, tocam mudos em loop. */
+function Motion() {
+  return (
+    <Section id="motion" eyebrow="Motion design · Edits · Design" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Sound on for the full effect.">
+      {MOTION.filter((m) => m.featured).map((m) => (
+        <figure key={m.name} className="mb-10">
+          <video src={m.video} poster={m.poster} muted loop playsInline autoPlay controls preload="metadata" className="aspect-video w-full border border-line bg-ink/5 object-cover" />
+          <figcaption className="mt-3">
+            <h3 className="text-[15px] font-semibold">{m.name}</h3>
+            <p className="text-[13.5px] text-mute">{m.what}</p>
+          </figcaption>
+        </figure>
+      ))}
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-5">
+        {MOTION.filter((m) => !m.featured).map((m) => (
+          <figure key={m.name} className="min-w-0 lg:shrink" style={{ flexGrow: m.wide ? 16 / 9 : m.square ? 1 : 9 / 16, flexBasis: 0 }}>
+            <video src={m.video} poster={m.poster} muted loop playsInline autoPlay controls preload="metadata"
+              className={`w-full border border-line bg-ink/5 object-cover ${m.wide ? "aspect-video" : m.square ? "aspect-square" : "aspect-[9/16]"}`} />
+            <figcaption className="mt-3">
+              <h3 className="text-[15px] font-semibold">{m.name}</h3>
+              <p className="text-[13.5px] text-mute">{m.what}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 /* Uma citação por vez, grande, como um destaque editorial. */
 function Feedback() {
   const [i, setI] = useState(0);
@@ -966,6 +995,7 @@ function Home() {
         <Hero />
         <Work onOpen={open} />
         <Clients />
+        <Motion />
         <Feedback />
         <Code />
         <Experience />
