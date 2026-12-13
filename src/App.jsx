@@ -121,7 +121,7 @@ function Wordmark({ compact = false, className = "" }) {
 /* ---------- navegação ---------- */
 
 const MENUS = [
-  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
+  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
   ["Clients", [["Client sites", SITES.slice(0, 6).map((x) => [x.name, x.url])], ["More", [["All client sites", "#clients"], ["Client feedback", "#feedback"], ["Comply studio", LINKS.studio]]]]],
   ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Blog", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
 ];
@@ -136,6 +136,7 @@ function Search({ q, onClose }) {
   const all = [
     ...CASES.map((c) => ["Project", c.name, `#project/${c.id}`, c.lede]),
     ...SITES.map((x) => ["Client site", x.name, x.url, x.what]),
+    ...MOTION.map((m) => ["Motion", m.name, "#motion", m.what]),
     ...REPOS.map((r) => ["Open source", r.name, `${LINKS.github}/${r.name}`, `${r.lang} · ${r.desc}`]),
     ...CERTS.map((c) => ["Certificate", c.name, c.verify || c.url, c.org]),
     ...NOTES.map((n) => ["Note", n.title, "#notes", n.tldr]),
