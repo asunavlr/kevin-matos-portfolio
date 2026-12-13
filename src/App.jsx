@@ -649,7 +649,9 @@ function MotionRow({ items }) {
     <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-5">
       {items.map((m) => (
         <figure key={m.name} className="min-w-0" style={{ flexGrow: ratio(m), flexBasis: 0 }}>
-          <video src={m.video} poster={m.poster} muted loop playsInline autoPlay controls preload="metadata"
+          <video src={m.video} poster={m.poster} muted loop playsInline autoPlay preload="metadata"
+            onMouseEnter={(e) => { e.currentTarget.controls = true; }} onMouseLeave={(e) => { if (document.fullscreenElement !== e.currentTarget) e.currentTarget.controls = false; }}
+            onTouchStart={(e) => { e.currentTarget.controls = true; }}
             className="w-full border border-line bg-ink/5" style={{ aspectRatio: ratio(m) }} />
           <figcaption className="mt-3">
             <h3 className="text-[15px] font-semibold">{m.name}</h3>
