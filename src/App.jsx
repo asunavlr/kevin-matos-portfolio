@@ -641,29 +641,46 @@ function Clients() {
 }
 
 /* Motion design: vídeos feitos em código, tocam mudos em loop. */
-function Motion() {
+function Clip({ m, frame }) {
+  const ref = useRef(null);
+  const [sound, setSound] = useState(false);
+  const toggle = () => {
+    const v = ref.current; if (!v) return;
+    document.querySelectorAll("#motion video").forEach((o) => { if (o !== v) o.muted = true; });
+    v.muted = sound; if (!sound) { v.currentTime = 0; v.play(); }
+    setSound(!sound);
+  };
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    const on = () => setSound(!v.muted);
+    v.addEventListener("volumechange", on);
+    return () => v.removeEventListener("volumechange", on);
+  }, []);
   return (
-    <Section id="motion" eyebrow="Motion design · Edits · Design" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Sound on for the full effect.">
-      {MOTION.filter((m) => m.featured).map((m) => (
-        <figure key={m.name} className="mb-10">
-          <video src={m.video} poster={m.poster} muted loop playsInline autoPlay controls preload="metadata" className="aspect-video w-full border border-line bg-ink/5 object-cover" />
-          <figcaption className="mt-3">
-            <h3 className="text-[15px] font-semibold">{m.name}</h3>
-            <p className="text-[13.5px] text-mute">{m.what}</p>
-          </figcaption>
-        </figure>
-      ))}
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-5">
-        {MOTION.filter((m) => !m.featured).map((m) => (
-          <figure key={m.name} className="min-w-0 lg:shrink" style={{ flexGrow: m.wide ? 16 / 9 : m.square ? 1 : 9 / 16, flexBasis: 0 }}>
-            <video src={m.video} poster={m.poster} muted loop playsInline autoPlay controls preload="metadata"
-              className={`w-full border border-line bg-ink/5 object-cover ${m.wide ? "aspect-video" : m.square ? "aspect-square" : "aspect-[9/16]"}`} />
-            <figcaption className="mt-3">
-              <h3 className="text-[15px] font-semibold">{m.name}</h3>
-              <p className="text-[13.5px] text-mute">{m.what}</p>
-            </figcaption>
-          </figure>
-        ))}
+    <figure className="min-w-0">
+      <div className={`relative overflow-hidden border border-line bg-card ${frame}`}>
+        <video ref={ref} src={m.video} poster={m.poster} muted loop playsInline autoPlay preload="metadata" onClick={toggle} className="h-full w-full cursor-pointer object-contain" />
+        <button onClick={toggle} className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-ink/80 px-3.5 py-1.5 text-[12.5px] font-medium text-white backdrop-blur">
+          {sound ? "Sound off" : "Sound on"}
+        </button>
+      </div>
+      <figcaption className="mt-3">
+        <h3 className="text-[15px] font-semibold">{m.name}</h3>
+        <p className="text-[13.5px] text-mute">{m.what}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Motion() {
+  const top = MOTION.filter((m) => m.featured), rest = MOTION.filter((m) => !m.featured);
+  return (
+    <Section id="motion" eyebrow="Motion design · Edits · Design" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Tap any film for sound.">
+      <div className="grid gap-8 sm:grid-cols-2 sm:gap-5">
+        {top.map((m) => <Clip key={m.name} m={m} frame="aspect-video" />)}
+      </div>
+      <div className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-5">
+        {rest.map((m) => <Clip key={m.name} m={m} frame="aspect-[4/5]" />)}
       </div>
     </Section>
   );

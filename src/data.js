@@ -10,7 +10,7 @@ export const LINKS = {
 export const STACK = ["Next.js", "React", "TypeScript", "Python", "FastAPI", "Go", "NestJS", "PostgreSQL", "Supabase", "pgvector", "Pinecone", "LangGraph", "Agno", "Claude", "OpenAI", "Langfuse", "MCP", "Docker", "Redis", "Kafka", "RabbitMQ", "AWS", "Java", "C++", "Railway", "Vercel", "Tailwind", "GSAP", "three.js", "Expo"];
 
 export const STATS = [
-  { n: 2, suffix: "+", label: "years shipping production SaaS end to end" },
+  { n: 3, suffix: "+", label: "years shipping production SaaS end to end" },
   { n: 1, prefix: "R$", suffix: "M+", label: "ARR on the rural-data platform I worked on" },
   { n: 40, suffix: "+", label: "websites delivered to real clients" },
   { n: 284, label: "automated tests in one Go service" },
