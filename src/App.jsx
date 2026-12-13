@@ -430,6 +430,21 @@ function Hero() {
   );
 }
 
+function HashScroll() {
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || id.includes("/")) return;
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById(id);
+      if (el) { el.scrollIntoView({ block: "start" }); if (tries++ < 3) setTimeout(go, 400); }
+      else if (tries++ < 20) setTimeout(go, 100);
+    };
+    go();
+  }, []);
+  return null;
+}
+
 function Section({ id, eyebrow, title, sub, children }) {
   return (
     <section id={id} className="scroll-mt-20">
@@ -996,6 +1011,7 @@ function Home() {
         <Work onOpen={open} />
         <Clients />
         <Motion />
+        <HashScroll />
         <Feedback />
         <Code />
         <Experience />
