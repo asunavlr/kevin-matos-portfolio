@@ -699,3 +699,13 @@ export const CERTS = [
   { name: "Claude Platform 101", org: "Anthropic", date: "Nov 2026", note: "Certificate of completion.", img: "/kevin/certs/anthropic-platform-101.jpg", url: "/kevin/certs/anthropic-platform-101.pdf", verify: "https://verify.skilljar.com/c/yyykeg366od4" },
   { name: "Introduction to Claude Cowork", org: "Anthropic", date: "Nov 2026", note: "Certificate of completion.", img: "/kevin/certs/anthropic-cowork.jpg", url: "/kevin/certs/anthropic-cowork.pdf", verify: "https://verify.skilljar.com/c/en6v4pmc2vua" },
 ];
+
+export const DESIGN = {
+  boards: [
+    { name: "grand.", what: "Brand system · part-time jobs, Dublin", img: "/kevin/design/board-grand.jpg" },
+    { name: "Comply", what: "Brand system · studio", img: "/kevin/design/board-comply.jpg" },
+    { name: "Harmonia das Flores", what: "Brand system · florist", img: "/kevin/design/board-harmonia.jpg" },
+    { name: "Kevin Matos", what: "Personal brand system", img: "/kevin/design/board-kevin.jpg" },
+  ],
+  posts: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `/kevin/design/grand-0${i}.jpg`),
+};

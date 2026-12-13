@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useScroll, useTransfo
 import { Analytics } from "@vercel/analytics/react";
 import { RUNNERS } from "./runners";
 import Blog from "./Blog";
-import { CASES, CERTS, JOBS, LINKS, MOTION, NOTES, REPOS, SITES, STATS, TESTIMONIALS } from "./data";
+import { CASES, CERTS, DESIGN, JOBS, LINKS, MOTION, NOTES, REPOS, SITES, STATS, TESTIMONIALS } from "./data";
 
 const ease = [0.22, 1, 0.36, 1];
 const W = "mx-auto max-w-[1440px] px-5 sm:px-[68px]";
@@ -121,7 +121,7 @@ function Wordmark({ compact = false, className = "" }) {
 /* ---------- navegação ---------- */
 
 const MENUS = [
-  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
+  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["grand. — Instagram campaign", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
   ["Clients", [["Client sites", SITES.slice(0, 6).map((x) => [x.name, x.url])], ["More", [["All client sites", "#clients"], ["Client feedback", "#feedback"], ["Comply studio", LINKS.studio]]]]],
   ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Blog", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
 ];
@@ -668,8 +668,35 @@ function Motion() {
   const by = (s) => MOTION.find((m) => m.name.startsWith(s));
   const rows = [[by("Kevin"), by("Harmonia das Flores · Reel")], [by("Comply"), by("Harmonia das Flores · Estudo"), by("grand.")]];
   return (
-    <Section id="motion" eyebrow="Motion design · Edits · Design" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Turn the sound on for the full effect.">
+    <Section id="motion" eyebrow="Motion design · Edits" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Turn the sound on for the full effect.">
       <div className="flex flex-col gap-10">{rows.map((r, i) => <MotionRow key={i} items={r.filter(Boolean)} />)}</div>
+    </Section>
+  );
+}
+
+function Design() {
+  const [open, setOpen] = useState(null);
+  return (
+    <Section id="design" eyebrow="Design" title="Brand systems and social." sub="Identity boards built from each brand's real colours, type and work, then campaigns that use them.">
+      <div className="grid gap-5 sm:grid-cols-2">
+        {DESIGN.boards.map((b) => (
+          <button key={b.name} onClick={() => setOpen(b.img)} className="group block border border-line/15 bg-card text-left">
+            <div className="overflow-hidden"><img src={b.img} alt={`${b.name} brand board`} loading="lazy" className="aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" /></div>
+            <div className="flex items-baseline justify-between gap-4 p-4"><b className="text-[15px]">{b.name}</b><span className="text-[13px] text-mute">{b.what}</span></div>
+          </button>
+        ))}
+      </div>
+      <p className="mt-12 mb-4 font-mono text-[12px] uppercase tracking-[.14em] text-mute">grand. · Instagram campaign · 9 directions</p>
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        {DESIGN.posts.map((src, i) => (
+          <button key={src} onClick={() => setOpen(src)} className="block overflow-hidden"><img src={src} alt={`grand. post direction ${i + 1}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-[1.03]" /></button>
+        ))}
+      </div>
+      {open && (
+        <div onClick={() => setOpen(null)} className="fixed inset-0 z-[100] grid cursor-zoom-out place-items-center bg-black/85 p-4 sm:p-10">
+          <img src={open} alt="" className="max-h-full max-w-full object-contain" />
+        </div>
+      )}
     </Section>
   );
 }
@@ -1039,6 +1066,7 @@ function Home() {
         <Work onOpen={open} />
         <Clients />
         <Motion />
+        <Design />
         <HashScroll />
         <Feedback />
         <Code />
