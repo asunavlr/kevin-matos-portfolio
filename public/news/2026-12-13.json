@@ -1,0 +1,402 @@
+{
+ "date": "2026-12-13",
+ "headline": "NVIDIA opens Nemotron training data as Phonon TTS adds 10 languages",
+ "intro": "Today's edition is about open building blocks for engineers: the released datasets behind NVIDIA's Nemotron models and a small on-device speech model that now covers 15 languages. We also cover Google DeepMind models for power grid congestion and kinase signaling, OpenAI security guidance for human rights defenders, and two papers on latent knowledge in foundation models and instruction-guided character animation.",
+ "items": [
+  {
+   "title": "NVIDIA details the open training data behind Nemotron 3 and 3.5",
+   "summary": "NVIDIA published a guide to the training datasets it has released for the Nemotron 3 and 3.5 model families on Hugging Face. Across seven models, 72 datasets used in training are public, covering pretraining, supervised fine-tuning and reinforcement learning. Much of the data is synthetic and generated with a range of open models.",
+   "why": "Released pretraining corpora, SFT sets and RL environments let engineers study, reproduce or reuse a real model training pipeline instead of guessing at it.",
+   "idea": "Pull a Nemotron RL blend built on NeMo Gym and use its prompts and checkers to fine-tune a small model on tool-use or instruction-following tasks.",
+   "tags": [
+    "open data",
+    "training",
+    "LLMs"
+   ],
+   "slug": "nemotron-open-training-data",
+   "deck": "Seventy-two Hugging Face datasets behind seven Nemotron models are public, and NVIDIA explains how each training stage was built.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "NVIDIA published a Hugging Face blog post that maps out the training data released for its Nemotron 3 and 3.5 models. The post covers where the data came from, how it was built, and where to find it. Each NVIDIA dataset card now says which models the dataset helped train.",
+      "NVIDIA points to outside assessments of how open the models are. Nemotron 3 Nano, 3 Super, 3 Ultra and 3.5 Super VL each score 83 out of 100 on the Artificial Analysis Openness Index, which looks at model availability, training data access and transparency. In its September 2026 State of Open Source AI report, Mozilla reviewed 16 notable open model releases and found that Nemotron was the only family making any training data available.",
+      "Across the seven Nemotron 3 and 3.5 models in the post, 72 Hugging Face datasets used in training are public. NVIDIA says this is a subset of the full training data. For image data, it releases annotations and pointers to the source images. The company also says it plans to invest $26 billion over five years, mostly in open model development."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Pretraining: Nemotron 3 Nano and 3 Super trained on about 25 trillion tokens, and 3 Ultra on about 20 trillion. The released corpora include Nemotron-CC, English web text filtered from Common Crawl, which makes up 9.1 trillion tokens of 3 Ultra's mix. Other sets are Nemotron-Pretraining-Code (curated GitHub code plus synthetic code), Nemotron-CC-Math, and specialized sets for STEM reasoning, scientific coding and law. Some of this data is synthetic, such as rephrased or translated web pages.",
+      "Supervised fine-tuning: The Nemotron-Post-Training collection has SFT data for chat and instruction following, math, science, code and software engineering, agentic tool use, safety and multilingual use. Much of it is built from curated prompts, with answers written by strong open teacher models and then filtered and verified.",
+      "Reinforcement learning: Because RL scores the model's own outputs, the released data is the set of prompts and environments, such as unit tests for code, known answers for math and schema checks for tool calls. For Nemotron 3 Nano, 3 Super, 3 Ultra and 3.5 Lightning, NVIDIA publishes each model's RL training blends, built on NeMo Gym. Synthetic data is generated with open models including DeepSeek, GLM, gpt-oss, Kimi, Mistral, phi-4, Qwen and Nemotron itself. No Nemotron model starts from those models' weights, although Nemotron 3.5 Bolt E4B builds on Google's Gemma."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The seven public RL blends for 3 Ultra hold about 338,000 prompts. About a quarter of them train instruction following, and most of the rest cover tool use, software engineering, math and coding. Generated examples go through three kinds of checks before training, and the same checks run on chat data."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The released datasets are only part of what trained the models, and image data comes as annotations and pointers, not the images themselves. Much of the data comes from other models, so its quality depends on those generators and on the filters. NVIDIA names the generating model on each chat dataset card and asks users to report what they find."
+     ]
+    }
+   ],
+   "points": [
+    "72 Hugging Face datasets across seven Nemotron 3 and 3.5 models are public",
+    "Four Nemotron models score 83/100 on the Artificial Analysis Openness Index",
+    "Nemotron-CC supplies 9.1 trillion tokens of 3 Ultra's pretraining mix",
+    "3 Ultra's seven public RL blends hold about 338,000 prompts",
+    "Dataset cards name the model that generated each chat dataset"
+   ],
+   "ideas": [
+    "Use Nemotron-CC-Math or the code corpus as a baseline when building a domain pretraining mix.",
+    "Reproduce a small RL run with a NeMo Gym blend and compare checker types like unit tests and schema checks.",
+    "Audit a synthetic SFT set by sampling examples from each named generator model and scoring them for quality."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/68d2fec8856b85d927e44d32/bYDLlZ7wNENkPPLdi-NfX.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "Phonon on-device TTS expands to 15 languages with 40M-parameter models",
+   "summary": "Gradium has added ten languages to Phonon, a small text-to-speech model that runs on the device, bringing the total to 15. Each language has its own model of about 40M parameters that runs on CPU in a phone, a laptop or a browser tab. The models work in Transformers and in ptts, a Rust inference engine that does not need PyTorch.",
+   "why": "It gives engineers offline, private, low-latency speech in many languages without a server or a large model.",
+   "idea": "Build an offline reading app in the browser with the phonon-tts npm package and a per-language Phonon model.",
+   "tags": [
+    "TTS",
+    "on-device",
+    "open models"
+   ],
+   "slug": "phonon-tts-15-languages",
+   "deck": "Ten new 40M-parameter checkpoints add Arabic, Japanese, Korean, Hindi and more to a speech model that runs on a single CPU core.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Gradium released Phonon in October as a small text-to-speech model that runs locally, and it has passed one million downloads on Hugging Face. The new release adds Arabic, Dutch, Finnish, Hindi, Italian, Japanese, Korean, Norwegian, Polish and Swedish. With English, French, German, Spanish and Portuguese, Phonon now covers 15 languages.",
+      "All ten new models are released under the CC BY-NC 4.0 licence, the same as Phonon 40M. They are free for research and non-commercial use."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each language gets its own model of about 40M parameters, which is small enough to run on CPU in a phone, a laptop or a browser tab. Every model ships with a built-in voice, and more voices are in gradium/phonon-voices. The models can also clone a voice from a short recording or use a voice designed in Gradium Studio.",
+      "The checkpoints work in Hugging Face Transformers 5.21 and later through AutoModelForTextToWaveform and AutoProcessor. You point model_id at a language checkpoint such as gradium/phonon-40m-sv and pass a voice embedding with the text. For other runtimes, ptts is an open-source engine written in Rust. It runs on x86, Arm and WebAssembly CPUs, on GPUs through CUDA, Metal, Vulkan and WebGPU, and on NPUs through Core ML and Snapdragon QNN.",
+      "ptts has a command line (uvx ptts --lang it --model hf://gradium/phonon-40m-it), a Python API, an npm package called phonon-tts, Swift, Android, Rust and C packages, a Docker image with an OpenAI-compatible API, and a Home Assistant app."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In blind tests on expressive sentences, native listeners picked Phonon in 78 to 97% of votes in nine of the ten new languages. The comparisons were against the leading on-device model in each language, including Kokoro, the tiny-voca models and Supertonic 3. In Norwegian, Phonon won 61% of votes against OmniVoice, a model about 15 times its size.",
+      "On the Open TTS Leaderboard, which now covers 35 languages and ranks intelligibility by word error rate, Phonon ranks first for both fixed voice and voice cloning in nine of ten languages. The next best model is usually 10 to 100 times larger. The exception is Italian with a fixed voice, where Reverb-TTS, about 7 times larger, leads by a very small margin. On one core of an Apple M5 Pro, Phonon generates speech about 35 times faster than real time, with first audio after about 5 ms."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The non-commercial licence rules out product use without another agreement. Each language is a separate model, so a multilingual app has to load and switch checkpoints. The listening tests compared Phonon with on-device models, not large server-side systems."
+     ]
+    }
+   ],
+   "points": [
+    "Ten new languages bring Phonon to 15",
+    "Each model has about 40M parameters and runs on CPU",
+    "About 35x real time on one M5 Pro core, first audio in about 5 ms",
+    "First in 9 of 10 languages on the Open TTS Leaderboard",
+    "Licensed CC BY-NC 4.0"
+   ],
+   "ideas": [
+    "Add a local voice to a Home Assistant setup with the ptts Home Assistant app.",
+    "Run the ptts Docker image as a drop-in OpenAI-compatible TTS endpoint for an internal prototype.",
+    "Benchmark Phonon WebGPU against WebAssembly CPU in a browser tab to choose a fallback path."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/phonon-15-languages",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/phonon-15-languages/thumbnail.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "DeepMind's CANOS models reroute power around grid congestion in milliseconds",
+   "summary": "Google DeepMind introduced CANOS-PST and CANOS-Switch, two machine learning models that help grid operators relieve transmission congestion. In simulations on realistic networks, they find routing options in milliseconds instead of relying on costly changes to power generation. One model controls phase-shifting transformers, and the other controls substation switches.",
+   "why": "It shows learned models replacing slow physics-based optimizers in a real-time control loop where speed changes which actions are practical.",
+   "idea": "Train a small graph model to predict line loadings on an open power-flow test case and compare its speed with a standard AC solver.",
+   "tags": [
+    "energy",
+    "optimization",
+    "ML systems"
+   ],
+   "slug": "canos-grid-congestion",
+   "deck": "Two models steer existing grid hardware to move power onto lines with spare capacity, far faster than conventional optimizers.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Google DeepMind's Energy Grids Team announced CANOS-PST and CANOS-Switch. Both aim to relieve congestion, which happens when grids have enough power but lack the transmission capacity to move it where it is needed. Each line can only carry a limited amount of power before it overheats, and a single overloaded line threatens the whole grid.",
+      "Operators usually clear congestion by turning generation down on one side of a bottleneck and up on the other. That is expensive, and consumers often pay for it through their bills or supply contracts."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Grids often have spare capacity on lines next to the overloaded ones. Operators can move power onto those lines in two ways. Power flow control steers how much power travels on each line. Topology optimization changes how the grid is connected. CANOS-PST handles phase-shifting transformers for flow control, and CANOS-Switch handles switches that open or close connections inside substations.",
+      "Changing a single transformer or switch affects the whole network. Traditional optimizers can trace those effects, but they must solve the physics of alternating current across huge numbers of possible settings. That is too slow for daily operations, so operators fall back on generator changes even when existing hardware could have cleared the bottleneck. The CANOS models find routing options in milliseconds in simulation, which DeepMind describes as orders of magnitude faster than conventional methods."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "DeepMind gives cost figures for the problem. In 2025, U.S. grid congestion costs exceeded $17 billion, and European congestion management reached an estimated €8.9 billion in 2024."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The results come from simulations based on realistic networks, not live grid operation. The post describes the models as something that could help operators, so how they fit into control room workflows and safety checks is still open."
+     ]
+    }
+   ],
+   "points": [
+    "CANOS-PST controls phase-shifting transformers; CANOS-Switch controls substation switches",
+    "Finds routing options in milliseconds in simulation",
+    "Avoids costly generation changes",
+    "U.S. congestion costs exceeded $17 billion in 2025"
+   ],
+   "ideas": [
+    "Build a surrogate model that ranks candidate switch actions, then check only the top few with a full AC power-flow solver.",
+    "Prototype a dashboard that flags overloaded lines and lists neighboring lines with spare capacity.",
+    "Compare learned and exact solvers on latency and constraint violations across many simulated contingencies."
+   ],
+   "source": "Google DeepMind",
+   "org": null,
+   "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+   "hf": null,
+   "image": null,
+   "published": "2026-12-11"
+  },
+  {
+   "title": "AlphaFold Kinome predicts which kinases switch which proteins across six species",
+   "summary": "Google DeepMind introduced AlphaFold Kinome, a model built on AlphaFold 3 that predicts how kinase enzymes add phosphate tags to target proteins. With EMBL-EBI it is releasing more than 150 million kinase signaling predictions across humans and five model organisms in the AlphaFold Database. An AlphaFold Kinome Science Skill for Google Antigravity is also available.",
+   "why": "A large, scored interaction dataset and an agent skill give engineers in bio and data tooling a ready resource to query and build on.",
+   "idea": "Load the kinase predictions into a graph database and build a tool that traces likely signaling chains from a given kinase.",
+   "tags": [
+    "biology",
+    "AlphaFold",
+    "datasets"
+   ],
+   "slug": "alphafold-kinome",
+   "deck": "More than 150 million predicted kinase interactions, each with a confidence score, begin to fill in the cell's signaling wiring diagram.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Google DeepMind announced AlphaFold Kinome, a molecular biology model that predicts how a cell's signaling enzymes, called kinases, act on other proteins. Together, a cell's kinases are called the kinome. Kinases act on target proteins by attaching phosphate tags to specific sites, which switches those proteins on or off.",
+      "With EMBL's European Bioinformatics Institute, DeepMind is releasing more than 150 million kinase signaling predictions across six species, humans and five model organisms, in the AlphaFold Database. It is also releasing an AlphaFold Kinome Science Skill for Google Antigravity."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Confirming which kinase modifies a protein normally takes a complex, slow wet-lab assay. A faster approach tests kinases one by one against short protein fragments called peptides, but it is still costly and does not capture how full-length proteins fold and meet in 3D.",
+      "AlphaFold Kinome uses AlphaFold 3 to model the kinase, the full-length target protein and essential chemical cofactors together in 3D space. It predicts which kinase acts on which site and gives a confidence score for each short-lived interaction. DeepMind describes this as moving from static structures to network biology."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "For more than 95% of known protein phosphate sites across species, scientists do not know which kinase acts on them. The release contains more than 150 million predictions across six species."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "These are predictions with confidence scores, not lab confirmations, and the post notes that definitive confirmation still needs wet-lab assays. How well the predicted links hold up in experiments will decide how useful they are."
+     ]
+    }
+   ],
+   "points": [
+    "Built on AlphaFold 3",
+    "More than 150 million predictions across six species",
+    "Each predicted interaction has a confidence score",
+    "Released with EMBL-EBI in the AlphaFold Database",
+    "Includes an AlphaFold Kinome Science Skill for Google Antigravity"
+   ],
+   "ideas": [
+    "Build a confidence-filtered search UI over the predictions for a single organism.",
+    "Join the predictions with your own phosphoproteomics data to rank candidate kinases per site.",
+    "Try the Antigravity skill in an agent workflow that drafts hypotheses about a signaling pathway."
+   ],
+   "source": "Google DeepMind",
+   "org": null,
+   "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+   "hf": null,
+   "image": null,
+   "published": "2026-12-10"
+  },
+  {
+   "title": "Survey: understanding and harnessing latent knowledge in foundation models",
+   "summary": "Researchers at the National University of Singapore survey latent knowledge, meaning information a model has learned but does not reliably express or use under given conditions. The paper covers how to find it, elicit and control it, transfer it between models, and evaluate it. It stresses checking where performance gains actually come from.",
+   "why": "Engineers who evaluate models with one prompt format may be underestimating or misreading what those models know.",
+   "idea": "Build an eval harness that asks each fact in several phrasings and reports how stable the answers are.",
+   "tags": [
+    "interpretability",
+    "evaluation",
+    "paper"
+   ],
+   "slug": "latent-knowledge-survey",
+   "deck": "A model can know a fact and still miss it when asked directly; this survey organizes the methods for finding and using that hidden knowledge.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The paper defines latent knowledge as learned information and regularities whose expression or use is limited under specified task and access conditions. The authors give two examples. Rephrasing a question can break factual recall: a model might complete a sentence with Warsaw as Marie Curie's birthplace but miss it when asked directly. A model can also answer a visual question correctly without using the image.",
+      "The survey relates latent knowledge to parametric knowledge, implicit knowledge and dark knowledge in distillation. It compares studies by content, internal carrier, method and supporting evidence."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The paper is organized around discovery, elicitation, transfer and evaluation. For discovery, behavioral comparisons show when answers change, probes can recover information missing from an answer, and targeted interventions on components and computational paths test whether the model actually uses that information to decide.",
+      "The authors warn that gains need a source check. A prompt may cue prior knowledge, a supervised readout may learn part of the task, and a donor model may supply an item-specific clue. For transfer, they ask how the receiving model does on new inputs, whether it still needs the donor at inference, and which original capabilities it keeps. They also review measures of accessibility and stability, internal signals for judging answer reliability, and the computational cost of elicitation."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Open problems include validating perceptual and action knowledge that is hard to put into words, telling elicitation apart from new learning, and tracking changes across architectures and model updates. For scientific discovery, world models and agents, the question is whether inferred regularities survive independent tests and can be revised when counterexamples appear."
+     ]
+    }
+   ],
+   "points": [
+    "Defines latent knowledge relative to task and access conditions",
+    "Rephrasing a question can turn a correct answer into a wrong one",
+    "Probes find information; interventions test whether it is used",
+    "Gains from prompts, readouts or donor models need a source check"
+   ],
+   "ideas": [
+    "Add paraphrase-consistency checks to an existing benchmark to measure hidden recall.",
+    "Train a linear probe on a model's hidden states to predict answer correctness and use it as a reliability signal.",
+    "For a VQA task, run each question with and without the image to find answers that ignore the visual input."
+   ],
+   "source": "Paper",
+   "org": "National University of Singapore",
+   "url": "https://arxiv.org/abs/2612.17246",
+   "hf": "https://huggingface.co/papers/2612.17246",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.17246.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "EditAnimate: character animation that edits reference motion from a text instruction",
+   "summary": "Researchers from UNC Chapel Hill, Adobe and the University of Maryland present EditAnimate, which animates a character in a still image from a reference video while applying a text edit to the motion. They found that plain fine-tuning makes the model copy the reference and ignore the instruction. An extra loss term, the instruction contrast, fixes this.",
+   "why": "The reference shortcut is a general failure in conditional generation, and the fix shows how to make a model pay attention to a weak conditioning signal.",
+   "idea": "Generate the same video with and without an instruction and measure the difference to detect when your model ignores the text.",
+   "tags": [
+    "video generation",
+    "training",
+    "paper"
+   ],
+   "slug": "editanimate-instruction-contrast",
+   "deck": "A contrastive term in the flow-matching objective stops a video model from simply copying the reference motion.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Character image animation brings a character in a still image to life using the motion from a reference video. Existing methods reproduce that motion faithfully. Creators often want to change one part, such as the direction of movement or the pose of a limb, while keeping the rest. EditAnimate follows the reference video and applies edits given as text.",
+      "The paper's example: SCAIL-2 copies a sideways walk from the reference and walks off a cliff, while EditAnimate follows the instruction to walk backwards and keeps the person on the path."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Filmed pairs of the same motion with and without an edit are rare, so the authors render training pairs from 3D motion datasets that contain motions before and after edits. Fine-tuning a video generator on these pairs with the standard flow-matching loss still fails. The model copies the reference and its outputs with and without an edit such as \"look up\" are nearly the same. The authors call this the reference shortcut.",
+      "The cause is that the image and reference video determine most of the target, so the model can reach low loss without reading the instruction. The fix, called instruction contrast, adds a term to the flow-matching objective that pushes the model to focus on the fine-grained motion differences the instruction causes."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The model is fine-tuned only on rendered videos. The authors report that it generalizes to real people and filmed motion, and to cartoon and animal characters. On in-the-wild videos, they say it applies the requested edits while keeping the rest of the reference motion better than all compared methods, including commercial systems. The paper includes a section on limitations and failure cases."
+     ]
+    }
+   ],
+   "points": [
+    "Animates a still image from a reference video plus a text edit",
+    "Naive fine-tuning causes a reference shortcut that ignores the text",
+    "Instruction contrast adds a term to the flow-matching loss",
+    "Trained on rendered pairs, generalizes to real and cartoon characters"
+   ],
+   "ideas": [
+    "Build a regression test that flags conditional models whose outputs barely change when the instruction changes.",
+    "Render paired training data from a 3D motion library to fine-tune for a narrow edit type.",
+    "Try a contrastive loss term on a different conditional task where one input dominates the output."
+   ],
+   "source": "Paper",
+   "org": "Adobe",
+   "url": "https://arxiv.org/abs/2612.15464",
+   "hf": "https://huggingface.co/papers/2612.15464",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.15464.png",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "OpenAI shares AI security resources for human rights defenders",
+   "summary": "On Human Rights Day, OpenAI published guidance for human rights defenders who use its tools. It covers account security, Lockdown Mode, data controls and Temporary Chat, and access to Daybreak for authorized defensive security work. OpenAI is also holding roundtables with defenders, including critics of AI and of OpenAI.",
+   "why": "It lists concrete protections and their limits that matter for anyone building tools that handle sensitive sources or at-risk users.",
+   "idea": "Write a threat-model checklist for an AI tool used by a small NGO that covers passkeys, data retention and prompt-injection exposure.",
+   "tags": [
+    "security",
+    "privacy",
+    "policy"
+   ],
+   "slug": "openai-human-rights-defenders",
+   "deck": "OpenAI collects its security and data controls for defenders and explains when those protections apply.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI marked Human Rights Day by publishing resources for human rights defenders, people who work peacefully to protect human rights, such as organizers, lawyers, journalists and researchers. It highlighted Reclamo AI, built by Justicia Lab with the New York Legal Assistance Group, which helps communities understand wage theft in their own language and find legal help.",
+      "OpenAI says AI can help small teams review material from afar, translate, find patterns and organize evidence. It also notes that defenders must protect sources, witnesses and themselves, and should weigh the limits of safeguards before using AI on sensitive material."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The guidance points to passkeys and multi-factor authentication, and to Advanced Account Security for eligible accounts. Lockdown Mode limits certain connections that could expose sensitive information through malicious instructions. Data controls and Temporary Chat explain choices about training, history and retention. Organizations can look at nonprofit access to ChatGPT and OpenAI Academy material.",
+      "Daybreak gives qualified teams access to advanced capabilities for authorized defensive work, such as finding vulnerabilities and investigating threats. Access is limited to approved users and subject to safeguards because the same capabilities can be misused. Defenders can report problematic content and appeal account restrictions, and OpenAI says it is building a dedicated pathway for issues specific to their work."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI acknowledges that AI can be used against defenders. Its threat reports cover surveillance and harassment of critics, including a June case where it banned accounts likely originating in China that generated content to harass Chinese dissidents. The defender-specific reporting pathway is still in development."
+     ]
+    }
+   ],
+   "points": [
+    "Lockdown Mode limits connections that could leak data via malicious instructions",
+    "Temporary Chat and data controls cover training, history and retention",
+    "Daybreak offers vetted access to defensive security capabilities",
+    "OpenAI is holding regional roundtables, including with critics"
+   ],
+   "ideas": [
+    "Audit an agent integration for prompt-injection paths that could leak sensitive files, similar to what Lockdown Mode limits.",
+    "Build a multilingual intake form that routes wage-theft reports to legal aid, following the Reclamo AI pattern.",
+    "Set up an org-wide policy enforcing passkeys and short retention for staff using AI on sensitive cases."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/honoring-human-rights-defenders",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/Xdmtv5tdXIocz3bPm5yfj/5edcd08c885e9947fdc6349dfeedd7a9/honoring-human-rights-defenders-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-10"
+  }
+ ]
+}
