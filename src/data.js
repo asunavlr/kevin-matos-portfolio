@@ -708,7 +708,8 @@ export const DESIGN = {
     { name: "Kevin Matos", what: "Personal brand system", img: "/kevin/design/board-kevin.jpg" },
   ],
   posts: [
-    ...[1, 2, 3, 4, 5].map((i) => `/kevin/design/grand-s0${i}.jpg`),
+    ...[1, 2, 3, 4].map((i) => `/kevin/design/grand-s0${i}.jpg`),
+    "/kevin/design/grand-s05b.jpg",
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `/kevin/design/grand-0${i}.jpg`),
   ],
 };
