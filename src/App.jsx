@@ -121,7 +121,7 @@ function Wordmark({ compact = false, className = "" }) {
 /* ---------- navegação ---------- */
 
 const MENUS = [
-  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["grand. — Instagram campaign", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
+  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["Instagram campaigns", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
   ["Clients", [["Client sites", SITES.slice(0, 6).map((x) => [x.name, x.url])], ["More", [["All client sites", "#clients"], ["Client feedback", "#feedback"], ["Comply studio", LINKS.studio]]]]],
   ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Blog", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
 ];
@@ -676,6 +676,7 @@ function Motion() {
 
 function Design() {
   const [open, setOpen] = useState(null);
+  const [all, setAll] = useState(false);
   return (
     <Section id="design" eyebrow="Design" title="Brand systems and social." sub="Identity boards built from each brand's real colours, type and work, then campaigns that use them.">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -686,12 +687,13 @@ function Design() {
           </button>
         ))}
       </div>
-      <p className="mt-12 mb-4 font-mono text-[12px] uppercase tracking-[.14em] text-mute">grand. · Instagram campaign · 9 directions</p>
+      <p className="mt-12 mb-4 font-mono text-[12px] uppercase tracking-[.14em] text-mute">Instagram campaigns · grand. · Comply · Harmonia</p>
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        {DESIGN.posts.map((src, i) => (
-          <button key={src} onClick={() => setOpen(src)} className="block overflow-hidden"><img src={src} alt={`grand. post direction ${i + 1}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-[1.03]" /></button>
+        {DESIGN.posts.slice(0, all ? undefined : 6).map((src, i) => (
+          <button key={src} onClick={() => setOpen(src)} className="block overflow-hidden"><img src={src} alt={`Instagram post ${i + 1}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-700 hover:scale-[1.03]" /></button>
         ))}
       </div>
+      {!all && <button onClick={() => setAll(true)} className="mx-auto mt-8 block rounded-full border border-line/30 px-6 py-3 text-[14px] transition-colors hover:bg-ink hover:text-paper">View more ({DESIGN.posts.length - 6})</button>}
       {open && (
         <div onClick={() => setOpen(null)} className="fixed inset-0 z-[100] grid cursor-zoom-out place-items-center bg-black/85 p-4 sm:p-10">
           <img src={open} alt="" className="max-h-full max-w-full object-contain" />
