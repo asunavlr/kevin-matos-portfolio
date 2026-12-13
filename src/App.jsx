@@ -494,7 +494,7 @@ function Carousel({ items, render, dark = false, item = "w-[82%]" }) {
 /* ---------- projetos: cards editoriais, os outros esmaecem no hover ---------- */
 
 /* Que parte de cada print aparece no recorte vertical. */
-const POS = { atlas: "50% center", avodah: "22% center", goias: "18% top", agro: "50% top", farm: "70% center", school: "75% center", prospect: "50% center", corvus: "20% center", comply: "18% center", integra: "left top" };
+const POS = { grand: "left top", atlas: "50% center", avodah: "22% center", goias: "18% top", agro: "50% top", farm: "70% center", school: "75% center", prospect: "50% center", corvus: "20% center", comply: "18% center", integra: "left top" };
 /* A Comply entra como último card, levando para o site do estúdio. */
 const STUDIO = { id: "comply", name: "Comply", kind: "Studio", year: "2026", lede: "My studio: custom web apps, internal systems and 40+ websites for business clients.", url: LINKS.studio };
 
@@ -509,10 +509,33 @@ function WorkCard({ c, onOpen }) {
   );
 }
 
+function FeaturedCase({ c, onOpen }) {
+  return (
+    <div className="mb-14 grid items-center gap-8 border border-line p-5 sm:p-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
+      <button onClick={() => onOpen(c.id)} className="relative block overflow-hidden text-left">
+        <img src={c.desktop} alt={c.name} loading="lazy" className="aspect-[16/10] w-full border border-line object-cover object-left-top" />
+        {c.mobile && <img src={c.mobile} alt="" loading="lazy" className="absolute bottom-3 right-3 hidden w-[22%] rounded-[14px] border border-line shadow-xl sm:block" />}
+      </button>
+      <div>
+        <p className="flex items-center gap-2.5 text-[13px] text-mute"><span className="h-2 w-2 rounded-full" style={{ background: c.color }} />Building now · {c.badge}</p>
+        <h3 className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.02em] sm:text-[52px]">{c.name}</h3>
+        <p className="mt-2 text-[15px] text-mute">{c.kind}</p>
+        <p className="mt-5 text-[16px] leading-relaxed">{c.lede}</p>
+        {c.metrics && <div className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">{c.metrics.map(([n, l]) => <div key={l}><p className="text-[26px] font-semibold leading-none">{n}</p><p className="mt-1.5 text-[12.5px] leading-snug text-mute">{l}</p></div>)}</div>}
+        <div className="mt-7 flex flex-wrap gap-3">
+          <button onClick={() => onOpen(c.id)} className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-bg">Read the case</button>
+          <a href={c.url} target="_blank" rel="noreferrer" className="rounded-full border border-line px-5 py-2.5 text-[14px] font-medium">{c.cta ?? "Visit"} ↗</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Work({ onOpen }) {
   return (
     <Section id="work" eyebrow="Selected work" title="Products I built, run or sold." sub="Real clients, real users. Open any project for the architecture and the decisions behind it.">
-      <Carousel items={[...CASES, STUDIO]} item="w-[82%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/4)]" render={(c) => <WorkCard c={c} onOpen={onOpen} />} />
+      <FeaturedCase c={CASES[0]} onOpen={onOpen} />
+      <Carousel items={[...CASES.slice(1), STUDIO]} item="w-[82%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/4)]" render={(c) => <WorkCard c={c} onOpen={onOpen} />} />
     </Section>
   );
 }

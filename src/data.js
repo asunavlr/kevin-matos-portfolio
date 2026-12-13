@@ -18,6 +18,29 @@ export const STATS = [
 
 export const CASES = [
   {
+    id: "grand",
+    name: "grand.",
+    kind: "Part-time job platform · Dublin",
+    badge: "Live since Dec 2026",
+    year: "2026",
+    url: "https://grand-dublin.vercel.app",
+    cta: "Open grand.",
+    desktop: "/kevin/shots/grand.jpg",
+    mobile: "/kevin/shots/grand-m.jpg",
+    gallery: ["/kevin/shots/grand-jobs.jpg", "/kevin/shots/grand-website.jpg"],
+    color: "#e0483b",
+    metrics: [["15", "students signed up so far"], ["29", "open shifts listed"], ["23", "Dublin businesses hiring"]],
+    lede: "A part-time job platform for students in Dublin: students show the hours they are free, cafés, restaurants, shops and hotels post shifts, and the two are matched by timetable.",
+    points: [
+      ["Product", "Profiles with CV, a weekly availability grid, shift listings by type and area, applications and messages"],
+      ["Businesses", "Job posting, a student directory and a free website offer that brings new employers in"],
+      ["Growth", "Instagram, a WhatsApp community, Facebook groups and motion promos I make myself"],
+      ["Stack", "Next.js 16 and React 19 on Vercel, Supabase for auth, Postgres and storage"],
+    ],
+    meaning: "I can take a product from idea to live users on my own: design, code, data and the work of getting people to use it.",
+    tags: ["Next.js 16", "React 19", "Supabase", "Postgres", "Tailwind", "Vercel"],
+  },
+  {
     id: "atlas",
     name: "ATLAS",
     kind: "Multi-agent AI platform",
@@ -546,6 +569,21 @@ export const CAPS = [
 
 /* What I'm building right now. */
 export const NOW = [{
+  name: "grand.",
+  title: "grand.",
+  status: "Live · launched Dec 2026 · building it every day",
+  line: "Find a shift that fits your timetable.",
+  desc: "A part-time job platform for students in Dublin. Students build a profile with their CV and the hours they are free; cafés, restaurants, shops and hotels post shifts and see who matches. I design it, build it and run the growth myself: posts, community and a free-website offer that brings businesses in.",
+  stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Tailwind", "Vercel"],
+  features: [
+    ["Shift grid", "Students mark the days and hours they are free, jobs are matched to their timetable"],
+    ["Profiles & CV", "A clean student profile with a downloadable CV, browsable by businesses"],
+    ["Apply & message", "One-tap applications and messages between students and businesses"],
+    ["Growth", "WhatsApp community, Instagram and a free website for every business that joins"],
+  ],
+  shots: { main: "/kevin/shots/grand.jpg", a: "/kevin/shots/grand-jobs.jpg", b: "/kevin/shots/grand-website.jpg", c: "/kevin/shots/grand-jobs.jpg", phone: "/kevin/shots/grand-m.jpg" },
+  url: "https://grand-dublin.vercel.app",
+}, {
   name: "Hey, mate!",
   status: "In progress · launching before I land in Dublin",
   line: "That friend who already lives in Dublin.",
