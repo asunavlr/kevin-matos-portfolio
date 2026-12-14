@@ -1,0 +1,355 @@
+{
+ "date": "2026-12-14",
+ "headline": "Agent harnesses and portable skills beat retraining in new research",
+ "intro": "Today's edition is mostly about what sits around a model: the harness that drives a search agent, the skills a coding agent passes from one robot to another, and the timing rules that decide when a robot arm moves. We also cover an open-weight medical model, OpenAI's new privacy notice for Australian users and its housing loan commitment in San Francisco.",
+ "items": [
+  {
+   "title": "SearchEvo: search agents get better by rewriting their own harness",
+   "summary": "SearchEvo is a method that improves open-web search agents by changing the harness around a frozen model, without touching its weights. It splits the harness into seven layers. Three evaluation layers stay locked, and four execution layers can be edited one at a time through a gated loop that only runs on practice tasks.",
+   "why": "It shows that structured, layer-by-layer harness tuning can improve accuracy, cost and tool-call counts without any change to the model.",
+   "idea": "Split your own agent's harness into locked evaluation layers and editable execution layers, then allow only one layer to change per iteration and track every edit in a ledger.",
+   "tags": [
+    "agents",
+    "search",
+    "harness"
+   ],
+   "slug": "searchevo-harness-self-improvement",
+   "deck": "A seven-layer split and a gated evolution loop let a fixed model improve itself on open-web research tasks.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Kling-Keye introduced SearchEvo, a method for test-time Harness Recursive Self-Improvement (Harness RSI) aimed at open-web search agents. The starting point is that a search agent's ability depends on its harness as well as its weights. The paper defines the harness as the runtime framework around the model: prompts, tool interfaces, context management, runtime control and similar parts.",
+      "The authors cite earlier findings to back this up. Changing only the retrieval interface on BrowseComp-Plus shifts accuracy by over 14 percentage points. Changing context management on SWE-bench raises mean pass rates from 28% to 49%.",
+      "Harness RSI already works on tasks with deterministic verifiers, such as coding, math and classification. The paper argues it often fails to give stable gains on open-web search, where no such verifier exists."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The authors name three problems in the improvement loop. Verification suffers because retrieval can fail silently and judge scores are noisy. Attribution is hard because the layers are coupled and have no causal order. Editing is unpredictable because execution trajectories are long and noisy.",
+      "SearchEvo answers with a seven-layer decomposition. Three Locked Evaluation Layers (sandbox, zero-cache gateway and judge) never change. Four Evolvable Execution Layers are ordered causally: retrieval tools, evidence memory, loop control and research planning.",
+      "The evolution loop runs only on practice tasks. It diagnoses failures bottom-up using execution signals that do not depend on the judge, applies a single-layer edit guided by a ledger of past edits, and passes each candidate through a three-state acceptance gate."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The team tested on DRACO, ResearchRubrics, BrowseComp and WideSearch with three frozen backbones: DeepSeek-V4.1-Flash-1017, Qwen3.8-27B and Qwen3.5-9B. SearchEvo beat six external harnesses at every model scale. It improved DRACO scores by up to 10.1 points over the strongest external baseline, cut tool calls by a factor of up to 6.9 and lowered end-to-end cost by up to 57%.",
+      "With uncapped evolution, DeepSeek-V4.1-Flash-1017 reached 82.4 on ResearchRubrics and 88.3% accuracy on the full BrowseComp benchmark. Harnesses evolved only on the DRACO practice set carried over unchanged to ResearchRubrics, with zero-shot gains of up to 15.9 points."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper has a limitations section, but the excerpt does not describe what it says. The method depends on a judge layer and practice tasks, so how well it carries over to domains with no practice set or with a weaker judge is still an open question. The reported transfer covers one source and one target benchmark."
+     ]
+    }
+   ],
+   "points": [
+    "Harness is split into 3 locked evaluation layers and 4 evolvable execution layers.",
+    "Edits touch one layer at a time and must pass a three-state acceptance gate.",
+    "Up to 10.1 DRACO points over the best external harness, with 6.9x fewer tool calls and 57% lower cost.",
+    "88.3% on full BrowseComp with DeepSeek-V4.1-Flash-1017 under uncapped evolution.",
+    "Harnesses evolved on DRACO gave up to 15.9 points zero-shot on ResearchRubrics."
+   ],
+   "ideas": [
+    "Add a zero-cache gateway to your search agent's eval setup so cached responses don't hide retrieval failures.",
+    "Log judge-independent signals such as empty retrievals and loop terminations, and use them to diagnose failures before reading judge scores.",
+    "Keep a ledger of harness edits and their measured effects so an optimizer agent can avoid repeating failed changes."
+   ],
+   "source": "Paper",
+   "org": "Kling-Keye",
+   "url": "https://arxiv.org/abs/2612.15230",
+   "hf": "https://huggingface.co/papers/2612.15230",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.15230.png",
+   "published": "2026-12-09"
+  },
+  {
+   "title": "OpenSauce: coding agents turn robot debugging experience into portable skills",
+   "summary": "OpenSauce is a framework and sharing platform where coding agents distill robot development experience into platform-agnostic task skills. Another agent can adapt those skills to a different robot, camera or scene through an environment MCP, with no new data or retraining.",
+   "why": "It applies the skills-plus-MCP pattern from software agents to robotics and reports large gains in transfer success.",
+   "idea": "Have your coding agent write a skill file after each hard debugging session, covering strategy, failure modes and fixes, and reuse it on the next platform.",
+   "tags": [
+    "robotics",
+    "agent skills",
+    "MCP"
+   ],
+   "slug": "opensauce-transferable-robot-skills",
+   "deck": "Splitting what a task needs from how a platform works lets agents move robot skills across embodiments without retraining.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Robot developers learn a lot while implementing and debugging tasks. With learning-based methods, moving that work to a new embodiment, camera or scene usually means collecting new data and retraining model weights. The OpenSauce team asked whether coding agents could instead distill the experience into explicit task skills that another agent adapts to a new robot.",
+      "OpenSauce is the resulting framework and sharing platform. The team, from many universities and companies, evaluated it on sim-to-sim, sim-to-real and real-to-real transfer across eight simulation platforms and two real robot embodiments."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The core design separates platform-agnostic task skills from platform-bound environment MCPs, which are interfaces that tell the agent how to operate a given platform. In the source lab, a coding agent distills its development experience into a task skill that holds the strategy, conditions, failures and fixes, and reference code.",
+      "The skill is shared on OpenSauce along with environment MCPs and reproduction records. In the receiving lab, a local coding agent binds the skill to the target environment MCP and produces an executable program. No demonstrations or training are needed.",
+      "The paper also studies distillation choices such as timing, joint multi-instance distillation, skill bootstrapping, curriculum order and human guidance."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Compared with developing from scratch, skills cut adaptation time by 33.5 to 46.5% and token use by 29.8 to 47.7%. Mean test success went from 41.1% to 93.3% in sim-to-sim, from 30.0% to 89.4% in sim-to-real and from 30.0% to 94.4% in real-to-real transfer.",
+      "Against representative vision-language-action and world action models, OpenSauce transferred better across platforms, with 100% compared with at most 61.3% for the learned models. The authors also report that a low-cost open-weight model can adapt the distilled skills."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The method needs someone to write an environment MCP for each target platform, and the results come from a fixed set of eight simulators and two real embodiments. The excerpt does not say how well skills hold up on tasks that depend on learned low-level control rather than programmatic behavior."
+     ]
+    }
+   ],
+   "points": [
+    "Task skills are platform-agnostic; environment MCPs are platform-bound.",
+    "Tested across 8 simulation platforms and 2 real robot embodiments.",
+    "Adaptation time down 33.5 to 46.5%, tokens down 29.8 to 47.7%.",
+    "Real-to-real success rose from 30.0% to 94.4%.",
+    "A low-cost open-weight model could adapt the skills."
+   ],
+   "ideas": [
+    "Wrap a simulator such as RoboSuite in an MCP server so a coding agent can drive it.",
+    "Write a skill template with sections for strategy, conditions, failures and fixes, and reference code.",
+    "Measure tokens and wall time for an agent porting a task with and without a prior skill file."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.17072",
+   "hf": "https://huggingface.co/papers/2612.17072",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.17072.png",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "CollaParte: robot policies know what to do but not when",
+   "summary": "CollaParte is a benchmark that tests whether a learned robot arm policy can keep pace with a partner whose timing differs from its training demonstrations. Current policies fail sharply when the partner pauses. The authors trace this to action leakage in action chunking and propose three fixes called Fermata.",
+   "why": "Action chunking is common in robot learning, and this paper shows a concrete failure mode with simple training-time fixes.",
+   "idea": "When training an action-chunking policy, replace the post-wait motion in the target chunk with the held waiting pose and compare behavior under long pauses.",
+   "tags": [
+    "robotics",
+    "imitation learning",
+    "benchmark"
+   ],
+   "slug": "collaparte-timing-shifts-robot-policies",
+   "deck": "A new benchmark isolates timing in human-robot and robot-robot collaboration and finds that action chunks leak the future.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A robot arm working with an uncontrolled partner, such as another robot or a person, has to keep pace with that partner. Researchers from Seoul National University of Science and Technology, KAIST, ETH Zurich, Maum.ai and Seoul National University built CollaParte to test whether demonstration-trained policies can do this when the partner's timing changes.",
+      "They found that success drops sharply. When the partner takes a long pause at a point where the left arm must wait, as in a handover, the success rate of π0.5 falls from 46% to 10%. Holding the policy still until the partner is ready brings it back to the full 46%."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "CollaParte takes bimanual demonstrations and splits control. The learned policy runs only the left arm, called the ego. The right arm replays its demonstrated trajectory as the partner. Across ten tasks covering joint lifting, handover, division of labor and support, only the partner's timing changes: it pauses for 1 to 2 s or 8 to 16 s, or moves at 0.5x or 1.5x speed.",
+      "The authors call the cause action leakage. While a policy waits, the action chunk it learns to predict already contains the departure that follows the wait. So the policy learns to guess when to move instead of waiting for its partner.",
+      "Fermata offers three fixes: replace the leaked departure with the held waiting pose (Fermata-hold), mask it from the loss (Fermata-mask), or hold the arm with a learned wait detector (Fermata-gate)."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Each remedy more than doubles π0.5's success under long pauses, from 10% to between 27% and 34%. On a physical bimanual robot, Fermata-hold raises success under an 8 s pause from 22% to 50%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The benchmark only varies timing. The authors note that real collaboration can also involve different roles, trajectories or goals, which CollaParte holds fixed on purpose. Even with the fixes, success under long pauses stays below the 46% the policy reaches when held still."
+     ]
+    }
+   ],
+   "points": [
+    "The policy controls the left arm; the right arm replays as an uncontrolled partner.",
+    "π0.5 success drops from 46% to 10% under long handover pauses.",
+    "Holding the policy until the partner is ready restores 46%.",
+    "The three Fermata fixes reach 27 to 34% in simulation.",
+    "On a real robot, an 8 s pause case improved from 22% to 50%."
+   ],
+   "ideas": [
+    "Add timing perturbations such as pauses and speed changes to your robot policy eval suite.",
+    "Train a small wait-detector gate that freezes the arm until a partner cue appears.",
+    "Mask post-wait actions from the loss in an existing action-chunking training run and compare departure timing."
+   ],
+   "source": "Paper",
+   "org": "maum-ai",
+   "url": "https://arxiv.org/abs/2612.17541",
+   "hf": "https://huggingface.co/papers/2612.17541",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.17541.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "LingSante-3.1-flash: open-weight 560B MoE model for medical reasoning and agents",
+   "summary": "inclusionAI released LingSante-3.1-flash, an open-weight mixture-of-experts model with 560B total and 25B active parameters per token. It targets healthcare workflows where a model has to interpret evidence, decide what to query and take actions, while keeping general capabilities.",
+   "why": "It is an open-weight model trained for tool use and long-horizon agent work in a regulated domain, and its distillation method addresses a common problem when merging specialist models.",
+   "idea": "Run the model against your own clinical-data query tasks in a sandbox and compare its tool-use trajectories with a general model's.",
+   "tags": [
+    "open weights",
+    "medical AI",
+    "MoE"
+   ],
+   "slug": "lingsante-3-1-flash-medical-moe",
+   "deck": "A three-stage pipeline and a new form of multi-teacher distillation aim at clinical decision execution, not just medical Q&A.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The LingSante team at inclusionAI introduced LingSante-3.1-flash, an open-weight mixture-of-experts model with 560B total parameters and 25B activated per token. It is built to strengthen medical reasoning and professional judgment while keeping general capabilities. The weights are on Hugging Face.",
+      "The target setting is healthcare workflows where the model interprets evolving evidence, decides what to query and acts in the environment to deliver results. The report covers interactive clinical consultations, clinical data querying and analysis, and clinical and administrative workflow execution."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Training moves from knowledge acquisition to clinical decision execution in three stages. Pretraining mixes medical and general corpora, including a curated 2.4T-token medical corpus. Midtraining links clinical evidence, diagnostic reasoning and agent interaction through diagnostic paths, case reports and tool-use trajectories. Post-training turns medical reasoning, behavior alignment and long-horizon interaction into verifiable tasks.",
+      "Capabilities from specialized reinforcement learning runs are merged into one model with multi-teacher on-policy distillation (MOPD), which addresses imbalances across tasks and conflicts between teachers. The authors also introduce exploratory MOPD (E-MOPD), which keeps valid student solutions that differ from the formulation a teacher prefers.",
+      "The report also covers environments for long-horizon agents, including tool use, search, software engineering, terminal tasks and professional workflows, plus reward design and hacking mitigation for SWE reinforcement learning."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The excerpt says the model shows strong performance on complex reasoning and agentic tasks in medical and general domains, but it gives no specific scores. Engineers should check the benchmark tables in the full report before relying on it. The listed future work includes specialty reasoning, workflows across encounters and execution reliability, which suggests these areas are still open."
+     ]
+    }
+   ],
+   "points": [
+    "560B total parameters, 25B active per token, open weights.",
+    "Pretraining includes a curated 2.4T-token medical corpus.",
+    "Midtraining uses diagnostic paths, case reports and tool-use trajectories.",
+    "MOPD merges specialist RL teachers; E-MOPD keeps valid student solutions that differ from the teacher's."
+   ],
+   "ideas": [
+    "Build a sandboxed EHR-style query environment and test the model's tool calls on it.",
+    "Try E-MOPD-style filtering when distilling several fine-tuned specialists into one model.",
+    "Compare the model's response length and behavior with a general model on the same clinical prompts."
+   ],
+   "source": "Paper",
+   "org": "inclusionAI",
+   "url": "https://arxiv.org/abs/2612.16318",
+   "hf": "https://huggingface.co/papers/2612.16318",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.16318.png",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "OpenAI publishes privacy information for Australian users",
+   "summary": "OpenAI published a notice for Australian users explaining how its automated systems may use personal information. It covers account enforcement, harmful activity flags, access and usage limits, and personalization including advertising. The listed data includes prompts, files, conversation history, memories and inferred age.",
+   "why": "Teams building on or alongside ChatGPT in Australia need to know which user data the platform says its automated systems can use for enforcement and personalization.",
+   "idea": "Map the data categories in this notice against what your own AI product collects and write a similar disclosure for your users.",
+   "tags": [
+    "privacy",
+    "policy",
+    "OpenAI"
+   ],
+   "slug": "openai-australia-privacy-information",
+   "deck": "The notice spells out which automated decisions use account data, prompts and memories, effective December 10, 2026.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI posted additional privacy information for Australian users, effective December 10, 2026. The company says it is meant to give transparency about how it manages personal information under Australian privacy law.",
+      "The notice focuses on how OpenAI's computer programs, meaning automated systems, may use personal information to manage accounts and personalize services."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "For account management, automated systems may help decide whether to take enforcement action on an account. Examples include detected fraud, misuse, or breaches of the Terms of Use or Usage Policies. They may also help decide whether to flag possibly harmful activity for review and possible referral to law enforcement or other authorities, and they may set access to models and features, usage limits and refund entitlements based on the user's plan.",
+      "Automated systems may also personalize services, including tailored responses and advertising.",
+      "The listed data includes account details and settings, including inferred age; usage data such as login activity, location, device and IP address; and prompts, uploaded files, conversation history, saved memories and custom instructions, which the notice says may include sensitive information."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The excerpt ends partway through the list of data categories, so the full list is not shown here. It also does not say how users can opt out of the automated uses it describes."
+     ]
+    }
+   ],
+   "points": [
+    "Effective date is December 10, 2026.",
+    "Automated systems may inform enforcement, harmful-activity flags and usage limits.",
+    "Personalization includes tailored responses and advertising.",
+    "Data used includes prompts, files, memories, custom instructions and inferred age."
+   ],
+   "ideas": [
+    "Audit which automated decisions in your app use prompt content and document them for users.",
+    "Add a settings page that shows users which inferred attributes, such as age, your system holds.",
+    "Separate data pipelines for enforcement and personalization so each can be controlled on its own."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/policies/au-privacy-information",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/2ZvnganSbDqeRLZ86SMUZU/897adb4c64135c37304a5999b96f77aa/au-privacy-information-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-10"
+  },
+  {
+   "title": "OpenAI commits up to $100 million in loans for San Francisco housing",
+   "summary": "OpenAI is committing up to $100 million in loans to the SF Housing Catalyst Fund initiative, led by the Housing Accelerator Fund with the City's support. The money gives lower-cost financing to approved housing projects that have stalled because of high construction and financing costs.",
+   "why": "It shows AI companies taking on local civic commitments where they are based, including AI skills programs for small businesses and seniors.",
+   "idea": "If you work with local nonprofits, offer to build a small AI tool or training session for small business owners, which matches the skills work described here.",
+   "tags": [
+    "OpenAI",
+    "community",
+    "housing"
+   ],
+   "slug": "openai-san-francisco-housing-loans",
+   "deck": "The loans target housing projects that already have approvals but have stalled on cost.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI announced a commitment of up to $100 million in loans to help get more homes built in San Francisco, which it calls its home. The money supports the SF Housing Catalyst Fund initiative, led by the Housing Accelerator Fund (HAF) with the City's support.",
+      "OpenAI says some approved housing projects across the city have stalled because construction and financing costs are high. The initiative aims to help affordable, mixed-income and market-rate projects start construction by offering lower-cost financing."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first planned investment from the broader fund is $30 million in financing for Mercy Housing California to build affordable homes for seniors on Treasure Island. The wider pipeline includes projects in the city's southeast, on the west side and in neighborhoods along the central Market corridor.",
+      "OpenAI says this builds on its earlier support for housing. In November 2026 it backed San Francisco Proposition C to expand affordable housing funding and home ownership programs, and California Proposition 1 to build and preserve affordable housing and fund housing help for veterans and vulnerable Californians. Voters passed both.",
+      "Alongside the loans, OpenAI says it is working with city agencies and community partners on AI training for small business owners, AI education for seniors and partnerships with local institutions and educators."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The commitment is up to $100 million in loans, and the first planned investment from the broader fund is $30 million for Mercy Housing California."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The announcement does not give loan terms, a timeline, or the number of homes expected from the commitment."
+     ]
+    }
+   ],
+   "points": [
+    "Up to $100 million in loans to the SF Housing Catalyst Fund initiative.",
+    "First planned fund investment: $30 million for senior housing on Treasure Island.",
+    "Targets approved projects stalled by construction and financing costs.",
+    "Comes with AI training for small businesses and seniors."
+   ],
+   "ideas": [
+    "Build a public map of stalled, approved housing projects from city permit data.",
+    "Make a simple AI assistant that helps small business owners draft grant or loan applications.",
+    "Run a free AI basics workshop for seniors with a local library or community group."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/investing-in-san-francisco-housing",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5jEQZpUot57PqIUPJZOgCH/be3a1a57c4721b9ad05cb7de89fe6d33/investing-in-san-francisco-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-10"
+  }
+ ]
+}
