@@ -666,7 +666,7 @@ function MotionRow({ items }) {
 
 function Motion() {
   const by = (s) => MOTION.find((m) => m.name.startsWith(s));
-  const rows = [[by("Kevin"), by("Harmonia das Flores · Reel")], [by("Comply"), by("Harmonia das Flores · Estudo"), by("grand.")]];
+  const rows = [[by("Kevin"), by("Harmonia das Flores · Reel")], [by("Comply"), by("Harmonia das Flores · Estudo"), by("grand. · Free")], [by("grand. · Hire promo"), by("grand. · Hire reel")]];
   return (
     <Section id="motion" eyebrow="Motion design · Edits" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Turn the sound on for the full effect.">
       <div className="flex flex-col gap-10">{rows.map((r, i) => <MotionRow key={i} items={r.filter(Boolean)} />)}</div>

@@ -354,6 +354,8 @@ export const MOTION = [
   { name: "Comply · Portfolio film", what: "16 s studio promo · 1920×1080 · sites, landing pages, video and systems, cut to the beat", video: "/kevin/video/motion-comply.mp4", poster: "/kevin/video/motion-comply.jpg", wide: true, featured: true },
   { name: "Harmonia das Flores · Estudo Botânico", what: "15 s brand film · 1920×1080 · beat-synced, with sound design", video: "/kevin/video/motion-harmonia-estudo.mp4", poster: "/kevin/video/motion-harmonia-estudo.jpg", wide: true },
   { name: "grand. · Free website", what: "Instagram promo · 1:1 · motion sting with sound design", video: "/kevin/video/motion-grand.mp4", poster: "/kevin/video/motion-grand.jpg", square: true },
+  { name: "grand. · Hire promo", what: "21 s business promo · 1920×1080 · soft gradients and word reveals, cut to the beat", video: "/kevin/video/motion-grand-hire.mp4", poster: "/kevin/video/motion-grand-hire.jpg", wide: true },
+  { name: "grand. · Hire reel", what: "21 s Instagram reel · 9:16 · 3D cards, phones and motion blur", video: "/kevin/video/motion-grand-hire-reel.mp4", poster: "/kevin/video/motion-grand-hire-reel.jpg" },
   { name: "Harmonia das Flores · Reel", what: "15 s Instagram reel · 9:16 · springs, masks and SFX on the beat", video: "/kevin/video/motion-harmonia-flow.mp4", poster: "/kevin/video/motion-harmonia-flow.jpg" },
 ];
 
