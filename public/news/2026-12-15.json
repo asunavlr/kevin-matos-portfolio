@@ -1,0 +1,431 @@
+{
+ "date": "2026-12-15",
+ "headline": "OpenAI's Skydive operates your Mac in real time",
+ "intro": "Today's edition covers a faster way for AI to operate a desktop, and an IBM Research method that compiles requests into programs that check their own answers. We also look at a RAM-centric training engine, a compact open OCR system, a physics research benchmark for agents, OpenAI's position on human oversight, and how MIXI uses Codex to test games.",
+ "items": [
+  {
+   "title": "Skydive lets ChatGPT see and operate your Mac in real time",
+   "summary": "Skydive is a new interface in the ChatGPT desktop app for macOS that turns typed or spoken instructions into actions on your computer. It watches a live video feed of the desktop instead of requesting screenshots one at a time. OpenAI reports about 2 minutes per task on OSWorld 2.1, down from 11 minutes with its existing computer use feature.",
+   "why": "It shows that much of the delay in computer use agents comes from the loop around the model, since the same model finished tasks over 5 times faster with similar accuracy.",
+   "idea": "Take a repetitive desktop workflow you do by hand, run it through Skydive, and record completion time and errors against your current process.",
+   "tags": [
+    "computer use",
+    "agents",
+    "OpenAI"
+   ],
+   "slug": "openai-skydive-mac-computer-use",
+   "deck": "OpenAI replaced the screenshot loop with a live video feed and rebuilt its computer use stack around speed.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI launched Skydive, a feature of the ChatGPT desktop app for macOS that can see your screen and click, type and navigate through your apps. You give it instructions by typing or speaking, watch it work, and change direction at any point.",
+      "It is rolling out to Pro users outside the European Economic Area, the United Kingdom and Switzerland, and to Business Premium users globally. OpenAI says it is working to bring Skydive to Pro users in the excluded regions, and to Windows, soon.",
+      "Usage draws on existing ChatGPT and Codex limits, both when Skydive takes an action and while it is listening. Everyone with access gets the Default model speed. ChatGPT Pro 500 users also get a Fastest option, which costs more."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Earlier versions of computer use ran in a loop. The model asked for a screenshot, received it, acted, then asked for another screenshot to see what had changed. Skydive sends a live video feed of the entire desktop, so the model sees the screen continuously, including while its actions are running. Voice goes straight into the model as a stream of audio tokens.",
+      "OpenAI says it rebuilt every part of the implementation. It optimized the inference stack to stream audio and images quickly, and rewrote the software that connects the model to the computer. Skydive often starts the first step of a task while you are still describing the rest. It can also draw on an overlay, for example circling where to click when teaching you a photo-editing tool.",
+      "The safety systems were redesigned to match that speed. Safeguards check what Skydive is about to say or do in real time, and can block a response or stop an action before it happens. You can stop a session with the on-screen button, by pressing escape twice, or with the same keyboard shortcut that starts one."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "To measure action speed, OpenAI tested how quickly the model sees new information and clicks based on it. Response time was 17 times faster on the Default tier and 26 times faster on the Fastest tier, compared with the same model, GPT-6.1 Terra, in existing ChatGPT computer use on its Fast tier.",
+      "On OSWorld 2.1, a benchmark of tasks in desktop software, Skydive took around 2 minutes per task compared with 11 minutes before. Accuracy was similar to the same model in the existing feature. The reported median human time is 1.6 hours per task."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The performance figures are OpenAI's own, and the gain is in speed: accuracy stayed at a similar level. Privacy also deserves a close read. OpenAI says images, video and audio from the app are never stored, but it may retain a transcript of prompts, a text summary of what was on screen and a record of actions if its safety checks flag a concern. Teams handling sensitive data should weigh that before using it."
+     ]
+    }
+   ],
+   "points": [
+    "Available in the ChatGPT desktop app for macOS, with Windows support planned",
+    "Uses a live video feed of the desktop instead of a screenshot loop",
+    "About 2 minutes per OSWorld 2.1 task, compared with 11 minutes before",
+    "Response time is 17 times faster on Default and 26 times faster on Fastest",
+    "Safeguards can block an action before it happens"
+   ],
+   "ideas": [
+    "Ask Skydive to run a manual QA checklist on a macOS app and compare its results with a human pass.",
+    "Use the overlay annotations to have it teach a new teammate an unfamiliar tool step by step.",
+    "Profile your own screenshot-based agent to see how much time goes to capture and round trips rather than model reasoning."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/meet-skydive",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/6y5aYY5EyCijGgcWMLBTyH/741474c664d176a852c575a1244b08ef/meet-skydive-open-graph.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-14"
+  },
+  {
+   "title": "IBM Research compiles prompts into programs that check themselves",
+   "summary": "Programmatic Inference, or ProgInf, trains a model to turn each request into a Python program with model calls, checks and retries. A second, untrained copy of the base model answers the calls inside that program. On Granite 4.1, it raised average scores across seven instruction-following benchmarks by 4.7 points at 3B and 5.3 points at 8B.",
+   "why": "It moves validation and retry logic, which engineers usually write by hand in the application or agent harness, into a program generated for each request.",
+   "idea": "Pick one prompt with strict format rules, write Python validators for the checkable parts, and retry only the call that fails with feedback.",
+   "tags": [
+    "inference",
+    "verification",
+    "open source"
+   ],
+   "slug": "ibm-programmatic-inference-self-verifying",
+   "deck": "A small LoRA adapter teaches Granite to write the checks that its own answers must pass.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "IBM Research published Programmatic Inference, a training and inference recipe aimed at a familiar problem. A language model can get the substance of a request right and still break a checkable rule: a sentence runs over a word limit, items appear in the wrong order, or a total does not match the table it summarizes.",
+      "Today, catching those mistakes falls to the application or agent harness, which has to inspect the answer and decide how to retry or revise it. ProgInf has a model write that logic as part of answering the request.",
+      "The team demonstrates the approach with Granite 4.1 at two sizes, 3B and 8B, and says the recipe can be applied to different models."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "There are two parts. A Program Generator writes a Python program specific to the request, and an Executor answers the model calls inside it. Only the generator is trained, using a lightweight LoRA adapter. The Executor is the Granite base model without the adapter. One vLLM-hosted base model serves both roles.",
+      "Programs use Mellea, an open-source Python library that supports model calls, checks and repair. The generator identifies stated or implied requirements and expresses each one as a Python check or a model judgment. When a check fails, the program can retry the associated call with feedback, up to a fixed attempt budget. The generated code runs in a resource-limited sandbox, and the service returns the answer, the code and an execution trace.",
+      "One example asks for a table giving three reasons the moon can be visible during the day, with each explanation limited to 20 words. A Python validator checks the headings, the row and column counts and the word limit. A separate model judgment assesses whether the explanations really address the question. Both requirements are attached to the same model call."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Across seven instruction-following benchmarks, ProgInf raised average scores by 4.7 points at 3B and 5.3 points at 8B, compared with the same models answering directly.",
+      "The smaller model also caught up with the larger one. Granite 3B with ProgInf averaged 42.1, against 41.0 for the 8B model answering directly."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Not every requirement can be verified in code. Word counts and row counts suit deterministic checks, but whether an explanation makes sense still depends on a model judgment. Retries are capped by the attempt budget, so a failed check is not guaranteed to be repaired. The approach also means running generated Python, which is why the service uses a sandbox. The reported results cover instruction-following benchmarks on Granite 4.1, so teams using other models or workloads will need to test it themselves."
+     ]
+    }
+   ],
+   "points": [
+    "ProgInf pairs a trained Program Generator with an untrained Executor",
+    "Requirements become Python checks or model judgments",
+    "Average gains of 4.7 points at 3B and 5.3 points at 8B over seven benchmarks",
+    "3B with ProgInf scored 42.1, compared with 41.0 for direct 8B",
+    "Programs are written with Mellea, an open-source Python library"
+   ],
+   "ideas": [
+    "Build a small wrapper that splits prompt requirements into code checks and model-judged checks, then logs which ones fail most.",
+    "Compare a small model with validators and retries against a larger model answering once, measuring quality, latency and cost.",
+    "Store the generated program and its execution trace next to each answer so reviewers can see what was verified."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/607a8623921db717010c7cae/e-Fg8AtOzE899JCL8V6EK.gif",
+   "published": "2026-12-14"
+  },
+  {
+   "title": "NexTron moves model state to host RAM to train larger models on fewer GPUs",
+   "summary": "NexTron is a GPU-agnostic training engine from Physion Labs that keeps persistent model states in host RAM and uses GPU memory only for the working set of computation. The authors tested it on 14 open models from 4B to 2.8T parameters, using 8 to 224 NVIDIA H100 GPUs. They report 1.13 to 6.6 times the per-GPU throughput of NVIDIA's fastest published Megatron Bridge runs on the same models.",
+   "why": "If model capacity depends mainly on host memory, teams can train much larger models without adding GPUs just to hold weights and optimizer states.",
+   "idea": "Calculate how much GPU memory your current training job spends on optimizer states and master weights, then estimate the batch size you could run without them.",
+   "tags": [
+    "training",
+    "infrastructure",
+    "paper"
+   ],
+   "slug": "nextron-ram-centric-training-engine",
+   "deck": "Physion Labs argues that GPU memory should hold the work in progress, not the whole model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Physion Labs presented NexTron, a training engine built to separate model scale from GPU memory capacity. Its design is RAM-centric: persistent model states live in host RAM, while the GPU's high-bandwidth memory, or HBM, holds only what the current computation needs.",
+      "The paper covers dense and Mixture-of-Experts models on NVIDIA and AMD hardware. It also reports full-parameter training of the 2.8T-parameter Kimi-K3.1-Pro at a million-token context length."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The argument starts with memory accounting. Mixed-precision training with Adam needs 16 bytes per parameter, covering half-precision weights and gradients, FP32 master weights and two FP32 optimizer moments. For trillion-parameter models, the authors put this at tens of terabytes before activations.",
+      "Conventional backends fit those states into HBM through model parallelism or sharding. Yet only a fraction is needed at any moment, and optimizer states are accessed only during parameter updates. Keeping idle states in HBM costs batch size, context length and efficiency. The problem is sharper in MoE models, where total parameters far exceed those active per token. Parallelism added just to fit a model can also increase communication and worsen load imbalance.",
+      "NexTron keeps those states in host RAM and overlaps data movement and state updates with GPU execution. The freed HBM can go to larger batches, less recomputation and longer contexts, which is where the authors say the added throughput comes from."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On H100s, NexTron reaches up to 54.9% Model FLOPs Utilization in BF16 and scales MoE pre-training to 224 GPUs at 97.5% of linear throughput. Against Megatron Core and DeepSpeed ZeRO-3, the paper reports 3.35 to 21.4 times the per-GPU throughput.",
+      "On eight AMD Instinct MI325X GPUs it reaches 45.6% utilization, up to 4.44 times the throughput of ROCm with Megatron, and 1.22 to 1.67 times its own throughput on eight NVIDIA H200 GPUs. In online reinforcement learning on Qwen3.8-27B, it achieves 1.3 to 3.3 times the GRPO iteration throughput of veRL and Miles using the same 16 GPUs."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "These results come from the company that built the engine, and the speedup ranges are wide: 1.13 times at the low end against Megatron Bridge and 6.6 times at the high end. The benefit you see will depend on the model and the baseline. The design also shifts the main capacity limit to host memory, so a cluster's RAM becomes a central planning question. The largest reported H100 run used 224 GPUs."
+     ]
+    }
+   ],
+   "points": [
+    "Persistent model states stay in host RAM and HBM holds the working set",
+    "Tested on 14 open models from 4B to 2.8T parameters on 8 to 224 H100 GPUs",
+    "Up to 54.9% Model FLOPs Utilization in BF16",
+    "1.13 to 6.6 times the per-GPU throughput of the fastest published Megatron Bridge runs",
+    "Runs on both NVIDIA and AMD GPUs"
+   ],
+   "ideas": [
+    "Write a calculator that applies the 16 bytes per parameter rule to your model and compares the result with your cluster's HBM and host RAM.",
+    "Prototype optimizer state offload on a small model and measure whether transfers can overlap with GPU compute.",
+    "Benchmark your current training stack by Model FLOPs Utilization so you can compare it with published engine results."
+   ],
+   "source": "Paper",
+   "org": "Physion Labs Corporation",
+   "url": "https://arxiv.org/abs/2612.20313",
+   "hf": "https://huggingface.co/papers/2612.20313",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.20313.png",
+   "published": "2026-12-12"
+  },
+  {
+   "title": "OpenOCRv2 targets general OCR with fewer than 50M parameters",
+   "summary": "OpenOCRv2 is an open-source OCR system from Fudan University that returns both the text in an image and its location. It pairs a 9M-parameter detector with a choice of two compact recognizers, trained on data labeled by the agreement of three different annotators. Its autoregressive pipeline ranks in the top three on 29 of 35 tasks in a comparison with dedicated OCR systems.",
+   "why": "It gives engineers a small alternative to vision-language models when they need exact text positions, fast inference or deployment on edge devices.",
+   "idea": "Run OpenOCRv2 and your current vision-language model on the same 100 documents and compare hallucinated text, box accuracy and latency.",
+   "tags": [
+    "OCR",
+    "open source",
+    "paper"
+   ],
+   "slug": "openocrv2-compact-general-ocr",
+   "deck": "A compact detector and two recognizers make the case for dedicated OCR in the age of vision-language models.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at Fudan University released a technical report on OpenOCRv2, the successor to their first OpenOCR system. The goal is a general OCR system that reads text accurately across scenes, documents and languages, and also reports where that text is.",
+      "The authors position it between two existing options. General vision-language models are versatile, but they can hallucinate text, struggle with localization and are difficult to deploy on edge devices. Dedicated OCR systems are more efficient but limited by their model capabilities.",
+      "Location matters because it ties a recognized string to a document field, a page region or an object in a scene. Search, document analysis and downstream language applications rely on both outputs."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The system follows the detector-then-recognizer design. The detector has 9M parameters and represents text regions with low-rank contours. Two recognizers share a strong visual encoder design: a 37M-parameter autoregressive model and a 22M-parameter model based on connectionist temporal classification, or CTC.",
+      "Much of the work is in the data. An automated data engine collects predictions from three heterogeneous annotators and aligns them at the level of individual text instances. It then selects consensus transcriptions while retaining valid text regions. This turns raw images into training data for both detection and recognition.",
+      "The report argues that dedicated systems remain a practical choice when an application needs explicit text regions, recognition of supplied crops, separate adaptation of detection and recognition to a new domain, or real-time inference on edge devices."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The data engine turned more than 12M images into over 60M recognition crops and 8M detection images. With existing open-source data added, the totals reach more than 90M recognition crops and 9M detection images.",
+      "The team compared OpenOCRv2 with eight dedicated OCR systems and seven vision-language models on 35 tasks, including text spotting, multilingual reading, full-page OCR, text grounding and counting. The autoregressive pipeline ranked in the top three on 29 tasks in the dedicated OCR comparison. The authors describe its inference speed as comparable to leading systems."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The 29-task result applies to the comparison with dedicated OCR systems, not to the one with vision-language models, and it counts top-three placements rather than wins. The report also notes that the task-specific design of dedicated systems limits their flexibility beyond the OCR functions they support. If your application needs to reason about a document as well as read it, you will likely still need another model downstream."
+     ]
+    }
+   ],
+   "points": [
+    "9M-parameter detector plus a 37M autoregressive or 22M CTC recognizer",
+    "Trained on more than 90M recognition crops and 9M detection images",
+    "Labels come from the consensus of three heterogeneous annotators",
+    "Top three on 29 of 35 tasks against dedicated OCR systems",
+    "Code is on GitHub and the model is on Hugging Face"
+   ],
+   "ideas": [
+    "Build a document pipeline that uses OpenOCRv2 for text and positions, then passes the structured result to a language model.",
+    "Test the CTC and autoregressive recognizers on your own images to find the right balance of speed and accuracy.",
+    "Copy the consensus labeling idea by running three different models on unlabeled data and keeping the answers they agree on."
+   ],
+   "source": "Paper",
+   "org": "Fudan University",
+   "url": "https://arxiv.org/abs/2612.19433",
+   "hf": "https://huggingface.co/papers/2612.19433",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.19433.png",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "OpenPhysics-Bench tests AI agents on open physics problems",
+   "summary": "OpenPhysics-Bench is a benchmark of 50 research tasks across seven subdomains of physics, 41 of them open research problems. Each task sets a reference from the literature or verified results, then uses a programmatic verifier to measure progress beyond it. Across 1,200 autonomous runs, AI agents advanced past the reference on 30 of the 41 open problems.",
+   "why": "It offers a pattern for evaluating agents when no correct answer is known: set a baseline, then let code verify any improvement.",
+   "idea": "Choose an optimization problem in your own codebase, record the best known result, and write a verifier that scores any agent attempt against it.",
+   "tags": [
+    "benchmarks",
+    "agents",
+    "paper"
+   ],
+   "slug": "openphysics-bench-autonomous-research",
+   "deck": "A new benchmark measures agents by verified progress on problems whose best solution is unknown.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Most benchmarks compare a model's output with a known answer. OpenPhysics-Bench asks a harder question: can autonomous agents make verifiable advances on open problems in physics, where the optimal solution is unknown?",
+      "The benchmark contains 50 research tasks across seven subdomains, including 41 open research problems. The authors evaluated 20 combinations of model and harness across 1,200 autonomous research runs, with a budget of six hours per task.",
+      "The experiments also produced results beyond the benchmark scores. The authors report 35 new scientific results, identified through independent verification and comparison with the literature. Among them are optimal distances for quantum error-correcting codes."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each task starts from a research reference, meaning an established result from the literature or a verified result. A programmatic verifier then measures how far an agent's submission advances beyond that point. This allows scoring even when nobody knows the best possible answer.",
+      "That approach depends on the quality of the verifier, so the benchmark was validated in three ways. Domain experts reviewed the tasks, the verifiers went through adversarial testing, and the authors audited the trajectories of agent runs.",
+      "The evaluation unit is a model together with its harness, not a model alone. The paper also studies research efficiency over time and cost, the bottlenecks agents run into and the strategies they use."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Agents advanced beyond the established reference on 30 of the 41 open problems. They were more successful at advancing existing results through rigorous proofs and certified computations than through new constructions or optimization."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The 30 of 41 figure describes the whole set of agents tested, so it should not be read as the success rate of any single system. Eleven open problems saw no advance beyond the reference. The weaker results on new constructions and optimization suggest that agents do better when extending existing work in a form that can be certified. Passing a reference is also different from solving a problem, since the optimal solution remains unknown."
+     ]
+    }
+   ],
+   "points": [
+    "50 tasks across seven subdomains of physics, including 41 open problems",
+    "20 model and harness configurations tested over 1,200 runs",
+    "Agents passed the research reference on 30 of 41 open problems",
+    "The authors report 35 new scientific results",
+    "Proofs and certified computations went better than new constructions"
+   ],
+   "ideas": [
+    "Create an internal benchmark of unsolved engineering problems, such as query latency or bundle size, each with a baseline and an automated verifier.",
+    "Attack your own evaluation scripts with an agent told to pass without solving the task, then fix every loophole it finds.",
+    "Run the same model in two different harnesses on one long task to see how much the harness changes the outcome."
+   ],
+   "source": "Paper",
+   "org": "OpenRSI-Physics",
+   "url": "https://arxiv.org/abs/2612.18501",
+   "hf": "https://huggingface.co/papers/2612.18501",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.18501.png",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "OpenAI says it will not pursue full recursive self-improvement",
+   "summary": "OpenAI published a position on keeping AI research under human direction as models become more capable. It makes human understanding an explicit goal and says it should be willing to accept slower progress to preserve it. The plan covers research on legible model output, human accountability and limits on recursive self-improvement.",
+   "why": "The same problem appears in any team that merges AI-generated work faster than its members can understand it.",
+   "idea": "Add a rule to your review process that the author of an AI-assisted change must explain how it works in their own words before it merges.",
+   "tags": [
+    "AI safety",
+    "oversight",
+    "OpenAI"
+   ],
+   "slug": "openai-preserving-human-understanding",
+   "deck": "The company argues that checking AI output is not enough if people lose the ability to understand it.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a post on preserving human understanding as AI systems grow more capable. It outlines how the company plans to keep AI research under human direction and why it will not pursue full recursive self-improvement.",
+      "The concern is gradual. People and organizations that entrust models with consequential decisions will gain a competitive advantage, and that delegation may produce better outcomes. Over time, though, delegation can become dependence and erode the independent judgment needed to remain in control.",
+      "The post treats this as separate from misuse, economic disruption and misaligned behavior. It calls those risks an urgent priority, then asks what remains at stake even if they are managed."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The approach has three parts. OpenAI says it is investing in research directions that preserve and enhance human understanding, encouraging understanding by maintaining human accountability, and intending to keep recursive self-improvement under human direction.",
+      "Two research directions are described. The first is training under weaker supervision, which means developing methods that require models to produce work that less capable AIs or humans can reliably evaluate. The second is legibility and communication, which means training and evaluating models on whether their explanations help people reason about the underlying work.",
+      "The post does not demand full understanding before every use. It points to clinical trials, which can show that a treatment is effective without revealing its precise mechanism, and to steam engines, which improved decades before thermodynamics was established. Verification can suffice, depending on the intended use and the consequences of being wrong. AI research is held to a higher standard because meaningful oversight depends on it."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI raises several questions without settling them. It asks whose understanding is needed when knowledge is spread across specialists, how new researchers will gain experience as more research is automated, and how comprehension turns into real influence for people outside an elite group. Reliable measures of human understanding, and clear criteria for when its limits should slow development, are still being worked out. The company presents this as its current approach and invites broader discussion."
+     ]
+    }
+   ],
+   "points": [
+    "OpenAI says it will not pursue full recursive self-improvement",
+    "Human understanding is presented as an explicit goal",
+    "The post accepts slower progress as a possible cost",
+    "Research will target work that humans or weaker AIs can reliably evaluate",
+    "Measures of human understanding are still being developed"
+   ],
+   "ideas": [
+    "Test whether a model's explanation of a code change helps a colleague predict the change's behavior, and use that as a quality score.",
+    "Have a smaller model review a larger model's output and flag any step it cannot verify.",
+    "Reserve some tasks for junior engineers to complete without delegation so the team keeps building its own judgment."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/preserving-human-understanding",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5hNEV9qo2B6yt59RS3AYGq/1d0ce408f0ac9c8bab9de60362c1344b/preserving-human-understanding-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-14"
+  },
+  {
+   "title": "MIXI uses Codex to play-test mobile games on real devices",
+   "summary": "Japanese technology company MIXI connected Codex to physical Android and iOS devices so it can read the screen and play its games. Employees outside engineering also use it to build tools, including a sensor system for a conversational robot. The company pairs that access with security reviews, legal reviews and monthly reporting.",
+   "why": "It is a concrete example of agents doing exploratory testing on real hardware, along with the process changes needed when more people ship software.",
+   "idea": "Connect a coding agent to one test phone through MCP and ask it to complete your app's onboarding while logging every place it gets stuck.",
+   "tags": [
+    "Codex",
+    "testing",
+    "case study"
+   ],
+   "slug": "mixi-codex-game-testing",
+   "deck": "The maker of Monster Strike found that an agent often gets stuck where inexperienced players do.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a customer story on MIXI, the Japanese company behind the mobile game Monster Strike, the FamilyAlbum photo app and Romi, a conversational AI robot. MIXI introduced ChatGPT Enterprise across the company in March 2025, and use of Codex began to spread quickly across teams in spring 2026.",
+      "Two uses stand out. Game testers have Codex play through games on real devices, and employees outside engineering use it to turn their ideas into working software. According to chief AI officer Tatsuma Murase, people in the president's office, legal, intellectual property and HR are building tools for their own work."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Every new feature in a long-running game adds to the list of things to test. MIXI's quality assurance team used MCP to connect Codex to physical Android and iOS devices, where it reads the screen and plays. At first it struggled to pinpoint where to tap. Now that it can carry out the intended actions, the team is exploring parallel tests across multiple devices and sessions.",
+      "The testing turned up more than bugs. Murase says that when the AI gets stuck, it is often in the same places where people who don't play many games get stuck. That gives testers a signal about difficulty that a fixed list of test steps could easily miss.",
+      "The second example is a trial in senior housing, which tests whether a spoken reminder from Romi encourages residents to turn on the air conditioning as a room warms up. An employee who had never written code used Codex and the RomiCore SDK to connect the robot to a temperature and humidity sensor. They also bought the parts and assembled an infrared receiver."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The employee built the Romi software prototype in a single day, and the system was ready to test in about a week, including time to source parts. The story says a system combining hardware and software can take several months.",
+      "MIXI also develops new services in Small Pods, teams of four to six people that include engineers and designers. Each pod can test a new service in a few months, a process that used to take about 18 months."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "This is a customer story published by the vendor, and it gives no figures for bugs found or testing hours saved. Parallel testing is still being explored, and the Romi system is a trial. MIXI also added controls as more employees began building: security and legal reviews are part of the release process, and departments report monthly on return on investment and time to market. Faster pods are credited to quick decision-making as well as to Codex."
+     ]
+    }
+   ],
+   "points": [
+    "Codex plays MIXI's games on physical Android and iOS devices through MCP",
+    "It often gets stuck in the same places as inexperienced players",
+    "A first-time coder built a robot software prototype in one day",
+    "Small Pods test new services in a few months, down from about 18 months",
+    "Security and legal reviews are part of the release process"
+   ],
+   "ideas": [
+    "Build a friction report that records each screen where an agent retries or stalls, then compare it with real user drop-off.",
+    "Create a shared library of reusable agent skills so non-engineers can start from approved instructions.",
+    "Set up a light release checklist for internal tools built by non-engineers, covering security, data access and ownership."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/mixi-codex",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/7MwRMqOYBAQlhPCLOS5lIQ/d5a1ee8a10dfb6b4d9b6431a4312fc11/MIXI-Codex-SEO.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-14"
+  }
+ ]
+}
