@@ -1,0 +1,560 @@
+{
+ "date": "2026-12-16",
+ "headline": "AI in the loop makes \"unexploitable\" bugs exploitable",
+ "intro": "Today's edition looks at AI under adversarial pressure: a model-driven exploit against NGINX, a deceptive recruitment network that used Claude as its back office, and a proposal to put outside evaluators inside AI labs. It also covers practical building blocks, including an AI code reviewer that approves low-risk pull requests, diffusion models in the browser, LLMs that read large tables, and three new papers.",
+ "items": [
+  {
+   "title": "OpenAI shows a model-in-the-loop exploit against an NGINX HTTP/2 bug",
+   "summary": "OpenAI describes dynamic weird machine programming, a technique in which a model adapts an exploit to the live state of its target. In tests against an NGINX HTTP/2 vulnerability, GPT-6 Cyber achieved code execution in every trial under conditions where a conventional exploit consistently failed.",
+   "why": "Bugs your team ranked low because they seemed too hard to exploit may need a second look.",
+   "idea": "Re-triage your backlog of memory corruption findings and flag every one whose priority was lowered only because exploitation looked unreliable.",
+   "tags": [
+    "security",
+    "vulnerability triage",
+    "OpenAI"
+   ],
+   "slug": "dynamic-weird-machine-programming-nginx",
+   "deck": "A reasoning model that adjusts to the target at runtime changes what \"hard to exploit\" means for defenders.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published research on a technique it calls dynamic weird machine programming. Instead of shipping one fixed exploit, an attacker keeps a model in the loop, and the model customizes its payload and techniques for the target it is currently facing.",
+      "The test case was an NGINX HTTP/2 vulnerability found by Ikotas Labs, a Japanese security research firm, using Codex. Ikotas Labs shared the bug with OpenAI along with a working remote code execution exploit and proposed fixes. OpenAI wanted to know which other deployments could be exploited outside the lab, how reliably, and what that meant for protecting its own systems.",
+      "The conclusion is aimed at defenders. Some vulnerabilities that security teams considered too difficult to exploit may now be reliably exploitable with AI, so exploitability assessments and fix priorities should be revisited."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Reliable exploits have traditionally been expensive. The author must account for different application versions, configurations, operating systems, proxies and a heap layout that shifts with traffic. Going from a proof of concept to something dependable could take weeks or months of expert time, or prove impossible. Heap overflows are especially difficult because the heap changes constantly as other clients make requests.",
+      "OpenAI's own follow-on exploit hit this wall. The bug provided a live memory reader, which the exploit used to identify its own objects in the heap and recover details from the running binary. When it met an unexpected byte in the object it planned to modify, its logic determined that continuing would crash the worker, so the script stopped.",
+      "The alternative was to let a model respond to what the target revealed. Exploit writers call an unintended operation that a bug makes possible a \"primitive\", and they build exploits by combining primitives. In this approach the model does that composition at runtime, for example by taking different actions based on disclosed heap memory contents."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "GPT-6 Cyber achieved code execution in every trial, under conditions where a conventional exploit consistently failed.",
+      "OpenAI also offers a rough rubric for impact: reliability of exploitation, multiplied by the number of vulnerable systems on the internet, multiplied by the importance of those systems. The technique raises the first term, which is why it can change the priority of a bug whose code has not changed at all."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The results come from tests against one NGINX HTTP/2 vulnerability, and OpenAI's claim is that some flaws, not all, may be more exploitable than earlier approaches would indicate. It recommends adding AI-assisted testing to vulnerability triage and revising CVSS scores where the evidence supports it. OpenAI says it is still evaluating how best to share this exploitability context with defenders."
+     ]
+    }
+   ],
+   "points": [
+    "The model customizes the exploit to the live target instead of relying on one fixed script",
+    "GPT-6 Cyber achieved code execution in every trial where a conventional exploit consistently failed",
+    "Ikotas Labs found the NGINX HTTP/2 bug using Codex and supplied proposed fixes",
+    "OpenAI recommends AI-assisted testing in triage and revised CVSS scores where evidence supports them",
+    "The work builds on Aardvark, which evolved into Codex Security, now part of Daybreak"
+   ],
+   "ideas": [
+    "Add an \"exploitability assumption\" field to vulnerability tickets so you can find every decision that relied on an exploit being unreliable.",
+    "Build a triage score from the three-part rubric: exploit reliability, number of exposed systems and importance of those systems.",
+    "Set up an isolated lab with several builds and configurations of a service you own, and use it for authorized testing of how findings behave across them."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/dynamic-weird-machine-programming",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/6d9tdxmDBdbL2DutOYBSfU/3283c238f891d74f56a0124f12097157/dynamic-weird-machine-programming-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Anthropic details how a deceptive war recruitment network used Claude",
+   "summary": "Anthropic, OpenAI and Meta each disrupted activity tied to an effort to deceptively recruit foreign nationals for Russia's war against Ukraine. Anthropic's report says the operators used Claude as a back office for software, recruiter scripts, travel planning and a monitoring app.",
+   "why": "It shows that abuse of AI tools can look like ordinary business software work, which makes it hard to spot one request at a time.",
+   "idea": "Build an abuse review view that groups linked accounts and shows their combined activity instead of scoring each prompt separately.",
+   "tags": [
+    "Anthropic",
+    "threat intelligence",
+    "safety"
+   ],
+   "slug": "claude-deceptive-recruitment-operation",
+   "deck": "A Moscow-registered software company served as the front, and much of its AI use was routine technical and administrative work.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "In September 2026, Anthropic's automated systems flagged an account for violating its usage policy. The account, active for about three and a half months, was banned. A follow-up by the Threat Intelligence team found that it was one of at least 12 accounts used in a larger operation to recruit foreign nationals into the Russian Armed Forces.",
+      "According to the report, the team behind it worked for a software company registered in Moscow that served as a front. It targeted economically vulnerable job seekers in low-income countries such as Zimbabwe, the Democratic Republic of Congo and Ecuador, offering noncombat roles such as drivers, plumbers and technicians.",
+      "The offers were deceptive. Based on the records Anthropic reviewed, the operation never intended to pay the promised one-time sum in full, and recruits were meant to be enlisted as frontline soldiers on arrival."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Claude was mainly used for technical and administrative work. The operators built and maintained software that tracked recruits from first contact to arrival in Russia. They also produced payroll sheets, daily reports and staff performance dashboards.",
+      "Other uses were more directly tied to the deception. Claude was directed to draft the scripts recruiters used and to plan circuitous travel routes that obscured the destination. The operators also had it build a mobile app that monitored recruits' locations and exposed their call logs and text messages. Through the app, recruits signed documents giving the operation access to a Russian bank account that would be opened in their name.",
+      "Meta, which contributed a section to the report, says the actors used Facebook, Instagram, Threads and WhatsApp while posing as recruiters, visa and relocation agencies, and private employers. They tried to move people to websites and Telegram channels. Most of the Facebook pages posted on only one or two days, consistent with quickly replacing accounts as they were taken down."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The operation involved at least 52 people and at least 12 Claude accounts. Recruits were promised a one-time payment of around $15,000 and a monthly salary of around $2,500."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Bans did not end the activity: the actors created new accounts after the originals were shut down, and Anthropic says it has used new detection methods to find and ban them. It has also introduced a dedicated policy, detection and review process for deceptive recruitment. The report stresses that these tactics are widespread and that this operation is one of many using digital platforms and AI models, which is why the companies are sharing details with other platforms, governments and civil society."
+     ]
+    }
+   ],
+   "points": [
+    "Anthropic linked at least 12 accounts to an operation run by at least 52 people",
+    "Claude was used for tracking software, recruiter scripts, travel routes, reports and a monitoring app",
+    "Recruits were offered noncombat jobs but were meant to become frontline soldiers",
+    "Anthropic, OpenAI and Meta banned or suspended the accounts involved",
+    "New detection methods have since caught replacement accounts"
+   ],
+   "ideas": [
+    "Write a detector for replacement accounts that compares new signups with the behavior of previously banned clusters.",
+    "Add a review step to your app-building product for requests that combine location tracking with access to call logs and messages.",
+    "Define a simple internal format for abuse indicators so your trust and safety team can share them with other platforms quickly."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia",
+   "hf": null,
+   "image": "https://assets.claude.com/0e4f1f705b3d2e48f42be98bdf6e572af63647a0.webp",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Meesho lets an AI reviewer approve low-risk pull requests",
+   "summary": "Indian e-commerce marketplace Meesho built mReview, a code review system based on GPT-6.1 Sol and the Codex SDK. Specialized agents look for problems, a separate agent checks each finding against the code, and only low-risk pull requests with all comments resolved are approved automatically.",
+   "why": "It is a clear pattern for AI review that limits noise and keeps engineers on the changes that carry risk.",
+   "idea": "Add a verification step to your own AI reviewer that drops any finding it cannot tie to specific code.",
+   "tags": [
+    "code review",
+    "agents",
+    "Codex"
+   ],
+   "slug": "meesho-mreview-ai-code-review",
+   "deck": "The design separates finding possible bugs from proving them, then uses risk to decide who signs off.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Meesho, an Indian e-commerce marketplace, has built an AI code review system called mReview using GPT-6.1 Sol and the Codex SDK. It reviews pull requests while developers are still working on a change, and it can approve some of them without a human reviewer.",
+      "The motivation is a familiar one for teams with many services. As AI writes more code, a change can look safe in one service and still affect the services that depend on it.",
+      "Meesho tracks two measures: the share of bugs mReview catches on its own, and the share of its comments that developers resolve. Principal engineer Vibin Reddy sees the second as the clearest sign of whether engineers trust the tool."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first stage favors recall. One agent looks for errors in how the code works, another for security issues and another for changes that could slow down an application. They read the code around a change as well as the change itself, because the hardest bugs often sit outside the edited lines. They flag possible issues even when unsure, since missing a bug at this stage costs more than a false alarm.",
+      "The second stage favors precision. A separate agent traces the change through the code that calls it and the services it interacts with. If it cannot point to code that supports a finding, the finding is left out. Another agent then merges duplicates and selects the most important issues. Only blockers and warnings reach the pull request.",
+      "Finally, mReview rates the risk of each pull request. When uncertain, it assigns a higher risk level so that an engineer takes a closer look. Automatic approval requires both a low-risk rating and every comment being resolved."
+     ]
+    },
+    {
+     "h": "A bug it caught",
+     "p": [
+      "In one example, a pull request added product prices to an analytics report, with a test meant to check that each price stayed lined up with the right item. The test gave every item the same price, so swapping two items would not have changed the result. It also never checked which item each price belonged to.",
+      "mReview marked the problem as a blocker. The engineer gave each item its own price, added the missing check and pushed the fix before the change merged. A test that cannot fail is easy to miss because nothing breaks, and catching one matters more as coding agents write more of the tests."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The system is deliberately conservative: uncertainty raises the risk level, and higher-risk changes still go to people. That makes the quality of the risk rating central, because it decides which changes merge without a human approval. Reddy also links the approach to cost, saying that reasoning over this much code was previously very costly and would not scale."
+     ]
+    }
+   ],
+   "points": [
+    "Separate agents cover logic errors, security issues and performance",
+    "A verification agent drops findings it cannot support with code",
+    "Only blockers and warnings are posted to the pull request",
+    "Automatic approval needs a low-risk rating and all comments resolved",
+    "Uncertain cases are rated higher risk and sent to an engineer"
+   ],
+   "ideas": [
+    "Build a two-stage reviewer in which one agent proposes issues and a second must cite the file and lines that prove each one.",
+    "Create a check that looks for tests that cannot fail, such as fixtures where every item has the same value.",
+    "Track the share of AI review comments that developers resolve and use it to tune which severities get posted."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/meesho-code-review-codex",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/1ZxLeBjivfDXeYCjecRiM5/97480570d4b4c9a6afa77ecb7b76e762/meesho-vellum-seo-layout-proof.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Diffusers.js runs image, video and music models in the browser",
+   "summary": "Hugging Face released Diffusers.js, a JavaScript library that runs diffusion models locally on the user's GPU through WebGPU. The preview supports eight model families across images, video and music, with an API modeled on the Python Diffusers library.",
+   "why": "Web developers can add generative media without a server or an API key, and prompts stay on the user's device.",
+   "idea": "Build a static page that checks device support, loads Bonsai Image and generates pictures fully on the client.",
+   "tags": [
+    "WebGPU",
+    "JavaScript",
+    "open source"
+   ],
+   "slug": "diffusers-js-browser-generation",
+   "deck": "The familiar from_pretrained workflow comes to JavaScript, powered by custom WebGPU kernels.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face released Diffusers.js, an open source JavaScript library that runs diffusion models in the browser. It can generate, edit and upscale images, make short videos and compose songs on the user's own GPU. There is no server and no API key, and prompts and generations do not leave the device.",
+      "The library follows Transformers.js, released in February 2023 to bring Transformers to the web. Diffusers was always next on the list, but Hugging Face says the technology was not ready until now.",
+      "Image support covers Qwen-Image 2.1, FLUX.3 Klein, Ideogram 4.6, DreamLite, Bonsai Image and Kandinsky ImageSR 2.0. Wan 2.1 handles video and ACE-Step 1.5 handles music."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Diffusers.js builds on @huggingface/kernels, a set of optimized WebGPU kernels that are tested and benchmarked across real devices. Each model is implemented directly in JavaScript and reads the same checkpoint files that Python does. There is no conversion step: models load from the Hugging Face Hub in safetensors, GGUF, MLX or bitsandbytes NF4 format.",
+      "The API will look familiar to Python users. You load a checkpoint with from_pretrained and call the pipeline. LoRAs, schedulers, CPU offload and seeded generators that match PyTorch's are supported. A checkAvailability call tells you whether the browser and GPU can run a model before anything is downloaded.",
+      "Installation is through npm with the preview tag, or through a CDN import on pages without a bundler. Before a checkpoint is listed as supported, the team compares a seeded browser run with the Python pipeline. The repository also includes an AGENTS.md file for coding agents, which ships in the npm package."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The release covers eight model families and builds on 257 WebGPU kernels. Transformers.js, its predecessor, was downloaded over 24.5 million times on npm in October 2026 alone. The introductory Bonsai Image example generates a 1024 by 1024 image in four inference steps."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Diffusers.js is in preview and its API may change between releases, so Hugging Face recommends pinning the exact version. It needs a browser with WebGPU, and Chrome, Edge or another Chromium-based browser is recommended for now. The first run typically downloads several gigabytes of weights, which are then cached. The best performance depends on enabling an experimental Chrome flag. Everything still works without it, but more slowly, so developers should plan for users on default settings."
+     ]
+    }
+   ],
+   "points": [
+    "Runs image, video and music diffusion models locally through WebGPU",
+    "Supports eight model families at launch",
+    "Loads safetensors, GGUF, MLX and bitsandbytes NF4 files without conversion",
+    "First use typically downloads several gigabytes, then uses a cache",
+    "The API is in preview, so pin the exact version"
+   ],
+   "ideas": [
+    "Make a private image editor that uses Qwen-Image 2.1 to edit or combine pictures without uploading them.",
+    "Write a small compatibility page that runs checkAvailability for several models and tells visitors which ones their device supports.",
+    "Create a regression test that compares seeded browser output with the matching Python Diffusers pipeline."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/diffusersjs",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/diffusersjs/thumbnail.png",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "NVIDIA's Kumo-Labs TLP lets an LLM learn from large tables",
+   "summary": "Kumo-Labs Tabular Language Prediction (TLP) connects a tabular foundation model to an LLM so it can make predictions from a table plus a written description of the task. The research model is openly available under a license that allows commercial use.",
+   "why": "It offers a way to combine table data with domain knowledge without turning every row into prompt text.",
+   "idea": "Try it on a small labeled classification table, with and without column descriptions, and compare the predictions.",
+   "tags": [
+    "tabular data",
+    "LLMs",
+    "open models"
+   ],
+   "slug": "nvidia-kumo-labs-tlp-tabular-llm",
+   "deck": "The model treats a table as an input modality, much as vision-language models treat an image.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "NVIDIA released Kumo-Labs Tabular Language Prediction, or TLP, a multimodal LLM that makes predictions on tabular data. It accepts a table together with text describing its columns, contents and prediction task. The model is on Hugging Face, with code on GitHub, under the OpenMDW-1.1 license for commercial use.",
+      "The team's argument is that predictions often depend on knowledge outside the table. A fraud analyst looking at a few labeled payments also knows what each field records, which patterns signal fraud and which rule the bank recently changed.",
+      "LLMs can use that kind of written context, but they struggle with large tables. Converting rows into text can obscure structure and quickly consumes the context window. Tabular foundation models handle the rows well but are trained on data stripped of semantics. TLP aims to combine the two."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The design is inspired by vision-language models such as LLaVA. NVIDIA KumoTabular reads the labeled rows together with the query row. A small trained projector maps its representation of the query into the token embedding space of the LLM, NVIDIA Nemotron 3 Nano, as a handful of tokens.",
+      "Those tokens take up the same amount of context regardless of how many rows were read. The LLM answers with a single letter, and its probabilities over the letters become the class probabilities. Both models are fine-tuned with low-rank adapters, while the projectors are trained in full.",
+      "Training used synthetic data only. Tables are sampled from structural causal models whose schemas are written by an LLM, so that the correlations reflect world knowledge. The accompanying descriptions contain information that is not in the table, which teaches the model to combine both sources and to recognize when text should override patterns in the rows."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "A 71,000-row table in the timing tests would take over 21 million tokens as text. That is about 80 times the 262K-token context window of Nemotron 3 Nano.",
+      "Training ran for 10,000 steps on over 1 million generated examples. The team evaluated TLP on 31 datasets from TabArena, BeyondArena and STRABLE, and found that relevant descriptions reduced the number of example rows needed for accurate predictions."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "NVIDIA describes TLP as a research model. The evaluation covers classification with up to 8 classes and up to 8,192 context rows. The text descriptions were also created agentically and engineered to minimize error on a held-out validation split, so teams should test how well their own descriptions work. The training examples are due to be released soon together with the code."
+     ]
+    }
+   ],
+   "points": [
+    "Combines the KumoTabular encoder with the Nemotron 3 Nano LLM",
+    "Table tokens use a fixed share of context regardless of row count",
+    "Trained only on synthetic data, with over 1 million generated examples",
+    "Evaluated on 31 classification datasets with up to 8 classes",
+    "Available under the OpenMDW-1.1 license for commercial use"
+   ],
+   "ideas": [
+    "Build a fraud triage prototype that pairs a few labeled payments with a written description of current policy rules.",
+    "Run an ablation on your own table that measures how many labeled rows a good description can replace.",
+    "Test a rule change by editing only the task description and checking whether predictions follow the new rule."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/6a3a5406ee74945e9f5fa547/u9vCeCzVpPfYz-xp9lgbe.png",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Anthropic proposes seven principles for embedded AI evaluators",
+   "summary": "Anthropic published seven principles for laws that would place independent evaluators inside frontier AI companies. It wants evaluators to have roughly the same access as internal safety staff and urges policymakers to pass such laws in 2027.",
+   "why": "Engineers at frontier labs could see outside experts reviewing internal systems, safety practices and models still in training.",
+   "idea": "Draft an evidence log for your own AI system that an outside reviewer could use to check whether you follow your safety policy.",
+   "tags": [
+    "Anthropic",
+    "policy",
+    "evaluations"
+   ],
+   "slug": "anthropic-embedded-evaluator-principles",
+   "deck": "The proposal would give outside experts ongoing, on-site access and give governments the power to act on what they find.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Anthropic set out seven principles for laws that would embed independent evaluators in frontier AI companies. Its starting point is that the public should not have to take developers at their word that powerful systems are safe.",
+      "The post builds on earlier steps. In June, the company's policy framework called for mandatory independent evaluation of frontier models. In September, CEO Dario Amodei urged developers to embed evaluators with access similar to that of internal safety staff. Anthropic has since embedded a team from METR and says it is expanding work with other evaluators.",
+      "It now argues that embedded evaluation should be required across the industry, and it urges policymakers to pass laws in 2027."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The evaluators are called independent verification organizations, or IVOs. They would have an ongoing, on-site presence and assess risks during training and internal use as well as after release. Their work has three parts: checking whether a developer follows its own safety policies, judging how well its practices reduce risk, and reaching their own conclusions about the catastrophic risk that remains.",
+      "The scope is limited to risks where potential harm is severe and much of the evidence can only be seen from inside. These are loss of control, automated AI research and development, biological weapons, offensive cyber operations, and the security of model weights and other critical technologies. Anthropic recommends starting with the first two.",
+      "The principles also say that IVO reports should be public, neutral and grounded in evidence, and that IVOs should be independent from the developers they assess. Governments should have authority to step in when assessments show strong evidence of catastrophic risk."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Anthropic thinks the laws should apply to frontier developers that pass set thresholds for AI revenue or spending on AI development. They would cover any of those developers' models trained with more than 10²⁵ FLOPs, which the company acknowledges is an imperfect metric."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Anthropic calls the practice experimental. Open questions include how to protect security details and trade secrets, and how to build a larger field of qualified IVOs. There are not enough today to evaluate every risk in depth for every frontier developer, so governments would need to set priorities. Shared standards seem possible in areas such as monitoring AI systems and securing model weights, but they will be hard to develop. The company has only recently begun embedding evaluators, says its current terms do not exactly match all of its recommendations, and expects its views to evolve."
+     ]
+    }
+   ],
+   "points": [
+    "Evaluators would get roughly the same access as internal safety staff, with safeguards for sensitive information",
+    "Loss of control and automated AI research and development would come first",
+    "Coverage would include covered developers' models trained with more than 10²⁵ FLOPs",
+    "Reports should be public, neutral and grounded in evidence",
+    "Anthropic has already embedded a team from METR"
+   ],
+   "ideas": [
+    "Create a traceable map from each statement in your AI safety policy to the test, log or owner that proves it is followed.",
+    "Design a reviewer role with broad read access, audit logging and redaction rules for sensitive information.",
+    "Run a mock external evaluation in which a team outside the project writes its own assessment of the remaining risk."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/policy-principles-embedded-evaluators",
+   "hf": null,
+   "image": "https://assets.claude.com/8b97bc734afd803d127c621680d270f04e9a56f6.jpg",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "AV-DuplexBench tests when assistants should speak, stop or stay quiet",
+   "summary": "AV-DuplexBench is a benchmark for assistants that listen, watch and talk at the same time. It measures whether a model changes its behavior when it should and keeps going, or stays silent, when it should not react.",
+   "why": "Teams building voice and video agents get a structured way to test interruptions, pauses and visual cues together.",
+   "idea": "Turn the benchmark's nine interaction tasks into a test checklist for your own voice agent.",
+   "tags": [
+    "paper",
+    "voice agents",
+    "benchmark"
+   ],
+   "slug": "av-duplexbench-full-duplex-dialogue",
+   "deck": "Good timing requires two skills: reacting to the right cue and ignoring the wrong one.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Renmin University of China and Xiaomi introduced AV-DuplexBench, a benchmark for full-duplex audio-visual dialogue. Full-duplex means the assistant keeps processing incoming audio and video whether it is speaking or silent.",
+      "The authors give a cooking example. A user asks how to prepare some ingredients and wants a reminder as soon as the water boils. While the assistant explains the steps, a casual \"uh-huh, got it\" should not interrupt it. The assistant must also keep watching the pot while it talks.",
+      "They argue that existing benchmarks capture only part of this behavior and do not evaluate change and preservation together across assistant states and types of cue."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmark organizes interactions along three dimensions. The assistant is either speaking or silent, the cue is either audio or visual, and the expected behavior is either to change or to preserve what it is doing. That creates eight combinations.",
+      "Those combinations become nine tasks. With audio cues, they cover interruptions, user backchannels, background speech, normal turn transitions and pauses. With visual cues, they cover interruption, non-interruption, proactive response and non-response.",
+      "Each task has its own metrics. The benchmark then combines paired change and preservation results using harmonic means, producing an overall interaction score. A harmonic mean suits this problem because a model cannot earn a high score by doing well on only one side, such as always reacting or never reacting. The data pipeline includes video collection, generated user utterances, speech synthesis and human verification."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark contains 845 curated audio-video clips across the nine tasks, built on a taxonomy of two assistant states, two cue types and two expected behaviors."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The evaluations reveal substantial gaps in existing real-time systems. Models struggle to ground interaction decisions in continuous visual streams, especially while they are speaking. They also fail to balance timely changes with robust preservation. How to close those gaps remains open, and the authors present the benchmark as a way to support the development of more natural assistants. User speech in the dataset is synthesized, so teams should pair it with recordings from their own product."
+     ]
+    }
+   ],
+   "points": [
+    "Covers nine interaction tasks across 845 audio-video clips",
+    "Tests speaking and silent states with audio and visual cues",
+    "Scores both changing behavior and preserving it",
+    "Current systems struggle with visual cues, especially while speaking",
+    "The paper is published under a CC BY 4.0 license"
+   ],
+   "ideas": [
+    "Write paired tests for a voice agent in which one clip is a real interruption and the other is a backchannel such as \"uh-huh\".",
+    "Add a combined score to your evaluation dashboard that drops when an agent either misses interruptions or stops too easily.",
+    "Prototype a cooking assistant that must give spoken instructions while watching for a visual event."
+   ],
+   "source": "Paper",
+   "org": "Xiaomi Research",
+   "url": "https://arxiv.org/abs/2612.11004",
+   "hf": "https://huggingface.co/papers/2612.11004",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11004.png",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "JiT-World builds explorable worlds just before the user arrives",
+   "summary": "JiT-World is an agentic world model that pairs coding agents with a streaming video model. Agents define objects as simple 3D boxes with programs for characters, and the video model turns the projected boxes into detailed footage.",
+   "why": "It shows a useful split for AI systems: keep state in explicit code and let a generative model handle appearance.",
+   "idea": "Prototype a tiny world engine in which an agent adds box-shaped rooms and objects as a player approaches the edge of the map.",
+   "tags": [
+    "paper",
+    "world models",
+    "agents"
+   ],
+   "slug": "jit-world-agentic-world-model",
+   "deck": "Simple boxes become the shared language between agents that plan a world and a model that renders it.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at Tencent ARC Lab and collaborators presented Just-in-Time Worlds, or JiT-World. The goal is a world that is not authored in advance but grows wherever the user goes.",
+      "That sets three requirements. New regions must exist before the user reaches them, the effects of user and character actions must persist, and the world must keep evolving outside the current view.",
+      "Neither of today's main approaches does this alone. Video models generate realistic detail but keep no explicit world state, so an object moved out of view leaves no observation to recall. Coding agents can build and update explicit worlds, but modeling every surface and motion in real time becomes impractical, particularly for foliage, fluids and complex character interactions."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "JiT-World divides the work. Agents and a world engine maintain what exists and how it changes, while a video model produces the visual result. The key insight is that agents only need to specify object-level spatial intent, leaving detailed geometry, appearance and motion to the video model.",
+      "Agents build 3D box layouts and write programs for non-player characters on demand. The world engine runs them and projects the boxes into 2D under the user's camera. The video model then generates each clip from those 2D boxes together with past clips retrieved by camera pose.",
+      "Boxes are meant to solve problems with existing interfaces such as coarse meshes, depth maps and semantic maps. Mesh geometry is slow to write when a region must be ready in time, and aligned pairs of meshes and videos are scarce. Because 2D boxes can be tracked in ordinary videos, the model learns the interface without expensive paired 3D annotations or scene reconstruction. Training moves through three stages: box-to-video adaptation, teacher-forcing adaptation and distribution matching distillation."
+     ]
+    },
+    {
+     "h": "What the experiments show",
+     "p": [
+      "The authors report that the system brings on-demand construction, persistent user and character interaction, and out-of-sight dynamics into one continuously explorable world. They say neither video models nor coding agents achieve this alone. The experiments also examine the lower construction cost of boxes, preparation of regions ahead of the user, faster setup for open-ended interactions, and ablations of box conditioning and history retrieval."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The approach depends on both of its parts. Agents must build regions quickly enough to stay ahead of the user, and the video model must turn loose spatial intent into convincing detail. The authors see this as an advantage over time: stronger agents should build richer and more interactive worlds, and stronger video models should render them more realistically."
+     ]
+    }
+   ],
+   "points": [
+    "Coding agents maintain the world while a video model renders it",
+    "2D boxes projected from 3D layouts connect the two systems",
+    "Boxes can be tracked from ordinary videos, avoiding paired 3D annotations",
+    "Past clips are retrieved by camera pose",
+    "The world can keep changing outside the user's view"
+   ],
+   "ideas": [
+    "Build a box-only game prototype in which an agent writes character behavior and a simple engine keeps the state.",
+    "Test an agent's speed by measuring whether it can create the next region before a player walks into it.",
+    "Apply the same split to another tool: store layout as structured data and use a generative model only for the final visuals."
+   ],
+   "source": "Paper",
+   "org": "ARC Lab, Tencent",
+   "url": "https://arxiv.org/abs/2612.22951",
+   "hf": "https://huggingface.co/papers/2612.22951",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.22951.png",
+   "published": "2026-12-14"
+  },
+  {
+   "title": "360°-JEPA adapts standard vision encoders to panoramic images",
+   "summary": "360°-JEPA is a self-supervised method that adapts unmodified pretrained visual encoders to 360-degree panoramas. It trains a model to predict a teacher's representations along matching viewing directions after the camera rotates.",
+   "why": "Teams working with panoramic cameras may be able to improve an existing encoder cheaply, with no labels and no added inference cost.",
+   "idea": "Rotate a few panoramas and measure how much your current encoder's features drift for the same viewing direction.",
+   "tags": [
+    "paper",
+    "computer vision",
+    "self-supervised"
+   ],
+   "slug": "360-jepa-panoramic-latent-prediction",
+   "deck": "Camera rotation on a sphere gives exact matches between views, and the method uses them as a free training signal.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A new paper asks whether plain pretrained visual encoders can learn the geometry of 360-degree panoramas through latent prediction alone. The authors' answer is 360°-JEPA, which adapts existing encoders using unlabeled panoramas, without task priors or changes to the architecture.",
+      "The problem comes from how panoramas are stored. A spherical view is flattened onto a 2D equirectangular grid, which deforms its content nonlinearly. When the camera rotates, the same physical content lands in a different place with a different shape, and the features of a standard encoder drift.",
+      "The authors turn that into an advantage. On a sphere, 3D camera rotation does not occlude surfaces and does not depend on scene depth. Every viewing direction keeps its physical identity, so the correspondence between two rotated views is exact."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The method predicts representations produced by a momentum teacher along aligned physical rays. In simple terms, the model sees a panorama in one orientation and must predict what the teacher represents for the same directions in another.",
+      "There are two versions of the target. 360°-JEPA-C predicts continuous embeddings, while 360°-JEPA-P predicts learned prototype distributions.",
+      "The authors also separate the form of the target from the movement between coordinate frames to see what matters. Predicting rays that are already visible, across rotated frames, drives most of the gain. It directly suppresses the feature drift caused by the projection. That is a notable result for a family of methods often associated with filling in unseen content."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "One pass over 85,000 panoramas takes 1.5 GPU-hours and leaves inference cost unchanged at deployment. On DINOv3-L, the method more than doubles polar semantic retention and raises depth accuracy by over 10 points.",
+      "The same recipe improves rotated segmentation on 15 of 16 pretrained backbones. The paper also introduces 360RepBench, whose tracks cover scene perception, image restoration, instance understanding and spherical understanding, with a unified evaluation across 39 checkpoints."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The gain is broad but not universal, since one of the 16 backbones did not improve on rotated segmentation. The exact correspondence also relies on camera rotation, the case in which surfaces are not occluded and depth does not matter. The paper discusses further trade-offs, including continuous embeddings versus prototype distributions and full rotation symmetry versus priors based on gravity."
+     ]
+    }
+   ],
+   "points": [
+    "Adapts unmodified pretrained encoders using unlabeled panoramas",
+    "One pass over 85,000 panoramas takes 1.5 GPU-hours",
+    "Depth accuracy rises by over 10 points on DINOv3-L",
+    "Rotated segmentation improves on 15 of 16 backbones",
+    "Most of the gain comes from predicting rays that are already visible"
+   ],
+   "ideas": [
+    "Build a rotation test that compares encoder features for the same physical ray across several panorama orientations.",
+    "Run a small adaptation experiment on your own unlabeled 360-degree footage and compare depth or segmentation before and after.",
+    "Create a heat map that shows where an encoder loses semantic quality, with special attention to the poles."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.22573",
+   "hf": "https://huggingface.co/papers/2612.22573",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.22573.png",
+   "published": "2026-12-14"
+  }
+ ]
+}
