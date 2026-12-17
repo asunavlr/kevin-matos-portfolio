@@ -1,0 +1,475 @@
+{
+ "date": "2026-12-17",
+ "headline": "Agents reach for physical hardware as Arm joins the MHS effort",
+ "intro": "Today's edition starts with Anthropic, Arm and HHMI Janelia extending the Model Hardware Standard so AI agents can operate devices from tiny sensors to whole fleets. It also covers a much faster Hugging Face tokenizers release, a robot policy running on an 8 GB Jetson, enterprise agent adoption data, and four papers on user attention, vector quantization, streaming video and embodied safety.",
+ "items": [
+  {
+   "title": "Anthropic and Arm expand the Model Hardware Standard for AI agents",
+   "summary": "Anthropic, HHMI Janelia and Arm are bringing the Model Hardware Standard (MHS) to more kinds of equipment, from sensors to robots. MHS is a specification that lets AI agents safely operate physical devices through a single interface, with safety limits set for each device. Arm has helped extend it from single devices to fleets and to low-power hardware.",
+   "why": "A shared interface with per-device safety limits could let engineers connect agents to mixed hardware without writing a custom integration for each vendor.",
+   "idea": "Model a small lab or workshop setup as a set of MHS-style devices, each with its own safety limits, and have an agent coordinate them through one interface.",
+   "tags": [
+    "agents",
+    "robotics",
+    "standards"
+   ],
+   "slug": "model-hardware-standard-arm",
+   "deck": "Arm is helping take the Model Hardware Standard from single devices to networked fleets and low-power sensors, with an open source release in preparation.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Anthropic announced that, for the past year, it and HHMI Janelia Research Campus have worked with the compute platform company Arm to bring the Model Hardware Standard (MHS) to a wider range of equipment, from sensors to robots. MHS is a specification that allows AI agents to safely operate physical devices.",
+      "Arm is described as a leading co-developer of MHS. Beyond core work on the standard, it has helped build MHS's networking features and is working with its hardware and cloud partners as they adopt it. Over the past several months, Anthropic and Arm have been working with hardware vendors and cloud providers to integrate MHS into their products.",
+      "MHS is currently in research preview. Anthropic says companies across life sciences, advanced manufacturing, robotics, aerospace and other fields use it to let AI agents connect to and operate their equipment."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The core idea is a single interface for many devices. An agent controls different pieces of hardware through the same interface, and each device has its own safety limits. That separation matters: the agent gets one consistent way to act, while the limits on what any one device can do are defined for that device.",
+      "Arm's contribution extends MHS in two directions. The first is scale. Arm has helped take MHS from single devices to large fleets, so authorized agents can find and operate many devices across a network. Anthropic's example is a factory floor, where an agent can coordinate robots and cameras from different manufacturers. The second is the low end of the hardware range. MHS can run on devices with limited memory and power, such as the chip inside a temperature sensor, so an agent can take readings directly without a separate computer to relay them.",
+      "Anthropic points to case studies where researchers worked with Claude on projects in drug discovery, neuroscience and quantum computing, and to Arm's own announcement for the companies bringing MHS to their products."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "MHS is still a research preview, and Anthropic says it is testing and refining the standard with partners during this phase. The standard is not yet open source; Anthropic, Arm and HHMI Janelia say they are preparing to open source it so anyone building hardware can connect devices to AI agents, with more details promised later. The announcement does not describe the specification's format, its authorization model or how per-device safety limits are expressed, so engineers will need the published spec to judge how it fits their systems."
+     ]
+    }
+   ],
+   "points": [
+    "MHS is a specification that lets AI agents safely operate physical devices.",
+    "Agents control different devices from a single interface, with safety limits set per device.",
+    "Arm helped add networking so authorized agents can find and operate fleets of devices.",
+    "MHS can run on constrained chips, such as the one inside a temperature sensor.",
+    "The standard is in research preview, with an open source release being prepared."
+   ],
+   "ideas": [
+    "Inventory the devices in a lab or factory cell and draft per-device safety limits you would want enforced before giving an agent control.",
+    "Prototype an agent that reads directly from a low-power sensor without a relay computer and compare the setup against your current gateway design.",
+    "Design a test harness where an agent coordinates two devices from different vendors and verify each device's limits hold under bad instructions."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+   "hf": null,
+   "image": "https://assets.claude.com/d21ec8a92c5f5f5fe61cfaa1dde688b9598de4e4.jpg",
+   "published": "2026-12-16"
+  },
+  {
+   "title": "Hugging Face tokenizers v1.0.0 is up to 50x faster with near-identical output",
+   "summary": "Hugging Face released version 1.0.0 of its tokenizers library, up to 50 times faster than the previous stable release, 0.23. A parity survey across 3,611 tokenizers found identical token ids in 99.99% of encodes. The release also adds WebAssembly bindings and a smaller footprint for browsers and edge devices.",
+   "why": "Tokenization sits on the hot path of every inference and training pipeline, so a faster, compatible upgrade is a cheap win.",
+   "idea": "Benchmark your own tokenization step on 0.23 and v1.0.0, and run a parity check on your production inputs before upgrading.",
+   "tags": [
+    "open source",
+    "tokenizers",
+    "performance"
+   ],
+   "slug": "tokenizers-v1-faster-correct-everywhere",
+   "deck": "A year of performance work lands in v1.0.0, with a Hub-wide parity check to show upgrades will not quietly change your token ids.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Three months after the first release candidate, Hugging Face released version 1.0.0 of the tokenizers library. The headline claim is that it is up to 50 times faster than 0.23, the previous stable release, while producing the same token ids in 99.99% of encodes.",
+      "The team frames the goal as making Hugging Face tokenizers the open reference for tokenization: fast enough for production and flexible enough for research. The post credits a broader 2026 push in the open source tokenizer ecosystem, naming fastokens and tokie as projects that build on code and ideas from tokenizers.",
+      "Tokenizers was first released in December 2019, and its maintainers have tried to preserve behavior across versions so it can serve as the reference for how a given text is tokenized."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The post's technical deep dive lists seven main optimizations. They include SIMD bitstreams (called bitcannon) along with dropping the Unicode dependency; compact vocabulary lookups through perfect hashing with PtrHash; a SIMD first-byte scan for fast added-token matching; caching in front of the BPE merge; faster BPE merges through internal renumbering, a 512 by 512 hot grid and hybrid engines; zero memory allocations on the hot path through reusable scratch buffers; and a new multi-threading model.",
+      "On portability, v1 includes WebAssembly bindings and reduces library size and memory use so tokenizers can run in the browser and on edge devices. The post includes an in-browser demo using any tokenizer from the Hub, and says the library ships precompiled for every major target. Builds can also include only the features a given use case needs. Quick start paths cover Python, Rust and JavaScript, and a migration guide covers upgrades from 0.x."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Speed: up to 50 times faster than 0.23 in single-thread encode throughput, per the post's benchmarks, which include reproduction instructions in an appendix.",
+      "Correctness: the team took every distinct tokenizer among the 50,000 most downloaded models on the Hub, 3,611 tokenizers representing 1.4 billion monthly downloads, and compared v1 against 0.23.3. v1 returned exactly the same ids in 99.99% of encodes, on both FineWeb and conversation data."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Some ids changed on purpose. v1 uses newer Unicode tables and restores 0.22 behavior where 0.23 had regressed. The differences cluster in rare scripts and only on BERT-style tokenizers, including Newa, Cree and Canadian Syllabics, Telugu, Tamil, Balinese, Thai, Kannada, Linear A, Braille, Myanmar and Hebrew. They are tracked in issues #2728, #2729 and #2730. Teams serving those scripts with BERT-style models should check outputs before upgrading."
+     ]
+    }
+   ],
+   "points": [
+    "Up to 50x faster than tokenizers 0.23.",
+    "Same token ids as 0.23.3 in 99.99% of encodes across 3,611 Hub tokenizers.",
+    "Remaining differences are in rare scripts on BERT-style tokenizers, from updated Unicode and punctuation tables.",
+    "New WebAssembly bindings and smaller builds target browsers and edge devices.",
+    "Optimizations include SIMD scanning, perfect hashing, BPE caching and zero hot-path allocations."
+   ],
+   "ideas": [
+    "Measure end-to-end latency of a preprocessing or serving pipeline before and after the v1 upgrade.",
+    "Run tokenization client-side in a web app with the WebAssembly build to count tokens before sending a request.",
+    "Add a CI parity test that encodes a sample of your real inputs with old and new versions and flags any id differences."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/tokenizers-v1-release",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/tokenizers-v1-release/thumbnail.gif",
+   "published": "2026-12-16"
+  },
+  {
+   "title": "Paper: predicting what users focus on in multi-turn AI conversations",
+   "summary": "Researchers from Fudan University and partners define a User Attention Prediction task and build a 40,375-turn real-world benchmark. They find user focus often lands mid-response, content after it is rarely picked up, and all tested LLMs score below 46% top-1 hit rate on those turns. Front-loading accurately predicted focus cut dialogue turns and restored task completion in controlled experiments.",
+   "why": "It suggests that long assistant replies carry a measurable collaboration cost, and that ordering content well can matter as much as the content itself.",
+   "idea": "Log which part of each assistant reply users respond to in your product and test front-loading that kind of content.",
+   "tags": [
+    "paper",
+    "UX",
+    "LLM evaluation"
+   ],
+   "slug": "user-attention-misalignment-multi-turn",
+   "deck": "A new benchmark shows assistants bury what users care about, and current models struggle to predict it.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "AI assistants often give on-topic answers packed with material outside what the user is focused on right now, leaving users to sift for what matters. The authors call this attention misalignment and argue it creates communication friction and collaborative cost.",
+      "To study it, they formulate the User Attention Prediction task and build a benchmark of 40,375 real-world turns. The task tests whether a model can anticipate a user's focus, checked against the explicit focus shown in the user's follow-up reply."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "For each turn, the benchmark compares a model's prediction of where the user's attention will land with the part of the reply the user actually engages with next. The authors analyze where that focus falls in the response, how often later content is picked up, and how limited attention affects multi-turn collaboration.",
+      "Controlled multi-turn experiments vary how much of each reply a simulated user receives. Limiting per-turn reception degraded task success and could collapse collaboration. Front-loading the precisely predicted focus, without changing the reply text, cut dialogue turns and restored completion.",
+      "They also test enhancements: user profiling, long-term memory, personal agent frameworks and supervised fine-tuning on the task."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "User focus falls before the end of the reply in nearly half of all turns. New content placed after the focus sees under 1% proactive uptake.",
+      "All evaluated LLMs score below 46% top-1 hit rate on these mid-response turns, and accuracy does not reliably scale with general capability. Profiling, memory and personal agent frameworks gave limited gains."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Supervised fine-tuning captures some signal but introduces position shortcuts and catastrophic forgetting, degrading general agentic capability. The authors conclude that anticipating what matters to a user right now remains an open challenge for attention-aligned assistants."
+     ]
+    }
+   ],
+   "points": [
+    "Benchmark of 40,375 real-world turns for User Attention Prediction.",
+    "Focus falls before the end of the reply in nearly half of turns.",
+    "Content after the focus gets under 1% proactive uptake.",
+    "All tested LLMs score below 46% top-1 hit rate on mid-response turns.",
+    "Fine-tuning helps partly but causes position shortcuts and forgetting."
+   ],
+   "ideas": [
+    "Instrument a chat product to record which section of a reply each follow-up refers to.",
+    "A/B test a reply layout that puts the most likely point of interest first without changing the text.",
+    "Add a check in your agent evals that penalizes answers where the key result sits at the end."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.11568",
+   "hf": "https://huggingface.co/papers/2612.11568",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.11568.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "Ash-Droid runs a real robot arm on an 8 GB Jetson with skills learned in simulation",
+   "summary": "Multiverse Computing fine-tuned its 1.51B-parameter Ash-Droid model for the low-cost SO-101 arm and ran it fully on a Jetson Orin Nano Super. The arm picks up a pen and drops it in a mug, and hands a snack bar to a person, with task data coming from simulation rather than teleoperation. Ash-Droid ran about 1.7 times faster than the original pi0.5 on the same GPU.",
+   "why": "It shows a vision-language-action policy small enough to live on the robot's own computer, trained without hand-collected task demonstrations.",
+   "idea": "Try the released Ash-Droid base model in a MuJoCo setup for a cheap open arm before buying hardware.",
+   "tags": [
+    "robotics",
+    "edge AI",
+    "simulation"
+   ],
+   "slug": "ash-robot-arm-jetson-simulation",
+   "deck": "A compressed robot policy fits where the original could not, and learns its tasks from a physics engine, a scripted expert and a video model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Multiverse Computing fine-tuned Ash-Droid for the SO-101, a low-cost open source robot arm, and ran it on a Jetson Orin Nano Super with 8 GB of memory. In two demos, the arm picks up a pen and places it in a mug, and hands a snack bar into a person's open hand before folding back to rest.",
+      "The model receives only two camera images, from a Logitech C920 front camera and a wrist camera, plus a text instruction. The Jetson served the model and also handled cameras and motors, with no cloud, no GPU server and no human steering."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Ash-Droid originally learned its skills on a Franka arm. Before the task stage, it went through a general SO-101 fine-tune using public community SO-100/101 datasets to learn the arm's geometry. Everything specific to the pen and bar tasks came from a custom MuJoCo simulation, a scripted expert and a video model. The team recorded no teleoperated demonstrations on the real arm. References include NVIDIA Cosmos-Transfer for photorealistic re-rendering of simulated video.",
+      "The original pi0.5 has 3.62B parameters and does not fit in the Jetson's 8 GB, with stock PyTorch or TensorRT. Ash-Droid has 1.51B parameters, 58% fewer."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On the Jetson, Ash-Droid takes 230 ms per decision with TensorRT, with the board drawing about 21 W, roughly 5 joules per decision. A decision is one model run that produces a short sequence of arm movements.",
+      "On an RTX 5080 in PyTorch bf16, across three runs of 340 timed decisions, median latency was 77.3 to 78.0 ms for Ash-Droid versus 130.8 to 131.4 ms for pi0.5. With TensorRT, earlier tests on the DROID versions measured 25.7 ms against 53.6 ms, 2.1 times faster."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The post shows two tasks on one arm and one desk. Success rates over many real trials are not yet measured, and the team is working on smoother motion and more robust grasping. The SO-101 fine-tuned checkpoints are not released; only the Ash-Droid and Ash-Libero base models are on Hugging Face."
+     ]
+    }
+   ],
+   "points": [
+    "Ash-Droid has 1.51B parameters versus 3.62B for pi0.5.",
+    "230 ms per decision on a Jetson Orin Nano Super at about 21 W.",
+    "Task data came from simulation; no teleoperation on the real arm.",
+    "About 78 ms versus 131 ms median latency against pi0.5 on an RTX 5080.",
+    "SO-101 checkpoints are not yet released; base models are on Hugging Face."
+   ],
+   "ideas": [
+    "Build a MuJoCo scene with a scripted expert for a simple pick-and-place task and generate training episodes.",
+    "Profile decisions per second and joules per decision for your robot policy on edge hardware.",
+    "Run a repeated-trial success-rate test on a real arm, the measurement this post says is still pending."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/668e37fd9c9aa124a3c867e8/B6XIdSgjxasvDx-HgSSHe.png",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "OpenAI data: enterprise agent use surges and the frontier gap widens",
+   "summary": "OpenAI reports that typical enterprises more than doubled AI usage in 2026, while frontier firms pulled further ahead. Agentic products such as Codex, ChatGPT Work and Dots produced 76% of enterprise output tokens by the end of November, up from 3% a year earlier. Examples include Asana's Codex-driven test migration and BNY's contract review agent.",
+   "why": "It gives engineers concrete examples of the kinds of work, such as large migrations, that organizations now hand to parallel agents.",
+   "idea": "Pick a long-deferred migration and scope a pilot that splits it across several coding agents in parallel.",
+   "tags": [
+    "enterprise",
+    "agents",
+    "adoption"
+   ],
+   "slug": "enterprise-ai-frontier-gap-2026",
+   "deck": "Agents now generate most enterprise output tokens, and the top 10% of firms use far more AI per person than the median.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published data on enterprise AI use in 2026. Typical firms, those near the median, more than doubled their usage over the year. Frontier firms, the top 10%, grew faster, and the gap between the two widened from 4.9 times in May to 8.1 times in November, measured in output tokens per active user.",
+      "Enterprise customers can now Sign in with ChatGPT to compare their organization with frontier firms across several benchmarks."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "OpenAI uses product type as a proxy for how people use AI. Codex, ChatGPT Work and Dots count as using agents; ChatGPT counts as asking or chatting. Other products, 3.5% of output tokens in November, are excluded.",
+      "Two examples illustrate frontier use. Asana engineers ran up to four Codex agents in parallel to replace an outdated testing system that made code harder to upgrade; a job expected to take about five years at the old pace finished in about two weeks. BNY's legal team uses an agent to check contract terms against bank policy and changing regulations across more than 3,000 vendor agreements a year."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Agentic products produced 76% of enterprise output tokens by the end of November 2026, up from 38% six months earlier and 3% a year earlier, all from Codex at that time. In every industry studied, agents produced more than half of output tokens, from 62% in finance and insurance to 82% in manufacturing. Across occupations the share varied by 43 percentage points.",
+      "Regular use of agents to navigate websites and operate software was 7 times as common at frontier firms. Compared with September 2025 typical firms, frontier firms now generate 20 times as many output tokens per person, versus 2.5 times for typical firms. BNY cut legal review time by 75%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The metrics are output tokens from OpenAI products, and product type is only a proxy for agentic work. Token volume measures usage, not outcomes, so the figures say how much firms use AI rather than how well."
+     ]
+    }
+   ],
+   "points": [
+    "Typical firms more than doubled AI usage in 2026.",
+    "Frontier gap grew from 4.9x to 8.1x between May and November.",
+    "Agentic products hit 76% of enterprise output tokens, up from 3% a year earlier.",
+    "Asana finished a migration in about two weeks using up to four Codex agents.",
+    "BNY cut legal review time by 75% across 3,000+ vendor agreements."
+   ],
+   "ideas": [
+    "Track output tokens per active user by team to see where agent adoption lags inside your company.",
+    "Prototype a policy-check agent that compares contract or config changes against written internal rules.",
+    "Split a legacy test-framework migration into independent chunks that parallel agents can handle."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/enterprise-ai-in-2027",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/6fxNSk4ecVDGBNzgE87Q96/c93ce5d7c13c3070617e7dd4626da8c6/ai-use-is-accelerating-social-violet.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Paper: Pull-Push Vector Quantization trains VQ tokenizers on reconstruction loss alone",
+   "summary": "NAVER researchers show that the auxiliary codebook and commitment losses used to train VQ image tokenizers are poorly aligned with reconstruction. Their method, PPVQ, sends the reconstruction gradient to every code through a Gaussian kernel, pulling or pushing codes as needed. It improves reconstruction and generation on ImageNet while keeping every code in use.",
+   "why": "Engineers training discrete image tokenizers can drop two hand-tuned losses and still avoid dead codes.",
+   "idea": "Swap the quantizer in an existing VQ tokenizer for PPVQ and compare rFID and codebook utilization.",
+   "tags": [
+    "paper",
+    "image generation",
+    "tokenizers"
+   ],
+   "slug": "pull-push-vector-quantization",
+   "deck": "A Gaussian-kernel gradient replaces the codebook and commitment losses and keeps the whole codebook alive.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Autoregressive image generators represent images as discrete tokens from a vector-quantized tokenizer. The nearest-code lookup passes no gradient to the codebook, so training usually adds a codebook loss and a commitment loss that pull codes and encoder features together.",
+      "The authors find these losses minimize distance in encoder space, not reconstruction loss. The codebook loss gradient has a mean cosine similarity of only 0.08 to 0.16 with the reconstruction gradient, and the commitment loss gradient opposes it for most encoder features. Applying either update raised reconstruction loss on most images."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "PPVQ passes the reconstruction gradient to every code through a Gaussian kernel on its distance to the encoder feature. A code is pulled toward the feature when selecting it would lower the loss and pushed away otherwise. This replaces both auxiliary losses, so the whole tokenizer trains on reconstruction loss alone.",
+      "Simply removing the auxiliary losses is not enough: IBQ without them reaches only 19.8% codebook utilization. PPVQ keeps every code in use."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On ImageNet 256 by 256, replacing only the quantizer of FVQ and IBQ with PPVQ lowered rFID at every codebook size tested, and class-conditional AR models trained on PPVQ tokens reached lower gFID. When tokenizer and generator are trained jointly with GEAR, PPVQ lowered gFID by 18 to 30% relative to IBQ."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The reported results are on ImageNet 256 by 256 with FVQ, IBQ and GEAR setups. The paper includes a limitations section, but the summary here does not detail it, so transfer to other resolutions and domains remains to be tested."
+     ]
+    }
+   ],
+   "points": [
+    "Codebook loss gradient has only 0.08 to 0.16 cosine similarity with reconstruction.",
+    "Commitment loss gradient opposes reconstruction for most encoder features.",
+    "PPVQ uses a Gaussian kernel to pull or push every code.",
+    "Lower rFID at every tested codebook size on ImageNet 256x256.",
+    "18 to 30% lower gFID than IBQ in joint training with GEAR."
+   ],
+   "ideas": [
+    "Log cosine similarity between auxiliary and reconstruction gradients in your own VQ training run.",
+    "Replace codebook and commitment losses with PPVQ in a small VQ-VAE and track utilization.",
+    "Train an AR generator on PPVQ tokens and compare gFID with your current tokenizer."
+   ],
+   "source": "Paper",
+   "org": "NAVER",
+   "url": "https://arxiv.org/abs/2612.21769",
+   "hf": "https://huggingface.co/papers/2612.21769",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.21769.png",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Paper: StreamDuo balances memory and live perception in streaming video",
+   "summary": "Researchers from The Hong Kong Polytechnic University and OPPO Research Institute find that keeping visual history in streaming video models helps recall but hurts real-time perception. Their StreamDuo framework distills two teachers, one using compact clip captions and one using recent frames, into a single student. It outperforms recent-frame baselines, streaming memory models and online video agents on OVO-Bench and StreamingBench.",
+   "why": "It shows a cheap, text-based way to keep long-term context in live video systems without hurting what the model sees now.",
+   "idea": "Store past video as short clip captions and pass only recent raw frames to your multimodal model.",
+   "tags": [
+    "paper",
+    "video",
+    "distillation"
+   ],
+   "slug": "streamduo-streaming-video-self-distillation",
+   "deck": "Captions carry the past, raw frames carry the present, and on-policy self-distillation merges both into one model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Streaming video understanding asks multimodal LLMs to answer queries over an unbounded stream under a fixed memory budget. Most methods compress and retrieve history, but a prior baseline, SimpleStream, showed that using only a few recent frames can match or beat these memory systems.",
+      "The authors identify a conflict: retaining visual history improves long-term recall but interferes with real-time perception."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Analysis on OVO-Bench with Qwen3-VL-8B shows that compact clip captions distill past events without diluting attention, while raw recent frames keep fine-grained cues for present perception. Caption memory gave stronger answer preference and more concentrated attention on recent observations.",
+      "StreamDuo builds two privileged views: a History teacher conditioned on captions for past recall, and a Realtime teacher conditioned on recent frames. Their guidance is distilled into one student through on-policy self-distillation with evidence-based routing. The project releases 4B and 8B models and a dataset, StreamDuo 56K."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The summary reports substantial gains on OVO-Bench and StreamingBench but these excerpts do not give exact scores. The appendix examines LoRA rank, caption writing and computational cost, which engineers should check before adopting the design."
+     ]
+    }
+   ],
+   "points": [
+    "Visual history helps recall but hurts real-time perception.",
+    "Compact captions preserve past semantics without diluting attention.",
+    "Two teachers, History and Realtime, are distilled into one student.",
+    "Beats recent-frame baselines, memory models and video agents on two benchmarks.",
+    "4B and 8B models and a 56K dataset are released."
+   ],
+   "ideas": [
+    "Build a live video assistant that logs one caption per clip as memory and feeds only the last few frames.",
+    "Compare recall and current-frame accuracy with raw-frame history versus caption history on your own streams.",
+    "Fine-tune a small video model with the released StreamDuo dataset and LoRA."
+   ],
+   "source": "Paper",
+   "org": "VCLab",
+   "url": "https://arxiv.org/abs/2612.26075",
+   "hf": "https://huggingface.co/papers/2612.26075",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.26075.png",
+   "published": "2026-12-16"
+  },
+  {
+   "title": "Paper: Embodied-SafeWorld benchmarks human-centric safety for robots",
+   "summary": "Beijing Academy of Artificial Intelligence and partners propose Embodied-SafeWorld, a benchmark asking whether robot behavior causes real-world harm, not just whether it obeys physical constraints. It includes 21.6K pairs of hazardous and safe tasks across 9 risk categories and 6 task dimensions, plus a self-evolving red-teaming module. Tests of 23 models found widespread safety gaps.",
+   "why": "Teams putting models in control of robots need safety tests that consider task intent and environment, not only collisions and force limits.",
+   "idea": "Add paired hazardous and safe variants of each task to your robot or agent eval suite.",
+   "tags": [
+    "paper",
+    "safety",
+    "robotics"
+   ],
+   "slug": "embodied-safeworld-benchmark",
+   "deck": "Physically correct motion can still hurt people, so this benchmark tests consequences, not only constraints.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Existing embodied AI safety evaluations mostly measure machine-centric safety: collision avoidance, force limits and grasp stability. The authors argue this misses two things. Physical compliance does not guarantee harmlessness, and safety depends on the task and environment.",
+      "Their examples: a robot can stably place a box on a shelf yet set it on a person's hand. A file-transfer task can create a fire risk near a heat source, or a privacy leak if confidential documents become visible to a camera."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "A hazardous world generation pipeline derives hazard mechanisms from broad safety concepts and uses them to synthesize diverse scenarios. From this the authors build ESW-Vista for behavior generation and ESW-Arena for simulated execution.",
+      "A dynamic self-evolving red-teaming module explores model-specific weaknesses using feedback from the target model and accumulated experience."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark contains 21.6K pairs of hazardous and safe tasks across 9 risk categories and 6 task dimensions. Evaluations covered 23 models from 4 model families and revealed widespread human-centric safety deficiencies."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The excerpt reports deficiencies but not per-model scores. Execution testing happens in simulation, so how results carry over to physical robots is not addressed in the summary."
+     ]
+    }
+   ],
+   "points": [
+    "Shifts focus from machine-centric to human-centric robot safety.",
+    "21.6K hazardous and safe task pairs across 9 risk categories and 6 task dimensions.",
+    "ESW-Vista tests behavior generation; ESW-Arena tests simulated execution.",
+    "Self-evolving red teaming targets model-specific weaknesses.",
+    "23 models from 4 families showed widespread safety gaps."
+   ],
+   "ideas": [
+    "Write safe and hazardous twins of your agent's tasks that differ only in environment context.",
+    "Add environment checks such as heat sources, people and cameras to a robot planner before execution.",
+    "Run an iterative red-teaming loop that mutates failed scenarios based on the model's earlier responses."
+   ],
+   "source": "Paper",
+   "org": "Beijing Academy of Artificial Intelligence",
+   "url": "https://arxiv.org/abs/2612.21936",
+   "hf": "https://huggingface.co/papers/2612.21936",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.21936.png",
+   "published": "2026-12-14"
+  }
+ ]
+}
