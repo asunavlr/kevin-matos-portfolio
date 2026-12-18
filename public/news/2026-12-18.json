@@ -1,0 +1,480 @@
+{
+ "date": "2026-12-18",
+ "headline": "Small models learn to route, verify and collaborate for big ones",
+ "intro": "Today's edition is about making AI systems cheaper and faster by giving focused jobs to smaller or better-trained components: IBM's Granite Switch takes over routing and fact-checking for frontier agents, and Hugging Face trains small agents to work as a team. We also cover a prompt-language finding for Arabic speech recognition, live call translation at Deutsche Telekom, and four papers on on-device trillion-parameter inference, efficient robot agents, deepfake speech detection and auditing recursive self-improvement.",
+ "items": [
+  {
+   "title": "Granite Switch 4.1.2 lets a small model route and fact-check for frontier agents",
+   "summary": "IBM released Granite Switch 4.1.2 with a retrained Decision adapter that ranks options and returns calibrated probabilities. In a test at AskIBM, a single-GPU Switch model made routing decisions in less than half the time of the current Claude Sonnet 5 routing call. Granite Switch can also run as an MCP server, so any tool-calling agent can hand it tasks like clarification and hallucination checks.",
+   "why": "Routing and verification are fixed costs in every agent turn, and moving them to a small, calibrated model can cut latency without replacing the main model.",
+   "idea": "Put Granite Switch behind an MCP server and have your existing agent call it for answerability and hallucination checks before it replies.",
+   "tags": [
+    "agents",
+    "routing",
+    "MCP"
+   ],
+   "slug": "granite-switch-4-1-2-routing",
+   "deck": "IBM retrained its Decision adapter and showed a small Switch model taking over routing and checks from frontier models.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "IBM's Granite team released Granite Switch 4.1.2. The Granite Switch project takes a modular approach to model development: capabilities such as decision, guardian and speech come as adapters that can be combined and updated without retraining the base model. Versions 4.1.0 and 4.1.1 came out in October. This release focuses on a better Decision adapter and on how a small Switch model can work alongside closed frontier models.",
+      "The post makes two claims. First, the retrained Decision adapter scores much higher on the Jev Decision Index. Second, the improved adapter is good enough to serve as a production router and as a helper tool that frontier agents call while they run."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "IBM retrained the Decision adapter for Granite 4.1 8B and 30B with a new training objective. The objective rewards ranking the right option first and giving probabilities that match the model's actual confidence. The adapter can be called through vLLM's newly supported /v1/systemone endpoint: you send a state and a few labelled questions and get back a calibrated probability for every option. One request can ask several questions at once, and no prompt engineering or custom readout code is needed.",
+      "There is also a Decision aLoRA that works inside a live chat. It switches on at the user turn that carries the question, and the conversation before that turn can share a prompt cache with the main model. IBM says this makes the adapter a natural fit for routing.",
+      "Version 4.1.2 also ships with adapters for common agent functions: checking sources, asking for clarification, detecting hallucinations and citing sources. Exposed as an MCP server, these adapters can be called by any model through its own tool calling, which IBM compares to \"phoning a friend\" during an agent loop."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On the Jev Decision Index, the 30B LoRA improved from 53.8 to 67.6 overall and the 8B LoRA from 48.2 to 64.4, with similar gains for the aLoRA versions. AskIBM handles about 20,000 chats a day for more than 250,000 employees. Its routing call to Claude Sonnet 5 takes 8.5 seconds at the median. A Granite Switch 4.1 8B model with three composed adapters ran on one GPU, grew the model footprint by only about 3.5%, and took 3.65 seconds at the median for a full turn in a lab test. On 1,000 unseen real turns, the router adapter made the same answer-or-route call as Claude 85% of the time. For quick actions, the earlier Decision adapter scored 69% out of the box and 87% after fine-tuning on AskIBM data, on par with the dedicated classifier AskIBM uses in production.",
+      "On MT-RAG-UN, a benchmark of 507 multi-turn conversations, an agent built on Claude Opus improved on all three measures when it could call Granite Switch. It asked a clarifying question in 67 of the 78 ambiguous conversations, compared with 31 on its own."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The AskIBM latency figure comes from a lab test, and 85% agreement with Claude means the router disagreed on about 15% of turns, with no detail on whether those calls were worse. The quick-action and router adapters were custom fine-tunes on AskIBM's own data, so teams should expect to do similar tuning instead of using the adapter unchanged."
+     ]
+    }
+   ],
+   "points": [
+    "Decision adapter retrained to rank correctly and give calibrated probabilities",
+    "30B LoRA rose from 53.8 to 67.6 on the Jev Decision Index; 8B from 48.2 to 64.4",
+    "AskIBM test: 3.65 s median per turn on one GPU vs 8.5 s for the Claude Sonnet 5 routing call",
+    "Router agreed with Claude on 85% of 1,000 unseen turns",
+    "As an MCP tool, it raised clarifying questions from 31 to 67 of 78 ambiguous conversations"
+   ],
+   "ideas": [
+    "Replay a sample of your agent's logged routing decisions through the /v1/systemone endpoint and measure how often it agrees with your current router.",
+    "Expose Granite Switch as an MCP server and add a hallucination-check tool call before your agent returns a final answer.",
+    "Fine-tune the Decision adapter on your own intent labels and compare it against an existing intent classifier."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/662836b742709fe826510597/NJ8ktkGyLA3eZ5bAJjnkQ.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "SmolSwarm: training small agents to be better teammates",
+   "summary": "Hugging Face released SmolSwarm, an open recipe that fine-tunes Qwen3.5-9B on its own successful collaborations on a shared message board. Four trained agents matched the accuracy of sixteen base agents while using substantially fewer tokens. The gains held at sixteen agents even though training used only teams of four.",
+   "why": "Agent swarms use a lot of tokens, and this shows a simple fine-tune can buy accuracy that would otherwise take more agents.",
+   "idea": "Log your multi-agent runs, keep the trajectories that reached verified correct answers, and fine-tune your agent model on them.",
+   "tags": [
+    "multi-agent",
+    "fine-tuning",
+    "open source"
+   ],
+   "slug": "smolswarm-self-distillation",
+   "deck": "A simple self-distillation recipe makes small swarms match bigger ones while spending fewer tokens.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face published SmolSwarm, a simple, open recipe for training agents to collaborate through a message board. The motivation is cost. The team notes that it took 1,000 agents nearly half a trillion tokens to build PyBot, a pure Python chatbot. At that scale, token efficiency becomes the key question.",
+      "The team asked how much of the gain from adding more agents could come from training agents to collaborate better. They fine-tuned Qwen3.5-9B on examples of its own successful collaborations, a simple form of self-distillation, and evaluated swarms of up to 16 agents on two math benchmarks. The full recipe is open source."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Swarms run on Legion, the open-source framework the team built for PyBot. Each agent gets the same problem, its own sandboxed Python environment and access to a shared message board. There is no hierarchy and no predefined division of labour. Agents decide how to approach the problem, what to share and whether to revise their answers based on what teammates post.",
+      "Since today's open models are mostly trained as solo agents, the team generated swarm trajectories, kept the successful collaborations and fine-tuned the model on them. Related work such as Avalon-M1 and s³ used reinforcement learning with collective rewards. SmolSwarm tests how far a simpler approach can go.",
+      "To separate the value of collaboration from simply spending more compute, they compare extended reasoning, independent sampling and collaborative reasoning on accuracy, token efficiency and latency. The main metric is Team@k, the average accuracy of individual agents in a team of size k. Each agent submits its own answer, with no majority vote."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "A team of four post-trained agents reached accuracy comparable to sixteen base-model agents while consuming substantially fewer tokens. Training used only teams of four, but the benefit held at sixteen agents, and on the hardest AoPS problems the gap between trained and base models grew to 11.2 percentage points. Four collaborating agents beat a single agent on the same token budget and gave more than a 2.4x speedup in derived latency on both benchmarks."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The experiments cover math only. The authors argue the recipe should apply to any task where agents can collaborate and solutions can be verified, but that is untested here. They also found that fine-tuning on individual solutions improves solo accuracy but reduces team performance, so how you pick training data matters."
+     ]
+    }
+   ],
+   "points": [
+    "Qwen3.5-9B fine-tuned on its own successful message-board collaborations",
+    "Four trained agents match sixteen base agents with substantially fewer tokens",
+    "Trained on teams of four, gains persist at sixteen; 11.2-point gap on hardest AoPS problems",
+    "Over 2.4x derived-latency speedup vs a single agent on equal token budget",
+    "Training on solo solutions helps solo accuracy but hurts team performance"
+   ],
+   "ideas": [
+    "Run Legion with four agents on a task that has a checker, such as unit tests, and compare Team@4 against one agent with the same token budget.",
+    "Build a filter that keeps only multi-agent trajectories that ended in a verified answer and use it as a fine-tuning dataset.",
+    "Measure whether fine-tuning on solo traces lowers team accuracy in your own setup, as SmolSwarm found."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/smolswarm",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/smolswarm/thumbnail.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "Arabic ASR with Nemotron 3.5 Transcribe: the prompt language matters",
+   "summary": "NVIDIA found that writing the transcription instruction in Arabic instead of English cut Nemotron 3.5 Transcribe's word error rate by 19.9% on the SADA test set. Most of the gain came from clips where the English prompt produced the wrong script, such as Tamil. Instruction wording also mattered, and the two effects interacted.",
+   "why": "For instruction-following speech models, the prompt is part of the transcription configuration and can change accuracy substantially.",
+   "idea": "Run your ASR evaluation set with the instruction in the target language and count outputs in the wrong script.",
+   "tags": [
+    "speech",
+    "ASR",
+    "prompting"
+   ],
+   "slug": "arabic-asr-prompt-language",
+   "deck": "Same audio, same model, different instruction language: a 19.9% lower word error rate.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "NVIDIA tested whether the language of the instruction matters when transcribing Arabic with Nemotron 3.5 Transcribe, even when the English prompt already says \"Use Arabic script only.\" On the 6,189-clip SADA test set, the word error rate was 19.9% lower with an Arabic instruction.",
+      "On one recording, the English prompt produced text in Tamil script, while the Arabic prompt produced a transcript that matched the reference after normalization. A comparison across all six Open Universal Arabic ASR Leaderboard test sets also showed lower error rates with the Arabic instruction, although those runs used different hardware."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Nemotron 3.5 Transcribe is an instruction-following speech model. A speech encoder turns audio into embeddings, and a language model generates the transcript from those embeddings and the user's text instruction. The audio passes through a Parallel Expert Encoder, where an ASR branch processes acoustic features and a frozen diarization branch supplies speaker activity. A projection maps the frames into the embedding space of the Nemotron 3.5 Lightning language model, which reads instruction and audio in one sequence.",
+      "In the matched test, audio, weights, decoding settings and scorer stayed fixed; only the instruction changed. To separate language from wording, the team translated each instruction into the other language, creating a two-by-two comparison on the same clips."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Predominantly non-Arabic outputs fell from 2,317 to 422 clips. Of the 11.28-point WER decrease, 1,900 clips that switched from non-Arabic to Arabic script contributed 9.24 points, 3,835 clips with Arabic output under both prompts contributed 1.82 points, and the remaining 454 clips about 0.22 points net.",
+      "In the two-by-two test, switching to Arabic lowered WER by 10.47 points with the original English content and 5.90 points with the other content. The 4.57-point difference (95% interval 3.38 to 5.62) is an interaction. In English, the second wording lowered WER by 5.38 points; in Arabic the content difference was 0.81 points."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors say no single number describes a universal benefit: the result applies to these prompts and this test set. Translations do not preserve every nuance, and the six-set comparison used different hardware for the two runs."
+     ]
+    }
+   ],
+   "points": [
+    "19.9% lower WER on 6,189 SADA clips with an Arabic instruction",
+    "Non-Arabic-script outputs dropped from 2,317 to 422 clips",
+    "Script switches account for 9.24 of the 11.28-point gain",
+    "Language and wording effects interact (4.57-point difference)",
+    "English prompts produced Tamil, Devanagari, Latin and Cyrillic outputs despite asking for Arabic script"
+   ],
+   "ideas": [
+    "Add a check that flags transcripts where fewer than half the letters use the expected script.",
+    "Run a two-by-two prompt test (language by wording) on your own speech eval set before fixing a production prompt.",
+    "Choose the instruction language per request based on detected or user-declared input language."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/69d3b8f1ff3dcb003329920a/b7s-be0ljn8ThuMAeMc-f.jpeg",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "Deutsche Telekom builds live call translation into its network with OpenAI",
+   "summary": "Deutsche Telekom launched live translation inside mobile phone calls in December 2026, built into the network so no extra app or special phone is needed. It runs on OpenAI models through the API, and the team used Codex to build small call prototypes in hours instead of a day or more. The main engineering problem is balancing translation speed against accuracy.",
+   "why": "It is a concrete case of real-time voice AI where latency, guardrails and role limits decide whether the product works.",
+   "idea": "Use a coding agent to build a laptop-to-laptop call prototype that shows live transcription and an editable system prompt for testing translation behavior.",
+   "tags": [
+    "voice",
+    "realtime",
+    "Codex"
+   ],
+   "slug": "deutsche-telekom-live-call-translation",
+   "deck": "Translation moves into the phone network, and the hard part is keeping a conversation's rhythm.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Deutsche Telekom built the Magenta AI Assistant, which offers live translation directly in a mobile phone call. Because the AI is integrated into the network, users need no additional app or special phone. The service runs on OpenAI models through the API, was developed partly with Codex, and went live in December 2026.",
+      "The company says telecom products used to take a year or more to build against a fixed specification. This time OpenAI kept improving the model while Deutsche Telekom worked on the network side, and the teams tested and tuned parameters together. Kartik Sheth, Chief AI Officer for Deutsche Telekom in Europe, points to falling latency, better translation quality and full-duplex conversations, meaning the ability to talk and listen at the same time."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Speech is messy: accents, hesitations, interruptions, abandoned sentences and idioms. In a call, a delay of several seconds feels like silence. Starting translation sooner reduces delay but gives the model less context, so the team balances speed against accuracy. As product manager Khaoula Ben Chabaane puts it, you do not want something so fast that it outputs nonsense and loses trust.",
+      "Testing inside a telecom network is slow, so Ben Chabaane uses Codex to build small prototypes that reproduce the essentials of a call. She describes the setup in detail: a call from one laptop to another, the OpenAI model and version, how the connection should work and the tester experience. She then iterates, for example adding a live transcription view or exposing the system prompt so colleagues can experiment.",
+      "Stress testing found edge cases. Asked to book a restaurant, the model tried to complete the task itself instead of translating the request. Deutsche Telekom shared this with OpenAI and worked on keeping the model within its translation role."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Some prototypes that previously took a day or longer can now be built and tested in hours using Codex."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The text does not give latency or accuracy figures for the live service. The restaurant example shows that a capable voice model can drift out of a narrow role, which requires explicit guardrails."
+     ]
+    }
+   ],
+   "points": [
+    "Live translation in phone calls, integrated in the network, no app needed",
+    "Runs on OpenAI models via the API; went live December 2026",
+    "Core trade-off: earlier translation cuts delay but reduces context",
+    "Codex prototypes built in hours instead of a day or more",
+    "Model once tried to book a restaurant instead of translating, prompting guardrails"
+   ],
+   "ideas": [
+    "Build a test harness that sends task-like requests to a translation agent and fails any reply that acts instead of translating.",
+    "Measure end-of-speech to start-of-translation delay at different chunk sizes to find your speed and accuracy balance.",
+    "Prototype a full-duplex voice call between two laptops with a visible, editable system prompt for team testing."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/7a167cvwcnjPwXHAPjX8h3/8af485d502f7687f26be2e80ff4f416f/Deutsche-Telekom-Option-A-SEO-review-v3.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-16"
+  },
+  {
+   "title": "ESPA runs a 1.6T-parameter model on a laptop with a 24 GB GPU",
+   "summary": "ESPA is an on-device personal assistant from Peking University researchers that runs very large models locally by spreading weights across the whole memory hierarchy. It combines an expert caching engine, reusable context and a single-call search tool. Sensitive data access goes through sandboxed execution and user approval.",
+   "why": "It shows that frontier-scale models can run locally on consumer hardware, which matters for privacy-sensitive assistants.",
+   "idea": "Try ESPA's open-source code to run a large mixture-of-experts model on a laptop and compare follow-up latency with and without KV reuse.",
+   "tags": [
+    "on-device",
+    "inference",
+    "privacy"
+   ],
+   "slug": "espa-trillion-parameter-on-device",
+   "deck": "Chunking tokens and caching experts across the memory hierarchy brings huge models to laptops and phones.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at DAGroup-PKU introduced ESPA, an efficient and secure personal assistant that runs model inference and agent orchestration on the user's device. Network access requires user approval. The goal is to keep the benefits of a personal assistant without sending private data to the cloud.",
+      "The key idea is that a device's effective inference capacity grows if you chunk input tokens and spread model weights across the entire memory hierarchy, instead of using only the memory usually set aside for large-model inference. Overlapping data movement with computation and predicting cache reuse add further gains."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "ESPA has three parts. LUMI is a hierarchical expert caching engine with an inclusive three-tier cache and storage-aware decoding. It gives bit-exact inference for models larger than device memory. Log-Structured Context keeps context append-only so cached KV state can be reused on follow-up turns instead of recomputed, with trimming and folding for long inputs. FusedSearch merges multi-round retrieval into one bounded operation with parallel queries under deadlines.",
+      "Security is designed in: context is typed by provenance, credentials are kept out of band, and outbound actions are authorized and logged. Access to sensitive personal data runs through sandboxed execution."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "ESPA runs a 1.6T-parameter model on a laptop with a 24 GB GPU and a 748B-parameter model on a phone with 12 GB of memory, 2.1x and 16x larger than prior local systems. It decodes up to 15x faster than oMLX, cuts follow-up time-to-first-token from 3 s to below 0.1 s, and reduces retrieved text returned to the model by 6.3x, using one tool call instead of four."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper includes sections on where LUMI does not lead and where context folding and FusedSearch fail. Its lessons note that routing gives no usable look-ahead, the CPU is not a useful second accelerator and the remaining limit is hardware."
+     ]
+    }
+   ],
+   "points": [
+    "1.6T model on a 24 GB GPU laptop; 748B model on a 12 GB phone",
+    "Up to 15x faster decoding than oMLX",
+    "Follow-up time-to-first-token from 3 s to under 0.1 s",
+    "FusedSearch: one call instead of four, 6.3x less text",
+    "Network access and sensitive data gated by user approval and sandboxing"
+   ],
+   "ideas": [
+    "Make your agent loop's context append-only so you can reuse the KV cache across turns, and measure follow-up latency.",
+    "Wrap multiple web search rounds into one tool with parallel queries and a hard deadline.",
+    "Tag every context chunk with its source (user, web, file) and block tool calls that originate from untrusted chunks."
+   ],
+   "source": "Paper",
+   "org": "DAGroup-PKU",
+   "url": "https://arxiv.org/abs/2612.29160",
+   "hf": "https://huggingface.co/papers/2612.29160",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29160.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "PEAR-Go cuts robot-agent training cost by over 80%",
+   "summary": "PEAR-Go is a post-training method for robot-use agents, which control robots with general reasoning models. It splits demonstrations into short verifiable tasks, rewards concise thinking per turn, and drops finished subtasks from context. It cut training and inference cost sharply while raising success rates.",
+   "why": "Its fixes for wasted rollouts and runaway reasoning length apply to any RL setup that uses binary success rewards.",
+   "idea": "Add a per-turn thinking allowance to your RL reward so successful rollouts are discounted only for reasoning beyond the allowance.",
+   "tags": [
+    "robotics",
+    "reinforcement learning",
+    "efficiency"
+   ],
+   "slug": "pear-go-efficient-robot-agents",
+   "deck": "Shorter tasks, a per-turn thinking budget and context dropping make reasoning-model robots cheaper to train.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at the National University of Singapore introduced PEAR-Go. Robot-use agents (RUAs) use a general reasoning model to control a robot: there is no action head, and the model describes each action in text after reasoning. Earlier work, PEAR, showed binary task-success rewards can turn such a model into a capable robot policy, but training Qwen3.8-27B on 2,000 LIBERO initial states needed 33k GPU-hours on 256 H100s.",
+      "The authors trace the cost to the binary reward. It cannot separate near-successes from failures that make no progress, and it cannot separate short reasoning from long reasoning in successful attempts."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Atomic-Task Training cuts each demonstration into short, verifiable atomic tasks that start from a state in the demonstration, so the agent can practice placing without grasping first. Group-based policy optimization learns only from groups that contain both a success and a failure. At the first step, 88% of groups were discarded; atomic tasks raise useful groups from 12% to 40%.",
+      "The Thinking Allowance Reward gives each turn a thinking allowance derived from the base model and discounts a success only for thinking beyond it. Without it, average rollouts grew from 12k to 43k tokens within 32 steps. Unlike length penalties on a whole response, it works per turn. At inference, Action-aware Context Dropping removes the reasoning and images of finished subtasks."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On LIBERO, PEAR-Go cut training cost by over 80% and inference token cost by 78%, and raised success from 73.4% to 76.5%. On zero-shot RoboLab, it cut inference token cost by 80% and raised success from 20.4% to 26.8%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Atomic-Task Training depends on having demonstrations that can be split into verifiable steps. Results are in simulation benchmarks, and zero-shot RoboLab success remains low in absolute terms."
+     ]
+    }
+   ],
+   "points": [
+    "Baseline PEAR training: 33k GPU-hours on 256 H100s",
+    "Atomic tasks raise useful training groups from 12% to 40%",
+    "Per-turn thinking allowance counters rollout growth from 12k to 43k tokens",
+    "LIBERO: over 80% lower training cost, success 73.4% to 76.5%",
+    "RoboLab zero-shot: 80% lower token cost, success 20.4% to 26.8%"
+   ],
+   "ideas": [
+    "Split long agent demonstrations into short, checkable subtasks so early RL steps get usable reward signal.",
+    "Track the share of GRPO groups with mixed outcomes as a health metric for your training run.",
+    "In long-running agents, drop the reasoning and screenshots of completed subtasks from context and compare cost and success."
+   ],
+   "source": "Paper",
+   "org": "National University of Singapore",
+   "url": "https://arxiv.org/abs/2612.29072",
+   "hf": "https://huggingface.co/papers/2612.29072",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29072.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "AASIST4: a speech deepfake detector trained on 26,000 hours",
+   "summary": "AASIST4 pairs a W2V-BERT 2.0 front-end with a deeper AASIST graph back-end and trains on 26,000 hours from 42 corpora in more than 40 languages. It reaches a pooled EER of 4.05% across 15 public benchmarks, four times lower than the best released detector. A study of over 80 models finds that the front-end and training data matter most.",
+   "why": "Teams adding voice-fraud checks learn that data coverage and augmentation matter more than architecture tweaks.",
+   "idea": "Test your voice-verification pipeline against a speech deepfake detector under noise and codec degradation, not just clean audio.",
+   "tags": [
+    "speech",
+    "security",
+    "deepfakes"
+   ],
+   "slug": "aasist4-speech-deepfake-detection",
+   "deck": "The front-end, training data and augmentation explain most of the gap to released detectors.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "BitmanagerAI Speech Lab presented AASIST4. The authors note that detectors that look solved on their own benchmark break down on audio from new generators, languages and channels. AASIST4 is evaluated on 15 public benchmarks plus five new Arabic, Russian and dysarthric ones, and the team also released datasets and a Speech Anti-Spoofing Arena leaderboard."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The model uses a W2V-BERT 2.0 front-end and a scaled, deeper AASIST graph back-end. Training data totals 26,000 hours from 42 corpora in more than 40 languages, including commercial and in-house data. A controlled study of more than 80 trained models found that the front-end matters most, training data rather than architecture explains the gap to released systems, augmentation is essential and KAN layers do not help at scale."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On the 15 benchmarks, AASIST4 reaches a pooled EER of 4.05% compared with 16.3% for the best released detector scored on all of them. It is best on 16 of 20 test sets and below 1% EER on ten. Without augmentation, pooled EER rises by 59%. Under strong noise and time stretching it is still more accurate than any released system on clean audio."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Unseen generator families, adversarial filtering, unit selection and commercial generators remain hard. Unseen voice conversion is missed, and the paper finds the balance between error types does not transfer across thresholds."
+     ]
+    }
+   ],
+   "points": [
+    "W2V-BERT 2.0 front-end with deeper AASIST graph back-end",
+    "26,000 hours from 42 corpora in 40+ languages",
+    "Pooled EER 4.05% vs 16.3% for the best released detector",
+    "Removing augmentation raises pooled EER by 59%",
+    "Weak spots: unseen generator families, adversarial attacks, unit selection"
+   ],
+   "ideas": [
+    "Add codec simulation and waveform augmentation to any audio classifier you train and compare robustness on degraded audio.",
+    "Hold out one generator family in your deepfake eval set to measure true generalization.",
+    "Recalibrate detection thresholds per language or channel instead of reusing one global threshold."
+   ],
+   "source": "Paper",
+   "org": "BitmanagerAI Speech Lab",
+   "url": "https://arxiv.org/abs/2612.23279",
+   "hf": "https://huggingface.co/papers/2612.23279",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.23279.png",
+   "published": "2026-12-14"
+  },
+  {
+   "title": "Recurva makes recursive self-improvement an auditable experiment",
+   "summary": "Recurva is infrastructure for designing and auditing recursive self-improvement (RSI) algorithms using nested loops, where an outer loop improves the improvement mechanism of an inner loop. It separates feedback the method can see from sealed held-out evaluation. A two-layer harness-improvement case study raised CyberGym reproduction from 28.47% to 42.87% but showed no significant gain on Harvey LAB.",
+   "why": "Engineers building self-improving agent harnesses need held-out evaluation to tell real gains from overfitting to visible feedback.",
+   "idea": "Split your agent-harness optimization data into visible feedback and a sealed held-out set and only accept changes that improve the held-out score.",
+   "tags": [
+    "agents",
+    "evaluation",
+    "self-improvement"
+   ],
+   "slug": "recurva-recursive-self-improvement",
+   "deck": "Nested loops and sealed held-out tests separate a better system from a better improver.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at LARK Lab, HKUST (Guangzhou), introduced Recurva. RSI promises systems that strengthen both task performance and the mechanism that produces improvements. In practice, the authors say, task gains cannot tell a better system from a better improver, gains are hard to attribute when states, tasks and budgets vary, and feedback used during optimization can hide poor generalization."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Recurva uses an algorithm-independent nested-loops protocol. Each layer is a complete self-improvement loop. An outer layer optimizes the improvement mechanism beneath it and scores each candidate by running the inner loop. Loop layers separate method-visible feedback (X) from sealed held-out evaluation (Y), with nesting policies, hierarchical resource accounting, immutable snapshots and persistent event logs."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The Harness² case study raised CyberGym reproduction from 28.47% to 42.87%. It gave no significant gain on Harvey LAB, where objective online feedback is absent and baseline headroom is scarce."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "A/B testing a held-out retention rule showed the filtering threshold falls within measurement noise, and inner-loop updates overfit visible feedback without generalizing to held-out tasks. Recurva is planned for open-source release."
+     ]
+    }
+   ],
+   "points": [
+    "Outer loops optimize the improvement mechanism of inner loops",
+    "Visible feedback (X) kept apart from sealed held-out evaluation (Y)",
+    "Immutable snapshots, event logs and hierarchical resource accounting",
+    "CyberGym reproduction: 28.47% to 42.87%",
+    "No significant gain on Harvey LAB; inner loops overfit visible feedback"
+   ],
+   "ideas": [
+    "Log every harness change as an immutable snapshot with its budget so gains can be attributed later.",
+    "Run the same improvement loop on two benchmarks, one with objective feedback and one without, to see where it helps.",
+    "A/B test your change-acceptance threshold to check whether it beats measurement noise."
+   ],
+   "source": "Paper",
+   "org": "LARK Lab@HKUST (GZ)",
+   "url": "https://arxiv.org/abs/2612.29132",
+   "hf": "https://huggingface.co/papers/2612.29132",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29132.png",
+   "published": "2026-12-17"
+  }
+ ]
+}
