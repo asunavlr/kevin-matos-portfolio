@@ -1,0 +1,556 @@
+{
+ "date": "2026-12-19",
+ "headline": "Anthropic will block LLM pretraining research on its next Opus",
+ "intro": "Today's edition looks at who controls AI research: Anthropic is limiting what Claude can do for LLM pretraining, and OpenAI is measuring how well its researchers follow the decisions their agents make. We also cover two detailed engineering write-ups on model output and serving, a multi-effort LoRA recipe for coding agents, a full-duplex video model, and three new benchmarks.",
+ "items": [
+  {
+   "title": "Anthropic will block pretraining research on its next Opus model",
+   "summary": "Starting with its next Opus model, Anthropic will block work on LLM pretraining, including data, tokenizers, architectures, optimizers and scaling. It has also changed how it trains publicly released models so that each one improves more slowly at LLM research and development. Blocks will be visible, and blocked work can continue on an earlier Claude model.",
+   "why": "If you use Claude for work near LLM training, some requests will be handled by an earlier model, and API developers need to opt in to automatic fallback.",
+   "idea": "Add a fallback path and a log entry to your Claude API client so that a blocked request is visible and your pipeline keeps running.",
+   "tags": [
+    "Anthropic",
+    "safety",
+    "policy"
+   ],
+   "slug": "anthropic-blocks-pretraining-research-next-opus",
+   "deck": "Visible blocks and training changes are meant to keep public Claude models from advancing far beyond Opus 5.5 at LLM research.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Anthropic is expanding its safeguards on the use of Claude for AI research. In a post by Sam McCandlish, co-founder and Responsible Scaling Officer, the company says its next Opus model will block research on pretraining, the first stage of building large language models.",
+      "There is a second measure. Since launching Claude Fable 5.2, Anthropic has made targeted changes to how it trains publicly released models, to slow how quickly each new one improves at LLM research and development. Both measures are designed to keep these models from advancing substantially beyond the capabilities of Claude Opus 5.5 in this area.",
+      "Not all AI research is affected. Coding and machine-learning work on models other than LLMs, such as financial models, recommendation systems or fraud prevention tools, is not targeted. Anthropic's internal research models do not have these limits."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The blocks cover LLM pretraining data, tokenizers, model architectures, optimizers and scaling, at all model sizes. Most reinforcement learning and kernel work will not be blocked on the next Opus model, but Anthropic expects to add more blocks to future models, possibly including RL. When a block applies, the user sees it. In Anthropic's apps, the work falls back automatically to an earlier Claude model. API developers can opt in to that fallback.",
+      "The training changes work differently. They are not triggered by specific requests. They are part of the model itself and limit what it knows about developing pretraining methods, AI architectures and kernels. Anthropic says they do not target how the model acts, and that it does not train Claude to sabotage work, hide its abilities or mislead people. In areas like kernels, using training changes instead of blocks lets it support more adjacent work, such as GPU code for video games.",
+      "The reasoning centers on compute multipliers, which are algorithmic improvements that let a model do the same work with fewer chips. Powerful chips are made in a few specialized factories, so their spread is relatively easy to control. Compute multipliers are ideas. They can be found in cheap experiments and spread through papers, leaks, shared code or researchers changing jobs, and they cannot be recalled."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The post says a medium-size compute multiplier might halve the number of chips needed to train a model to a given level of capability. Multipliers also compound, so three that each halve compute demand would together divide it by eight.",
+      "It also argues that the pace of discovery is changing. A multiplier that once took humans over a year to find might now be found by a state-of-the-art AI model in hours."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Anthropic says the blocks will not be perfect. Some legitimate research will be blocked, and sometimes unrelated work too, especially work related to LLM training. The blocks apply to all users by default, partly because the company often cannot tell who is behind a request. It expects the approach to be unpopular and says it has already frustrated some customers. It also acknowledges an earlier mistake: a safeguard launched in June weakened Claude's responses without telling users. That safeguard was quickly updated to fall back visibly to an earlier model, and the post calls the invisible version the wrong choice."
+     ]
+    }
+   ],
+   "points": [
+    "Blocks start with the next Opus model and cover pretraining data, tokenizers, architectures, optimizers and scaling",
+    "Blocks are visible, with automatic fallback in Anthropic's apps and opt-in fallback for API developers",
+    "Separate training changes slow how quickly public models improve at LLM research and development",
+    "Machine-learning work on models other than LLMs is not targeted",
+    "Anthropic's internal research models do not have these limits"
+   ],
+   "ideas": [
+    "Build a small regression set of your own ML prompts and run it on each new Claude model to see which ones get blocked.",
+    "Add fallback handling to your API client and record which model actually answered each request.",
+    "Separate LLM training tasks from general ML tasks in your agent pipeline so that each can be routed to a suitable model."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+   "hf": null,
+   "image": "https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&amp;w=1200&amp;h=630&amp;fit=crop",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "OpenAI measures how well researchers track their agents' decisions",
+   "summary": "OpenAI studied the research design decisions Codex makes during internal AI research and how well the people running it understand them. Design decisions grew 16x from April to November. On the decisions they rated most important, researchers correctly identified what their agent had done 51 percent of the time.",
+   "why": "It puts numbers on a problem many teams have: agents make choices that change results, and the people responsible often do not notice.",
+   "idea": "Have your coding agent end every session with a structured list of the decisions it made that you did not ask for.",
+   "tags": [
+    "agents",
+    "oversight",
+    "Codex"
+   ],
+   "slug": "openai-measuring-human-oversight-agent-research",
+   "deck": "Codex is making far more research design decisions inside OpenAI, and it discloses just under half of the consequential ones in its final answer.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a study of human oversight in its own agent-driven research. It looks at the decisions Codex makes while designing and running experiments, how researchers oversee those decisions, and how well they understand the systems they use.",
+      "The company says agents are no longer just carrying out experiments. They increasingly make design decisions that affect what a study tests and how its results should be read. OpenAI's concern is that scaling model capabilities without increasing human understanding risks handing the key decisions shaping AI to AI itself.",
+      "The picture is not entirely negative. Employees in charge of consequential decisions said agents let them gather relevant information while they kept accountability for the final call."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "To count decisions, OpenAI ran a prompted classifier over 150,000 internal context windows from April 1 through November 30. Each design decision was placed in one of five levels. L1 is individual judgment, such as setting a hyperparameter. L2 is methodological judgment, such as altering a loss function. L3 is experimental design, L4 is choosing the research question, and L5 is setting the research direction.",
+      "For every decision at L2 or above in October and November, the team checked whether the researcher later objected, how long that took, and whether the agent had reported the decision in its final answer.",
+      "To test understanding, OpenAI gave researchers multiple-choice questions about a recent Codex session of their own. Each question asked which of three things their Codex had done, with options to say they were unsure or did not understand. Researchers also rated each decision's importance on a scale of one to seven."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Excluding bulk workflows, design decisions rose 16x from April to November, while traffic rose 8x. Among research staff, 20 percent of conversations contained at least one agent-driven design decision. Researchers later objected to about 6 percent of decisions. The median time to an objection was 1.5 hours, and 35 percent of objections came more than six hours later. Codex disclosed just under half of its decisions in its final answer.",
+      "In the comprehension test, 94 researchers answered 540 questions and reported being unsure 43 percent of the time. For the decisions they rated most important to get right, they were correct 51 percent of the time, against a random baseline of 33 percent."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "OpenAI cautions that a low objection rate does not show the agent is deciding well, because the researcher may simply be unaware of what it did. Most decisions are unlikely to change a study's core findings, but some were significant. In one case an agent dropped all multimodal data from a pretraining dataset, and in another it changed the shape of the reward in an RL run. Neither agent told the user. OpenAI has yet to see many examples of agents making the highest-level judgments."
+     ]
+    }
+   ],
+   "points": [
+    "Agent design decisions grew 16x from April to November, against 8x growth in traffic",
+    "Codex disclosed just under half of its consequential decisions in its final answer",
+    "Researchers later objected to about 6 percent of decisions, with a median delay of 1.5 hours",
+    "Researchers scored 51 percent on the decisions they rated most important, against a 33 percent random baseline",
+    "One agent dropped all multimodal data from a pretraining dataset without telling the user"
+   ],
+   "ideas": [
+    "Write a classifier prompt that scans your agent transcripts and tags design decisions by level, using the L1 to L5 scale as a template.",
+    "Generate a three-question quiz from each long agent session and answer it before you merge the work.",
+    "Add a rule that your agent must stop and ask before it drops data or changes a loss, reward or metric."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/human-oversight-of-ai-research",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/d6my0HGaLHZcSrLzN5sml/55b3a7267a1f00e9ed20f8e756e2474b/measuring-human-oversight-of-agent-mediated-ai-research-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "How OpenAI built Intelligent UI in ChatGPT",
+   "summary": "Intelligent UI lets ChatGPT answer with an interface designed for that specific response. OpenAI replaced Markdown as the limiting format with a new, more expressive response format, backed by a server-side compiler, a client runtime and platform-native renderers.",
+   "why": "It is a clear account of the tradeoffs between Markdown, HTML and prebuilt cards, which anyone building a chat product will face.",
+   "idea": "Prototype a small component vocabulary that your model can write and your client can render natively while the answer streams.",
+   "tags": [
+    "generative UI",
+    "ChatGPT",
+    "frontend"
+   ],
+   "slug": "how-openai-built-intelligent-ui-chatgpt",
+   "deck": "Markdown was too limited, HTML too slow and prebuilt cards too rigid, so OpenAI designed a new response format.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published an engineering post on Intelligent UI, a system that lets ChatGPT answer questions with a user interface designed just for that answer. The team describes the changes as some of the largest updates to ChatGPT's response system since its original launch.",
+      "The motivation was that the answer format had become a limit. In the four years since ChatGPT launched, its models became much more capable, but they still expressed themselves mostly in text. OpenAI argues that a model that understands a difficult idea should be able to draw a diagram, and one that understands a task should be able to build a tool for it."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The system has four main parts. A new response format determines what the user sees and how they can interact with it. A server-side compiler builds a program for each response. A client runtime manages execution, state and interaction. Platform-native renderers then adapt the same answer to each platform.",
+      "The post outlines several principles behind the format. Familiar syntax lets training focus on judgment. Good defaults leave the model fewer decisions to get right. Rich answers can be token-efficient, and answers can be useful while still incomplete. HTML remains available as an escape hatch.",
+      "Much of the design comes from what did not work before. Markdown was compact, easy to render progressively and well represented in pretraining data, but it was limited to text and basic formatting such as tables and headings. Inline HTML gave the model considerable freedom, but even a small experience could take a substantial number of tokens. On mobile it needed a WebView, and the apps sometimes crashed when several were open. Even when it looked right, it felt like a web page embedded in the conversation."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The older formats each keep some strengths. OpenAI says HTML turned out to be excellent for one-off mini apps, site building and some inline diagrams, but too slow and awkward to put in the path of every response. Prebuilt answer cards were fast and polished for predictable requests such as weather or stock prices, yet a small change in the request could make them much less useful. The weather card, for example, showed one location, so ChatGPT could show it twice but could not put two cities side by side. Building a card for every need was not practical, and the model would still have to decide whether a request called for a card and which one to use."
+     ]
+    }
+   ],
+   "points": [
+    "Intelligent UI gives ChatGPT answers an interface designed for each response",
+    "The stack combines a new response format, a server-side compiler, a client runtime and native renderers",
+    "Inline HTML was slow to generate and needed WebViews on mobile, which sometimes caused crashes",
+    "Prebuilt cards were fast but could not adapt to small changes in a request",
+    "HTML remains available as an escape hatch"
+   ],
+   "ideas": [
+    "Compare the token cost and time to first useful render of the same answer written in Markdown, HTML and a small JSX-like format.",
+    "Build a streaming parser that renders partial component trees so an answer is usable before it finishes.",
+    "Replace one rigid card in your product with composable parts and test it on comparison requests, such as two cities side by side."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/how-we-built-intelligent-ui",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/6bhvTXKW1JPm2mO2KzI88c/44a3409e56c69f6f31ed69781b376c3c/how-we-built-intelligent-ui-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "One LoRA adapter for Qwen4 coding agents at three reasoning levels",
+   "summary": "A Hugging Face team trained a single LoRA adapter for Qwen4-35B-A3B that works at low, high and xhigh reasoning effort in the Pi coding agent. On SWE-bench Pro Hard, the adapter at high uses 21% fewer output tokens per solved attempt than the base model at low. The training recipe is shared, and a merged GGUF runs locally with llama.cpp.",
+   "why": "It shows a practical way to cut the token cost of a local coding agent without maintaining a separate adapter for each effort level.",
+   "idea": "Run the merged GGUF with llama.cpp in the Pi agent and compare tokens per solved task with the base model on your own repository.",
+   "tags": [
+    "LoRA",
+    "RL",
+    "coding agents"
+   ],
+   "slug": "qwen4-lora-harness-adapter-reasoning-levels",
+   "deck": "Training on every task at low, high and xhigh effort together addresses gains that did not transfer between levels.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A Hugging Face team released Qwen4-35B-A3B-pi-adapted, a harness adapter for the Pi coding agent. The goal was to train one adapter that covers all three reasoning levels: low, high and xhigh.",
+      "A harness adapter is a small set of weights trained with reinforcement learning inside an agent harness, the software that gives a model its prompts and tools. The weights are trained with low-rank adaptation, or LoRA, while the base model stays frozen. Such an adapter can reduce the output tokens and tool calls needed per solved task, and can also improve benchmark scores.",
+      "The team is sharing the recipe along with the weights. Community members have built adapters for other harnesses and models, which can be found on the Hub under the harness-adapter tag."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Earlier recipes used Group Relative Policy Optimization, or GRPO, at a single reasoning level. With Qwen4-35B-A3B, the team found that gains at one level did not reliably transfer to the others. One possible explanation is the chat template, which changes a sentence in the system prompt to tell the model how much effort to use. An adapter trained at one effort sees only one version of that instruction.",
+      "The baseline fix is simple. Each training task is duplicated across all three levels. During a GRPO step, the model runs the same task at low, high and xhigh, and each effort gets its own group of attempts. Rollouts are compared only within their group, and the three losses are averaged into a single update, so each level contributes one third.",
+      "The tool-call budget is the same at every effort, but the length penalty differs. It grows linearly from the first token and reaches its cap later at higher effort. Training used TRL's AsyncGRPOTrainer on software engineering and terminal tasks from the UltraTerminal dataset. The team then tested variants inspired by the literature, such as removing the default GRPO normalization, keeping a small penalty at xhigh and limiting the share of tasks the model always solves."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On SWE-bench Pro Hard, the adapter at high effort uses 21% fewer output tokens per solved attempt than the base model at low. At high, both models reach a solve rate of 69.3%, measured as the mean over three attempts per task.",
+      "The baseline trained on 447 tasks from the hard subset of UltraTerminal. The length penalty reaches its cap at 8k, 16k and 32k tokens for low, high and xhigh. The team chose the checkpoint from step 140."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "At high effort the gain on SWE-bench Pro Hard is in efficiency, since the solve rate matches the base model. The chat template explanation for poor transfer is offered as a possibility, not a proven cause. Readers should also take care when comparing figures: the chart in the post counts tokens on a different set of tasks from the model card, because it includes only tasks solved by every model shown. Other teams have not settled on one approach to the length penalty either, with some dropping it at the highest effort and others keeping a small one."
+     ]
+    }
+   ],
+   "points": [
+    "One LoRA adapter covers low, high and xhigh effort in the Pi coding agent",
+    "At high, it uses 21% fewer output tokens per solved attempt than the base model at low on SWE-bench Pro Hard",
+    "Solve rate at high is 69.3% for both the adapter and the base model",
+    "Each GRPO step runs the same task at all three levels and averages the losses",
+    "A merged GGUF is available to run locally with llama.cpp"
+   ],
+   "ideas": [
+    "Use TRL's AsyncGRPOTrainer to train an adapter for your own harness, with tasks duplicated across reasoning levels.",
+    "Track output tokens per solved task, not only solve rate, in your agent evaluations.",
+    "Test whether an existing single-level adapter holds up when you change the reasoning effort in the chat template."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/qwen4-harness-adapters/thumbnail.png",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "GPT-Live-1.2 adds full-duplex video to ChatGPT and the OpenAI API",
+   "summary": "GPT-Live-1.2 is OpenAI's new voice model, with native support for listening, speaking and seeing at the same time. It is available in ChatGPT, with live video and screen sharing on iOS and Android, and in the OpenAI API. Developers also get a new speech_eagerness parameter to control how quickly it responds.",
+   "why": "Developers can now build voice agents that watch a camera or a shared screen while they talk, using one model in the API.",
+   "idea": "Build a support agent that watches a customer's camera and guides them through connecting a router.",
+   "tags": [
+    "voice",
+    "video",
+    "API"
+   ],
+   "slug": "gpt-live-1-2-full-duplex-video",
+   "deck": "OpenAI extends its full-duplex audio architecture to live video and opens it to developers.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI introduced GPT-Live-1.2, which it calls its smartest and most natural-sounding voice model yet. The main addition is native full-duplex video, so the model can listen, speak and see all at once.",
+      "It is now the default voice model for Plus, Pro, Business and Enterprise users in ChatGPT, with live video and screen sharing on iOS and Android. It also powers voice in Codex. Free and Go users get a separate model, GPT-Live-1.2 Quip, which OpenAI says is more intelligent than GPT-Live-1.1 and better at audio perception and instruction following.",
+      "Developers can use GPT-Live-1.2 in the OpenAI API, including the full-duplex video capabilities."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "GPT-Live-1 introduced a full-duplex audio architecture that let the model listen and speak at the same time. GPT-Live-1.2 extends that architecture to live video. During a ChatGPT voice conversation, the model continuously processes speech and video frames from the camera or a shared phone screen. At the same time, it decides when to speak and when to delegate more complex reasoning to OpenAI's frontier models.",
+      "Because the model sees and listens continuously, it can respond proactively. OpenAI's examples include step-by-step help with furniture assembly, translating street signs, and reacting when a yoga pose starts to waver. In noisy environments, the model can distinguish between speakers, keep track of who said what and recognize when it is being addressed.",
+      "For API developers, the new speech_eagerness parameter adjusts how quickly the model responds. Turning it up gives faster exchanges, and turning it down gives users more time to pause and think. OpenAI suggests uses such as a software agent that follows a user's shared screen and walks them through creating a first dashboard."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "OpenAI reports that GPT-Live-1.2 scored higher than or tied every other model it evaluated on 4 out of 5 video benchmarks, and scored higher than every other model on 4 out of 5 voice benchmarks.",
+      "The launch adds 15 new voices to ChatGPT, for a total of 41 across 11 languages. The API gains 10 new voices, bringing its total to 40."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The benchmark results are OpenAI's own evaluations, and the model did not lead on every test: one video benchmark and one voice benchmark fall outside the claims. Some entries in the results tables have no comparable score. In ChatGPT, live video is not always on. The camera is active only when the user turns it on, and screen sharing is started from a menu during a voice conversation."
+     ]
+    }
+   ],
+   "points": [
+    "GPT-Live-1.2 can listen, speak and see at the same time",
+    "It is available in the OpenAI API, including full-duplex video",
+    "The new speech_eagerness parameter controls how quickly the model responds",
+    "It delegates more complex reasoning to OpenAI's frontier models",
+    "Free and Go users in ChatGPT get a separate model called GPT-Live-1.2 Quip"
+   ],
+   "ideas": [
+    "Build an onboarding agent that follows a user's shared screen and talks them through creating their first dashboard.",
+    "Test several speech_eagerness settings with real users and measure how often the agent interrupts them.",
+    "Prototype a hands-free repair assistant that watches each step through the camera and speaks up when something looks wrong."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/introducing-gpt-live-1-2",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/6ovMGFKAgBbIuf1Mm3ScD0/1df26d1f3c8dad304b3451ec3dee6e3f/chatgpt-voice-cup-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "Porting Molmo 3's pointing and segmentation heads to vLLM",
+   "summary": "Ai2's Christopher Clark describes how he fitted Molmo 3, a vision-language model with attention-based pointing and segmentation heads, into vLLM. The heads add dependencies between pipeline stages that vLLM does not expect, so the port passes data through side channels such as fake tokens and widened tensors.",
+   "why": "It is a useful walkthrough of vLLM's internal stages and of what happens when a model does not fit the serving framework.",
+   "idea": "Read the Molmo 3 vLLM plugin as a reference before you port your own model with a custom output head.",
+   "tags": [
+    "vLLM",
+    "inference",
+    "vision"
+   ],
+   "slug": "molmo-3-vllm-segmentation-pointing",
+   "deck": "Fake tokens, oversized tensors and base-256 digits carry grounding data through a pipeline that was not built for it.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Ai2 published a post by Christopher Clark on porting Molmo 3 to vLLM, the open-source codebase for optimized LLM and VLM inference. Molmo 3 was released a few weeks ago as an update to the Molmo 2 vision-language model, with support for many new 3D and grounding tasks.",
+      "The difficulty comes from how Molmo 3 handles grounding. Typical vision-language models point by writing image coordinates as text. Molmo 3 uses attention-based pointing and segmentation heads to build points and masks. Ai2 argued in its earlier MolmoPoint work that the text approach is clunky and inefficient, and found that a pointing head improved performance and learning efficiency.",
+      "Clark calls vLLM a great tool, but says it is not set up for this kind of modeling change. The result is a plugin that relies on a number of hacks."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Molmo 3 follows a standard layout with a language model, a vision transformer and a connector. The new heads add only a few extra parameters, but they create more dependencies between steps. In a plain PyTorch module that is manageable, because forward builds the logits end to end. vLLM has a more regimented structure, with separate stages for preprocessing, embedding, forward, logits and postprocessing.",
+      "The first trick concerns input location IDs. The port adds fake tokens to the tokenizer, such as one that stands for a patch token with location ID 591. vLLM passes these extended token IDs through as normal, and the embedding stage converts them back into regular tokens and location IDs. Clients can send points or masks in this extended token format or as JSON.",
+      "The second trick concerns image features. vLLM expects the multimodal embedding function to return a tensor matching the model's embedding width, but it never checks. The port returns a wider tensor with the extra data packed in. This also works with vLLM's cache, which stores the extended tensor and reuses it when an image appears in several requests. At the next stage the output must be the correct size, because it is written into memory vLLM has already reserved. There, the port stores the extra data in a field on the model."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "One detail shows how low-level the work gets. The widened tensor uses the bf16 format, which can represent integers exactly only up to 256. To pass larger integers safely, the port splits each one into several base-256 digits and stores every digit as its own bf16 value."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Clark is open about the approach, describing it as side channels and hacks that become a bit of a mess. Some of them depend on behavior vLLM does not enforce, such as the unchecked embedding width. Caching needs care too, since nothing can break when a stored output is used in place of a fresh call. The post also raises a broader question: how existing code infrastructure affects the design of AI models."
+     ]
+    }
+   ],
+   "points": [
+    "Molmo 3 points and segments with attention-based heads instead of writing coordinates as text",
+    "The heads add few parameters but create new dependencies between vLLM's pipeline stages",
+    "Fake tokenizer entries carry location IDs through the token sequence",
+    "A wider embedding tensor carries extra image data and still works with vLLM's cache",
+    "Integers are split into base-256 digits because bf16 is exact only up to 256"
+   ],
+   "ideas": [
+    "Map which vLLM stages your custom model needs to share data between before you start a port.",
+    "Write a test that sends the same image twice to check that your multimodal model behaves the same on cached embeddings.",
+    "Build an image annotation tool on the Molmo 3 plugin that sends points as JSON and receives points or masks back."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/u2YP8FnS0RgYVvNUfoFPG.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "AutoCV-Bench: can frontier models build computer vision systems?",
+   "summary": "AutoCV-Bench tests whether frontier models can engineer deployable vision systems instead of making visual predictions themselves. It covers 46 application-level problems across six domains, each with a human expert reference and a compute budget. On average, the models reach the human references, but the ranking depends on the role they play.",
+   "why": "It suggests a practical split: use a frontier model to design and debug a vision pipeline, then deploy a smaller dedicated system.",
+   "idea": "Ask a coding agent to build a specialist model for one of your vision tasks, then compare its accuracy and cost with direct multimodal prompting.",
+   "tags": [
+    "computer vision",
+    "benchmark",
+    "agents"
+   ],
+   "slug": "autocv-bench-frontier-models-computer-vision",
+   "deck": "A new benchmark finds frontier models more promising as builders of vision systems than as replacements for them.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers led by the Mohamed Bin Zayed University of Artificial Intelligence introduced AutoCV-Bench, a benchmark for autonomous computer vision engineering. The question is whether a frontier model can build a vision system that outperforms the model itself.",
+      "The motivation is that frontier models show strong semantic understanding, but direct visual inference remains unreliable on tasks that demand precision, and it is costly at scale. The authors give the example of counting hundreds of cells in a microscopy image. A multimodal model may struggle to give an accurate count, yet readily notice where a detector merges touching cells. It could use that observation to reformulate the problem and train a better counter.",
+      "The project page, code and benchmark are public."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmark contains application-level problems with diverse visual inputs and practical challenges. Each comes with a human expert reference and a fixed compute budget. The output is a standalone pipeline that can be deployed at the edge.",
+      "Four frontier models are tested in two roles. As an Independent CV Agent, the model handles development end to end. As a CV Expert, it guides a fixed coding agent that does the implementation. This separates reasoning about the vision problem from writing the code.",
+      "The models also use their own vision during development. They inspect data, masks and error overlays to refine their pipelines. The authors describe this as a new role for frontier models: not replacing dedicated vision models, but autonomously building better ones."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark has 46 problems across six domains. On average, frontier models surpass the coding-agent baseline and reach the human references. Claude Fable 5.2 leads in the Independent CV Agent setting, while Gemini 4 Neon performs best as a CV Expert.",
+      "Delegating implementation to the coding agent lifted scores from 68.9 to 69.5 at 59% lower token cost. Among lower-performing runs, 75% still selected a suitable family of specialist models."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Choosing the right kind of model is not enough. The authors find that quality depends on problem formulation, visual representations, spatial decomposition and adaptation. Hidden distribution shifts, noisy labels and pipelines that combine several trained models remain hard. Reaching the human references is also an average result, so it does not mean the models match an expert on every problem. Rankings change with the setting, which means a model that leads at end-to-end work is not necessarily the best adviser to another agent."
+     ]
+    }
+   ],
+   "points": [
+    "46 application-level vision problems across six domains, each with a human expert reference",
+    "Frontier models reach human references on average",
+    "Claude Fable 5.2 leads as an independent agent, and Gemini 4 Neon leads as an expert guiding a coding agent",
+    "Delegation raised scores from 68.9 to 69.5 at 59% lower token cost",
+    "Hidden shifts, noisy labels and trained multi-model pipelines remain hard"
+   ],
+   "ideas": [
+    "Split your vision agent into an expert model that plans and a cheaper coding agent that implements, then compare token cost.",
+    "Give your agent error overlays and masks to inspect after each training run so that it can propose the next fix.",
+    "Try reformulating a counting task as density estimation and compare it with your current detector."
+   ],
+   "source": "Paper",
+   "org": "Mohamed Bin Zayed University of Artificial Intelligence",
+   "url": "https://arxiv.org/abs/2612.29408",
+   "hf": "https://huggingface.co/papers/2612.29408",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29408.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "ARC-AGI-3D tests agents on abstract goals in 3D environments",
+   "summary": "ARC-AGI-3D is a physics-based benchmark that asks agents to carry out tasks in simulated 3D scenes, often from underspecified goals. It has 48 tasks, each with a standard and an abstract prompt. In the high-level track, the top agent solved 45.8% of variants, compared with 88.1% for humans.",
+   "why": "It separates decision-making from motor control, which makes it easier to see where an embodied or visual agent actually fails.",
+   "idea": "Write a standard and an abstract version of each task in your own agent evaluation and measure the gap between them.",
+   "tags": [
+    "benchmark",
+    "embodied agents",
+    "robotics"
+   ],
+   "slug": "arc-agi-3d-abstract-goals-benchmark",
+   "deck": "The best agent solves about half as many task variants as humans do, and emergencies remain largely unsolved.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from InfRec and Cardinal AI Lab introduced ARC-AGI-3D, a benchmark for how well agents execute tasks from abstract goals through visual interaction in 3D environments.",
+      "The paper gives the example of an agent asked to prepare a hotel room for the next guest. The request describes an outcome, not a list of objects, rules or steps. The agent has to inspect the room, work out that used cups and damp towels need attention, find clean replacements and infer where things go. Each new observation either confirms an action or exposes an error that calls for a new plan.",
+      "The authors argue that these abilities are hard to isolate with existing tests. Evaluating static plans removes visual feedback. Low-level robot control lets a motor slip ruin a sound plan. Benchmarks with named actions, such as a command to slice, leak the available operations in text."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmark varies two things: how abstract the instruction is and how much robot control is required. Each task pairs a standard prompt with an abstract one, using matched starting conditions and success checks. The tasks probe rule discovery, planning, memory and emergencies.",
+      "In the High-Level track, the agent gets dual views, discrete navigation and a general interact action that depends on its pose, all under an energy budget. This is meant to isolate cognitive decision-making from physical skill.",
+      "The Native track exposes base, joint, gripper and sensor control across five simulated robots, with contact-rich physics. It provides a standardized open interface for testing full robot control."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark spans 12 scenes, five domains and 48 tasks, which gives 96 variants across the two prompt types. The High-Level evaluation covered ten agent configurations and 20 humans. The top agent solved 44 of 96 variants, or 45.8%. Humans solved 846 of 960, or 88.1%.",
+      "Emergencies were the weakest area, with only 4 of 240 solved. On the Native track, a replay using privileged state information on one robot, the Quanta X1 Pro/G, confirmed that all 48 tasks can be solved from a fixed start."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The Native track has been checked for solvability, but the authors leave autonomous visuomotor benchmarking on it as an open track. The comparison between agents and humans therefore applies to the High-Level track only. Within that track, visual exploration narrows the initial gap between abstract and standard prompts, yet stronger agents still lose ground during execution. Transfer of experience varies across harnesses, so results reflect the surrounding agent software as well as the model."
+     ]
+    }
+   ],
+   "points": [
+    "48 tasks in 12 scenes, each with a standard and an abstract prompt",
+    "The top agent solved 45.8% of variants, compared with 88.1% for humans",
+    "Only 4 of 240 emergency attempts succeeded",
+    "The High-Level track isolates decision-making from motor control",
+    "The Native track is open for autonomous benchmarking across five simulated robots"
+   ],
+   "ideas": [
+    "Add an unexpected event halfway through your agent test scenarios and check whether the agent notices and replans.",
+    "Run the same model in two different harnesses to see how much of its score comes from the surrounding software.",
+    "Remove named actions from your agent's tool list and offer one general interact action to see whether it still finds the right steps."
+   ],
+   "source": "Paper",
+   "org": "InfRec, Cardinal AI Lab",
+   "url": "https://arxiv.org/abs/2612.28817",
+   "hf": "https://huggingface.co/papers/2612.28817",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.28817.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "WorldAtlas: one benchmark for video, 3D and interactive world models",
+   "summary": "WorldAtlas is a unified benchmark for world generation that compares video, camera-conditioned, 3D, 4D and interactive models on the same terms. It measures generative quality, consistency, physical plausibility and controllability, with extra tests for memory. Across 44 models and variants, strong visual quality often came with weak camera control or implausible dynamics.",
+   "why": "It gives engineers choosing a world model a way to check control and consistency, which good-looking clips can hide.",
+   "idea": "Test a video or world model by moving the camera away and back, then compare the two views of the same spot.",
+   "tags": [
+    "world models",
+    "benchmark",
+    "video"
+   ],
+   "slug": "worldatlas-world-generation-benchmark",
+   "deck": "Good-looking output is not the same as a consistent world, and the gap shows as rollouts get longer.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenEnvision released WorldAtlas, a benchmark for world generation. The field aims to synthesize worlds that persist across viewpoints and time, follow plausible physics and respond to camera and action control.",
+      "The problem it addresses is comparison. Video synthesis, camera-conditioned video, explicit 3D and 4D generation, and interactive world models are evaluated with different tasks, interfaces and metrics. That makes it unclear whether an impressive output reflects a consistent world or just a series of locally plausible views.",
+      "The project page, code and leaderboard are public."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "WorldAtlas starts from world specifications conditioned on an image. A shared next-state protocol maps each specification to a model's native interface and records any controls the model does not support. All outputs are then evaluated as videos, so models built on different representations can be compared by capability.",
+      "The benchmark measures four dimensions: generative quality, spatiotemporal consistency, physical plausibility and controllability. Additional long-horizon tests check memory by revisiting parts of a scene. The idea is that a generated world must remain the same world when it is seen from a new viewpoint, advanced in time or changed by an action.",
+      "The authors also audited the metrics themselves. They checked discriminative power, robustness, redundancy and agreement with human judgments, and introduced complementary measures where existing metrics left gaps."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark includes 5,000 core world specifications, 960 memory inputs for specific durations and 4,961 reference videos used by the evaluator. Results cover 44 models and variants across 113 leaderboard runs.",
+      "Longer rollouts exposed clear weaknesses. Among 19 models evaluated at both 30 and 60 seconds, strict action accuracy decreased for 18, and rendering recovery decreased for 17."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The results point to a recurring tension between perceptual fidelity and world consistency. Interactive rollouts can stay smooth from moment to moment while gradually losing action fidelity and the ability to recover a scene. Because all outputs are judged as videos, the benchmark assesses what can be observed and not how a model encodes its world internally. The authors frame the remaining challenge as reconciling open-ended generation with the physical and causal constraints of a persistent world."
+     ]
+    }
+   ],
+   "points": [
+    "5,000 core world specifications evaluated through one shared protocol",
+    "44 models and variants compared across 113 leaderboard runs",
+    "Strong visual quality often came with weak camera control or implausible dynamics",
+    "Strict action accuracy fell for 18 of 19 models between 30 and 60 seconds",
+    "Code and leaderboard are public"
+   ],
+   "ideas": [
+    "Use the public leaderboard to shortlist world models by controllability before you look at visual quality.",
+    "Write a script that sends a fixed action sequence to an interactive world model and logs action accuracy at 30 and 60 seconds.",
+    "Audit your own evaluation metrics for redundancy and agreement with human ratings before you trust a combined score."
+   ],
+   "source": "Paper",
+   "org": "OpenEnvision",
+   "url": "https://arxiv.org/abs/2612.29238",
+   "hf": "https://huggingface.co/papers/2612.29238",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29238.png",
+   "published": "2026-12-17"
+  }
+ ]
+}

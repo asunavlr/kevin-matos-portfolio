@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-19",
+  "headline": "Anthropic will block LLM pretraining research on its next Opus",
+  "count": 9,
+  "image": "https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&amp;w=1200&amp;h=630&amp;fit=crop"
+ },
+ {
   "date": "2026-12-18",
   "headline": "Small models learn to route, verify and collaborate for big ones",
   "count": 8,
