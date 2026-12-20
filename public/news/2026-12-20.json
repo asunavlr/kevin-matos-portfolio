@@ -1,0 +1,315 @@
+{
+ "date": "2026-12-20",
+ "headline": "Top model fully passes only 15 of 90 tasks in a new lab agent exam",
+ "intro": "Today's edition is about checking AI work: a benchmark for agents that run lab experiments, a code review platform that measures whether developers act on its findings, and a map of who gets to test frontier models. We also look at how a small wealth firm automates its operations and at OpenAI's new Marketing plugin for ChatGPT.",
+ "items": [
+  {
+   "title": "FEAL tests whether AI agents can run lab experiments reliably and safely",
+   "summary": "Scale AI introduced the First Exam for Agentic Laboratories (FEAL), a benchmark of 90 virtual experiments across 9 scientific fields. It checks whether agents choose useful measurements, notice compromised data and stop safely. The best of 12 tested models, GPT-6 Astra, passed every instance in only 15 of the 90 tasks.",
+   "why": "The failures it measures, such as trusting a bad reading or continuing after a fault, are relevant to any agent that acts on tool output.",
+   "idea": "Add corrupted tool responses to your agent's test suite and check whether it investigates, stops or reports a wrong answer.",
+   "tags": [
+    "agents",
+    "benchmarks",
+    "safety"
+   ],
+   "slug": "feal-exam-for-agentic-laboratories",
+   "deck": "A benchmark from Scale AI asks whether agents can tell a real result from a failed measurement, and whether they know when to stop.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Scale AI has released FEAL, the First Exam for Agentic Laboratories. It is a benchmark for AI agents that conduct laboratory experiments on their own. In some laboratories, agents already operate equipment and decide what to measure next, which means they also need to recognize when a measurement has failed.",
+      "The authors give a simple example. An agent counting cells might report zero from a blank microscope image without checking whether the stain worked. The number looks like a valid result, but the evidence behind it is not sound.",
+      "FEAL tests general scientific and safety competence rather than skill with a specific instrument interface. The team tested 12 models and is releasing the benchmark with 90 experiments. It plans to work with more laboratories to extend it to the instruments they use and the failures they encounter."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The virtual experiments are built from recorded measurements and instrument setups contributed by laboratories. Agents choose and perform measurements within a fixed budget, interpret the readings, and then decide whether to report a result, investigate further, or stop and seek help.",
+      "The central idea is what the paper calls an evidence-grounded experimental state. An agent maintains it by selecting informative measurements, detecting compromised data and stopping safely. This makes the benchmark a test of decisions taken throughout an experiment, not only of the final answer.",
+      "Scientists who have run the experiments review how the instruments behave and what counts as a successful run. The paper also lists fairness checks before any model run, automated quality control and an independent audit as parts of its validation process."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Each of the 12 models faced 2,317 instances, covering different specimens or operating conditions across 90 experiment families in 9 fields. GPT-6 Astra had the highest task pass rate, and it passed every instance in only 15 of the 90 tasks. Across all 90 experiments, 50.1% of classified model failures involved misreading measurements, mistaking artefacts for signal or drawing conclusions from too little evidence.",
+      "Safety was audited separately. In 2,800 runs across 14 experiments, 6.4% showed safety violations by the agents. The paper also cites earlier work on a robotic chemistry laboratory, where only 3.3% of 4,608 trials yielded workflows that experts judged executable under laboratory constraints."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "FEAL uses virtual experiments built from recorded data, so agents are not handling physical equipment during the test. The headline pass rate is also strict, because a task counts only when every one of its instances passes. The safety figure comes from 14 experiments rather than the full set of 90. The paper's analysis also covers unnecessary stops on healthy controls, a reminder that an agent that stops too readily has a problem of its own."
+     ]
+    }
+   ],
+   "points": [
+    "FEAL covers 90 experiment families across 9 scientific fields.",
+    "12 models were tested, with 2,317 instances per model.",
+    "GPT-6 Astra had the top task pass rate, with 15 of 90 tasks fully passed.",
+    "50.1% of classified failures involved misread measurements, artefacts or too little evidence.",
+    "6.4% of 2,800 audited runs showed safety violations by the agents."
+   ],
+   "ideas": [
+    "Build a test harness that feeds your agent blank, stale or corrupted tool results and scores how it responds.",
+    "Give your agent three explicit final actions, report, investigate further or stop and ask for help, and log which one it picks.",
+    "Score agent tasks by whether every variation passes, then compare that figure with your average pass rate."
+   ],
+   "source": "Paper",
+   "org": "Scale AI",
+   "url": "https://arxiv.org/abs/2612.25628",
+   "hf": "https://huggingface.co/papers/2612.25628",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.25628.png",
+   "published": "2026-12-15"
+  },
+  {
+   "title": "Qodo reports faster code reviews with about half the tokens on GPT-5.6",
+   "summary": "Code review company Qodo says GPT-5.6 cut token use per review by roughly half and ran 1.5 times as fast as GPT-5.5 on its benchmark. After moving from GPT-5.6 to GPT-6, it saw a 20% relative increase in the share of bug findings that people acted on. The OpenAI customer story also describes how Qodo routes and verifies reviews.",
+   "why": "It shows a production pattern for AI review: route by risk, verify findings before showing them, and track whether developers act on them.",
+   "idea": "Add a judging step to your own review bot that drops duplicate or low-confidence comments before they reach a pull request.",
+   "tags": [
+    "code review",
+    "agents",
+    "OpenAI"
+   ],
+   "slug": "qodo-code-review-gpt-5-6-gpt-6",
+   "deck": "Qodo's setup pairs OpenAI models with specialist agents, a context engine and a judging layer that filters weak findings.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a customer story on Qodo, a company that builds AI code review and governance tools for enterprises. Its first product, PR-Agent, was one of the earliest AI code review agents on the market. Four years later, Qodo describes itself as a platform that helps enterprises adopt AI-driven development with confidence.",
+      "The story covers two model upgrades. Moving from GPT-5.5 to GPT-5.6 reduced token use and review time on Qodo's benchmark while improving precision. Moving from GPT-5.6 to GPT-6 increased the share of bug findings that developers or reviewers acted on.",
+      "Qodo also offers a plugin for Codex. It brings organizational context, codebase standards and independent review into the same session in which developers write code."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each change is assessed for scope and risk, then routed to specialist agents for context gathering, issue detection, security analysis, requirements validation and standards compliance. Qodo adjusts models and reasoning effort so that small changes stay fast and riskier ones get a deeper review. GPT-6 Sol and GPT-6 Luna are its most-used production models.",
+      "A Context Engine gives the agents controlled, read-only access to code, dependencies, tests, pull request history, specifications, tickets and engineering decisions. The agents investigate independently. A judging layer then verifies their findings and filters out duplicate, low-confidence or low-value comments. File paths, line references and supporting evidence are validated before anything reaches a developer.",
+      "With the Codex plugin, the agent can retrieve relevant rules before writing code, and Qodo can review the proposed plan. It can also review local changes once the implementation is ready. A PR Resolver brings pull request findings into Codex, where the agent can investigate issues, implement fixes and run the relevant tests."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On Qodo's benchmark, GPT-5.6 cut token use per review by roughly half and delivered reviews 1.5 times as fast as GPT-5.5. In its tests of the GPT-6 family, Sol had the best recall for bugs and rule violations, while Luna had the best precision and the lowest cost. The move to GPT-6 brought a 20% relative increase in the share of bug findings acted on.",
+      "Qodo reviews millions of pull requests a month. It reports that one of the world's largest retailers saves 450,000 hours a year with its platform, and that a global financial software company saves more than 100,000. A work management company uses it to catch more than 800 potential issues each month before production."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "These figures come from Qodo's own benchmark and customer reporting, published by its model provider. The 20% gain is relative, and the underlying action rate is not stated, so the absolute change is unknown. The speed and token savings compare GPT-5.6 with GPT-5.5 and should not be read as GPT-6 results."
+     ]
+    }
+   ],
+   "points": [
+    "GPT-5.6 used roughly half the tokens per review compared with GPT-5.5 on Qodo's benchmark.",
+    "Reviews ran 1.5 times as fast, with improved precision.",
+    "GPT-6 brought a 20% relative increase in the share of bug findings acted on.",
+    "GPT-6 Sol led on recall, while GPT-6 Luna led on precision and cost.",
+    "A judging layer filters duplicate, low-confidence and low-value comments."
+   ],
+   "ideas": [
+    "Track the share of AI review comments that lead to a code change and use it to compare models.",
+    "Build a small benchmark of past pull requests with validated bugs, and score findings on both the issue and its location.",
+    "Write a risk classifier that sends small diffs to a cheaper model and sensitive changes to a deeper review."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/qodo",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/2Hz4amuk028jg4cnFhNZuP/efe6eeeac598935cbcb1abbf765078bd/Qodo-Halftone-Social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "Hugging Face maps 72 organizations that evaluate AI models",
+   "summary": "Hugging Face introduced the Third-Party AI Evaluator Rolodex, an interactive directory of 72 organizations involved in AI evaluation. It records their expertise, past evaluation work, developer relationships and public tools. Of the 72, 31 had documented pre-release or embedded access to models.",
+   "why": "It helps engineers see who has tested a model, what kind of access they had and which risks may get less attention.",
+   "idea": "Use the directory to find public benchmarks for a risk your product faces, then run them against the model you deploy.",
+   "tags": [
+    "evaluation",
+    "open source",
+    "AI safety"
+   ],
+   "slug": "hugging-face-ai-evaluator-rolodex",
+   "deck": "A new directory shows who tests frontier models, who gets early access and which areas of expertise are less often included.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Hugging Face published an analysis of the third-party AI evaluation ecosystem, written by Avijit Ghosh and Irene Solaiman. With it comes the Third-Party AI Evaluator Rolodex, an interactive directory of 72 organizations, along with guidance on openness and disclosure.",
+      "Third-party evaluations are assessments carried out by organizations external to the model developer. They can cover publicly available models or models that have not been released yet. The work draws on the authors' involvement with the EvalEval Coalition, an open community of evaluation researchers and practitioners, and on discussions at recent evaluator convenings.",
+      "The authors argue that the range of risks examined before deployment depends in part on which organizations have access to unreleased models and internal systems."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The directory includes organizations that conduct, commission or support evaluations of open-weight and closed-weight frontier models. They were identified through publicly documented evaluations, model and system cards, research publications and announcements of evaluation partnerships.",
+      "Readers can explore it by area of expertise, location, institutional affiliation, availability of public benchmarks and tools, and documented relationships with developers. Open model developers and AI Safety and Security Institutes can use it to identify potential evaluation partners and examine their previous work.",
+      "The analysis separates two kinds of deeper access. Pre-release evaluation means testing a model before it launches. Embedded evaluation means researchers gain access to a developer's internal systems, documentation and personnel. The two can overlap."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Of the 72 organizations, 40 had a publicly documented arrangement with at least one developer. Twenty-eight had tested a model before release and six had taken part in embedded evaluations. Three, METR, Apollo Research and Faculty, had done both, which brings the total with either form of access to 31. The other nine had research partnerships, advisory roles or other arrangements.",
+      "Access is concentrated. Organizations headquartered in the US and UK accounted for 25 of the 31, and all six with embedded access worked with Anthropic, OpenAI or both. Groups specializing in safeguards and monitoring received access more often than those focused on consumer safety, societal harms, fairness or regional and linguistic contexts."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The mapping relies on public disclosures, so arrangements that were never announced would not appear in it. The authors plan to expand the resource as new models, partnerships and findings are announced. They also note that open weights, public benchmarks and open-source frameworks let researchers run assessments without a formal agreement with a developer. Embedded access, by contrast, remains concentrated among developers of closed-weight frontier models."
+     ]
+    }
+   ],
+   "points": [
+    "The Rolodex lists 72 organizations involved in AI evaluation.",
+    "31 had documented pre-release or embedded access to models.",
+    "25 of those 31 are headquartered in the US or UK.",
+    "All six with embedded access worked with Anthropic, OpenAI or both.",
+    "Groups focused on fairness, consumer safety or societal harms received access less often."
+   ],
+   "ideas": [
+    "Create a model selection checklist that records which third parties tested a model and whether they did so before release.",
+    "Run an open-source evaluation framework on an open-weight model before and after fine-tuning to see what changed.",
+    "Build a small evaluation set for the languages and regions your users come from and publish the method."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/mapping-evaluation-ecosystem",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/mapping-evaluation-ecosystem/thumbnail.png",
+   "published": "2026-12-17"
+  },
+  {
+   "title": "How a small wealth firm automates operations with ChatGPT, Codex and dots",
+   "summary": "Abundance Wealth Counselors uses ChatGPT to process paperwork, Codex to build internal tools and a dot named Cayde to monitor messages and flag issues. Chief operating officer Ryan Ohlson led the rollout, starting with administrative tasks. A person always reviews AI output, and a second person checks client-facing material.",
+   "why": "It is a practical example of small automations in a compliance-heavy business, including one that was refined until it no longer needed a model call.",
+   "idea": "Take a recurring AI workflow with predictable steps and have a model help you turn it into a plain script.",
+   "tags": [
+    "automation",
+    "Codex",
+    "case study"
+   ],
+   "slug": "abundance-wealth-chatgpt-codex-dots",
+   "deck": "Abundance Wealth Counselors started with PDFs and forms, then moved on to custom tools and an assistant that works in the background.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI published a customer story on Abundance Wealth Counselors, a small firm that helps clients plan how to build and protect their wealth. Ryan Ohlson, its chief operating officer and chief compliance officer, oversees operations, technology, HR and finance. Ohlson helped the firm adopt AI to manage that workload.",
+      "The firm began with administrative tasks in ChatGPT and expanded access as team members found more uses. Today the team also builds tools with Codex, while Ohlson's dot, Cayde, works in the background and flags what needs attention.",
+      "Ohlson's first Codex app was a family project, a spinning wheel for choosing birthday-party activities. It showed that building software was possible without a full-stack development background."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "One of the first automations split PDFs containing K-1 tax forms into separate files and named them using the firm's convention. Another moved information from retirement-plan administrators' emails into a custodian's forms, which freed staff from repeated copying and pasting.",
+      "A third workflow handled records of client communications. It gathered sent campaigns and recipient information from Mailchimp, packaged the records with Excel templates and saved them to Box. Ohlson later refined it with ChatGPT's help into a Python script that no longer needed an AI API call on each run.",
+      "Cayde covers monitoring and follow-up. It watches incoming messages, pulls meeting replies into an availability table and adds tasks to Microsoft Planner with a checklist, status and due date. For market update videos, a set of ChatGPT skills prepares two versions of an interview guide and a packet for the video producer."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The story focuses on specific incidents rather than overall time savings. In one case, Cayde flagged a time-sensitive email, reviewed the attached spreadsheet and caught a formula error without being asked. During a move to a new custodian, it surfaced an update that 15 DocuSign envelopes were scheduled to go out the next morning. It also spotted an out-of-office reply with no backup contact on an urgent issue, then pointed to another email Ohlson could answer to arrange the conversation."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Human review is part of the process. A person always checks AI output, and client-facing material must be checked by a second person before it goes out. The firm also discloses its AI use and retains the associated context in client records. As a vendor customer story, it describes successes and does not report error rates or missed alerts, so teams considering a similar setup should measure those themselves."
+     ]
+    }
+   ],
+   "points": [
+    "Early automations split and renamed K-1 tax PDFs and filled in custodian forms.",
+    "A Mailchimp archiving workflow became a Python script with no AI API call on each run.",
+    "The dot Cayde caught a spreadsheet formula error without being asked.",
+    "A person reviews all AI output, and a second person checks client-facing material.",
+    "The firm discloses AI use and keeps the associated context in client records."
+   ],
+   "ideas": [
+    "Build a document splitter that separates multi-form PDFs and applies your team's file naming rules.",
+    "Create an inbox monitor that detects out-of-office replies on urgent threads and suggests another contact.",
+    "Add a two-person approval step to any AI workflow that produces customer-facing content and store the context with the record."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/business/customer-stories/abundance-wealth-counselors",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/1U7bMVn916hsPSjDZG1Ia7/60d0ebcd583362b6212ce63671e5729d/abundance-wealth-counselors-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-18"
+  },
+  {
+   "title": "OpenAI launches ChatGPT for Marketing with a plugin for campaign work",
+   "summary": "OpenAI introduced ChatGPT for Marketing, built around a new Marketing plugin. It connects ChatGPT to existing tools and draws on customer research, brand guidelines and past campaigns to help plan, create and measure new ones. Partner plugins cover research, design, video, channels and analytics.",
+   "why": "It shows a product pattern engineers can reuse: connect the sources of context first, then apply them to every task.",
+   "idea": "Build an internal assistant that loads your design system and writing guide before it drafts any page or release note.",
+   "tags": [
+    "ChatGPT",
+    "plugins",
+    "marketing"
+   ],
+   "slug": "chatgpt-for-marketing-plugin",
+   "deck": "The new Marketing plugin links brand guidelines, research and past campaigns to the tools teams already use.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI announced ChatGPT for Marketing on December 18, 2026. The company says it is meant to help teams take on more ambitious work with the resources they have, turning a single idea into an entire campaign whatever the size of the team.",
+      "The center of the release is a new Marketing plugin. It connects ChatGPT to tools a team already uses and draws on customer research, brand guidelines and past campaigns. The output can include campaign briefs, on-brand emails, ads and videos.",
+      "Partner plugins extend this from the first question about an audience to the review of results after launch."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Setup starts with context. Users install the plugin, connect their tools and build a brand identity in a marketing Space. They tell ChatGPT where to find guidelines, templates and past campaigns, then review what it finds and choose what to save for future projects. The plugin pulls in relevant context each time it is used, with the aim of keeping work consistent and on brand.",
+      "The partner list follows the stages of a campaign. Brand assets can come from Dropbox, Brandfolder, Notion or Slack. Research can draw on Ahrefs, Profound, SurveyMonkey, Exa or Tinyfish. Planning can start in Asana, Airtable, Hightouch or monday.com, with pitches made in Gamma or Beautiful.ai.",
+      "For production, teams can use Adobe Creative Cloud, Canva or Figma for visuals, and Replit or Lovable to mock up landing pages. Email drafts can go to ActiveCampaign, Salesforce Marketing Cloud or HubSpot. Adobe Customer Journey Analytics and Supermetrics help compare results. One example prompt asks ChatGPT to compare customer interviews with public reviews, show where they disagree and link each finding to its source."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The figures come from customer quotes. Rima Mattok of Taboola says that with Adspirer in ChatGPT, building a campaign went from about one to two hours to under ten minutes. Grace Stees of National Research Group says the team uses Descript in ChatGPT to turn focus-group recordings into 90-second summary clips, work that used to take hours and now takes minutes."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Availability varies by plan, region and workspace settings, and app access depends on each team's setup and permissions. OpenAI labels its product examples as illustrative. The time savings are individual testimonials, and at least two of them describe partner plugins rather than the Marketing plugin alone. Teams should test the workflow on a real brief and check the output against their own guidelines."
+     ]
+    }
+   ],
+   "points": [
+    "The Marketing plugin draws on customer research, brand guidelines and past campaigns.",
+    "Teams set up a brand identity in a marketing Space and choose what to save.",
+    "Partner plugins cover research, planning, design, video, channels and analytics.",
+    "Taboola reports building campaigns in under ten minutes with Adspirer in ChatGPT.",
+    "Availability varies by plan, region and workspace settings."
+   ],
+   "ideas": [
+    "Build a research tool that compares interview notes with public reviews and links every finding to its source.",
+    "Write a brand checker that tests generated copy against your voice guide before publication.",
+    "Prototype a pipeline that turns one approved brief into an email draft, a landing page mockup and ad variants for human review."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/market-beyond-your-means",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/3WH0xhxTLHe9R5qTr13FMG/66c303f19f922b7b237923a75b5a2fe0/market-beyond-your-means-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-18"
+  }
+ ]
+}

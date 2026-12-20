@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-20",
+  "headline": "Top model fully passes only 15 of 90 tasks in a new lab agent exam",
+  "count": 5,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.25628.png"
+ },
+ {
   "date": "2026-12-19",
   "headline": "Anthropic will block LLM pretraining research on its next Opus",
   "count": 9,
