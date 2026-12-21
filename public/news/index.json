@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-21",
+  "headline": "Training terminal agents on tasks built from their own mistakes",
+  "count": 3,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.10994.png"
+ },
+ {
   "date": "2026-12-20",
   "headline": "Top model fully passes only 15 of 90 tasks in a new lab agent exam",
   "count": 5,

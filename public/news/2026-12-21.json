@@ -1,0 +1,193 @@
+{
+ "date": "2026-12-21",
+ "headline": "Training terminal agents on tasks built from their own mistakes",
+ "intro": "Today's edition covers three papers that look closely at where models spend their effort: which tasks to train on, when to zoom into an image, and what to keep in memory. They cover terminal agents that learn from their own failed attempts, a study of when image cropping helps vision-language models, and a fixed-size memory for 3D reconstruction from video.",
+ "items": [
+  {
+   "title": "Recursive Task Evolution builds agent training tasks from the agent's own attempts",
+   "summary": "Recursive Task Evolution (RTE) is a method from Huawei researchers for creating training tasks for terminal agents. It studies a model's attempts on existing tasks, then builds new tasks around the skills it lacks and the intermediate states it reaches. Two rounds of this process produced 5.8k reviewed trajectories for supervised fine-tuning.",
+   "why": "It shows a practical way to turn agent failure logs into targeted training data instead of adding more generic tasks.",
+   "idea": "Review your agent's failed runs, tag the recurring skill gaps, and modify tasks that already work so that they require those skills.",
+   "tags": [
+    "agents",
+    "training data",
+    "fine-tuning"
+   ],
+   "slug": "recursive-task-evolution-terminal-agents",
+   "deck": "A learner's errors and half-finished work decide which training tasks get built next.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at Huawei Noah's Ark Lab and the 2012 Labs introduced Recursive Task Evolution, or RTE, a way to expand the set of executable tasks used to train terminal agents. Rather than generating tasks without reference to the model being trained, RTE looks at that model's attempts on existing tasks and uses them to decide what to build next.",
+      "The motivation is that useful practice depends partly on the learner. The authors cite earlier work in which fine-tuning on the same demonstrations raised Qwen3-8B's mean score on Terminal-Bench Lite but lowered Qwen3.5-9B's. Another study found that the better training set for Qwen3-8B is not necessarily the better one for Qwen3-32B.",
+      "Useful practice may also change as the model improves. RTE therefore runs in generations, with the updated learner's attempts guiding the next round of task construction."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first mechanism is skill grafting. A Reviewer uses pass rate to select seed tasks that the learner does not yet solve reliably, examines the attempts for recurring errors, and records skills to practice in a shared library. A difficulty found in one task can then shape a different one. In the paper's example, a learner repeatedly uses a Base64-encoded key without decoding it when computing a message authentication code. RTE responds by adding encoded input to another task, so that decoding becomes necessary to finish it.",
+      "The second mechanism is state grafting. Successful demonstrations may leave out the situations created by the learner's own mistakes, so the learner may lack examples of how to recover. RTE replays an attempt up to a decision point flagged by the Reviewer and starts a new task there. The solver inherits the environment and the visible history, and its continuation shows how to complete or repair the work already begun.",
+      "Construction is split between roles. An Environment Builder implements each change, while a separate Verifier Author writes tests from the public instructions and the resulting environment. A fixed solver produces the demonstrations. At the end of each generation, the learner is fine-tuned on all demonstrations accepted so far, using the same training recipe each time. Tasks built in one round can seed the next."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors ran two rounds of evolution and used 5.8k reviewed trajectories in total for supervised fine-tuning. On Terminal-Bench 2.1, Qwen3.5-27B's pass@1 rose from 42.70% to 62.64%, a gain of about 20 percentage points.",
+      "Its pass@4 rose from 61.80% to 76.40%, a gain of 14.6 points. The larger improvement is in pass@1, the stricter of the two measures."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The headline results cover one model size on one benchmark after two rounds, so how the gains develop over further rounds is an open question. The paper's own motivation also suggests caution about reuse: if the best training set differs between models, tasks built around one learner's gaps may not suit another. The process depends as well on a Reviewer that identifies skill gaps correctly and on verifiers that test the right behavior."
+     ]
+    }
+   ],
+   "points": [
+    "RTE uses a model's own attempts to decide which training tasks to build next.",
+    "Skill grafting adds a skill the model struggles with to an existing task.",
+    "State grafting starts a new task from an intermediate state the model reached.",
+    "Two rounds used 5.8k reviewed trajectories for supervised fine-tuning.",
+    "Qwen3.5-27B's pass@1 on Terminal-Bench 2.1 rose from 42.70% to 62.64%."
+   ],
+   "ideas": [
+    "Build a skill-gap library by labeling recurring errors across your agent's failed runs.",
+    "Snapshot the environment at the point where an agent goes wrong and turn it into a recovery task with its own tests.",
+    "Have one agent modify a task environment and a separate one write its tests from only the public instructions and the resulting environment."
+   ],
+   "source": "Paper",
+   "org": "HUAWEI Noah's Ark Lab",
+   "url": "https://arxiv.org/abs/2612.10994",
+   "hf": "https://huggingface.co/papers/2612.10994",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.10994.png",
+   "published": "2026-12-07"
+  },
+  {
+   "title": "Thinking With Images mostly helps when the input lacks resolution",
+   "summary": "This paper takes apart Thinking With Images (TWI), where a vision-language model picks a region, views a crop of it, and reasons over that crop. The authors remove each component at test time and during training, across three frameworks and thirteen benchmarks. They conclude that TWI works as a learned way to fill a resolution gap, not as a general reasoning scaffold.",
+   "why": "If you build multimodal agents, it tells you when a crop or zoom step is likely to earn its cost and when it can be skipped.",
+   "idea": "Add a gate to your vision pipeline that allows a crop step only when the original image holds much more detail than the model's input.",
+   "tags": [
+    "multimodal",
+    "vision",
+    "efficiency"
+   ],
+   "slug": "demystifying-thinking-with-images",
+   "deck": "An ablation study finds that zooming into images pays off in a narrower set of cases than its popularity suggests.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Thinking With Images has become a standard component of multimodal models. Standard vision-language models encode an entire image into a fixed sequence of visual tokens in a single pass. TWI instead lets the model interact with the image over several turns, an approach inspired by human visual search.",
+      "The technique improves performance across many benchmarks when trained with supervised fine-tuning (SFT) or reinforcement learning (RL), but the reason has been poorly understood. The authors set out to find which parts of the process matter.",
+      "Their answer narrows the scope of the technique. On general benchmarks, a trained model is on average at least as accurate without TWI. The exception is high-resolution images, where TWI does provide a gain."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "TWI has three explicit components. Grounding identifies a relevant region, focus retrieves a cropped view of it, and referring conditions later reasoning on that view. There are implicit factors too, including the extra computation from multi-round interaction and the suppression of distractors outside the chosen region.",
+      "The authors ablate the components at test time, during SFT and during RL. They use three representative frameworks: Thyme SFT, DeepEyes and Chain-of-Focus. They also evaluate a set of images at controlled resolutions and examine HART, an RL recipe that uses reduced input.",
+      "Test time and training tell different stories. At test time on high-resolution images, a trained model keeps most of the gain from grounding alone, without depending on the content of the crop. During training, however, proper crop feedback after grounding is required to improve grounding ability and to keep TWI's advantage on high-resolution benchmarks."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The study spans three frameworks and thirteen benchmarks. Its central relationship is about resolution: once the input is large enough for the model to locate the right region, the gain from TWI grows with the gap between the input image's resolution and the maximum pixels the focus step can provide.",
+      "The authors also find that current models use grounding regardless of need. Most grounding steps are spent on questions the models already answer correctly."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The benefit has a floor, because the input must have enough resolution for the model to decide where to look. Some apparent shortcuts do not work well either. Super-resolution at test time does not help TWI, forcing grounding on every question enlarges the selected boxes, and reducing the input of every question teaches grounding inefficiently. The more promising direction is selective use: training a model to ground only where the input lacks detail reduces grounding with little or no loss of accuracy. That result comes from controlled changes in Thyme SFT and in RL with a reduced input."
+     ]
+    }
+   ],
+   "points": [
+    "On general benchmarks, trained models are on average at least as accurate without TWI.",
+    "The gain grows with the resolution gap between the input and what the crop can provide.",
+    "Crop feedback matters during training, even though its content matters less at test time.",
+    "Most grounding steps go to questions the model already answers correctly.",
+    "Training for selective grounding cuts its use with little or no loss of accuracy."
+   ],
+   "ideas": [
+    "Run your vision benchmark with the crop tool on and off, split by image resolution, to see where it changes accuracy.",
+    "Log every crop call in a multimodal agent and measure how many were made on questions it already answers correctly without one.",
+    "Build a paired fine-tuning set that matches grounded examples with direct answers, so the model learns when to skip the crop."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.12272",
+   "hf": "https://huggingface.co/papers/2612.12272",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.12272.png",
+   "published": "2026-12-08"
+  },
+  {
+   "title": "Delta3R brings delta-rule memory to streaming 3D reconstruction",
+   "summary": "Delta3R is a model that recovers camera poses and scene geometry online from a video stream. Its core is Frame-wise Delta Attention (FDA), which updates a fixed-size memory using all the tokens in each incoming frame. It reports better results than competing streaming and optimization-based methods on a benchmark of 119 scenes.",
+   "why": "It offers a pattern for processing long streams with bounded memory, a constraint shared by robotics, autonomous driving and other online systems.",
+   "idea": "Prototype a stream processor that pairs a fixed-size recurrent state for long-range history with a small sliding window for recent detail.",
+   "tags": [
+    "3D vision",
+    "attention",
+    "robotics"
+   ],
+   "slug": "delta3r-streaming-3d-reconstruction",
+   "deck": "A fixed-size memory, updated one frame at a time, keeps long video streams manageable.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from the Institute of Automation at the Chinese Academy of Sciences and collaborators presented Delta3R, a model for streaming 3D reconstruction. The task is to recover camera motion and dense scene geometry while video is still arriving, which the authors describe as fundamental to robotics, autonomous driving and embodied intelligence.",
+      "Recent feed-forward models avoid conventional per-scene optimization, but their bidirectional global attention needs future observations and has a cost that grows quadratically with sequence length. Online use needs the opposite: causal processing, with bounded history storage and bounded computation per frame.",
+      "Existing streaming approaches make different trade-offs. Windowed and cache-based transformers select, evict or compress features, and may discard evidence that is still useful. Recurrent models keep a compact state, though the authors see room for more structured and efficient updates. Test-time-training methods add optimization costs during inference."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Delta3R is built around Frame-wise Delta Attention, which takes inspiration from delta-rule memories in language modeling. FDA combines learned retention with error-corrective writes, so the model can both preserve and revise geometric evidence inside a fixed-size recurrent state. Write strengths adapt to the content.",
+      "The key observation is that streaming reconstruction needs causality across frames, but not among the spatial tokens within one frame. FDA therefore updates memory jointly, using the key-value reconstruction errors of all tokens in the current frame. Every query can then read the updated state without seeing any future frame. A custom chunkwise implementation makes these updates efficient.",
+      "Other parts complement the long-range memory. Anchored sliding-window attention supplies correspondences with recent views and an anchor-based scale reference. Intermediate camera supervision and residual relative pose refinement support geometric feature learning and trajectory estimation."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "With the chunkwise implementation, FDA reduces module-level peak memory by approximately 40% compared with token-wise KDA. The authors report improved module-level latency as well.",
+      "On the extended SpatialBench Dense benchmark, which covers 119 scenes from 16 datasets, the model's Direct Mode surpasses competing streaming and optimization-based methods. It improves AUC@30 by 2.6 percentage points, depth accuracy by 9.7 points and point-cloud F-Score by 4.6 points, each measured against the strongest competing result for that metric."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The 40% memory saving applies to the attention module and is measured against token-wise KDA, so it should not be read as a 40% cut for the whole system. The headline accuracy gains come from an extended version of SpatialBench Dense, with results under the official evaluation protocol reported separately in the appendix. Limiting error accumulation over long sequences remains the central challenge for this type of system, and a fixed-size state must keep balancing what it retains against what it corrects."
+     ]
+    }
+   ],
+   "points": [
+    "Delta3R recovers camera poses and scene geometry online from video.",
+    "FDA updates a fixed-size state jointly from all tokens in each frame.",
+    "Processing is causal across frames but bidirectional within a frame.",
+    "Module-level peak memory falls by about 40% compared with token-wise KDA.",
+    "Depth accuracy improves by 9.7 points over the strongest competing result."
+   ],
+   "ideas": [
+    "Compare a sliding-window cache with a fixed-size recurrent state on a long video task, tracking memory and drift over time.",
+    "Try frame-level instead of token-level memory updates in a video model where order within a frame does not matter.",
+    "Build a benchmark script that plots peak memory and per-frame latency against stream length for the reconstruction models you are considering."
+   ],
+   "source": "Paper",
+   "org": "Chinese Academic of Science Institute of Automation",
+   "url": "https://arxiv.org/abs/2612.31363",
+   "hf": "https://huggingface.co/papers/2612.31363",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.31363.png",
+   "published": "2026-12-18"
+  }
+ ]
+}
