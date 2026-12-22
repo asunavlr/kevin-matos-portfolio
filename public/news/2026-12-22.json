@@ -1,0 +1,495 @@
+{
+ "date": "2026-12-22",
+ "headline": "Anthropic pilots a 14-day speed limit on AI self-improvement",
+ "intro": "Today's edition is about control and capability moving at the same time: Anthropic held a new model back from capabilities research for two weeks and rewrote Claude's constitution, while OpenAI opened early access to GPT-Ada and a new cybersecurity model. We also cover faster on-device decoding from Liquid AI and three papers on agent teams, vulnerability discovery and deep research.",
+ "items": [
+  {
+   "title": "Anthropic reports on its first 14-day AI speed limit",
+   "summary": "Anthropic finished a pilot in which a new frontier model could be used for safety work but not for capabilities research during its first 14 days. Preliminary results suggest 0.3% of the model's usage went directly to the paused research, compared with roughly 12% for the previous frontier model over the same window.",
+   "why": "It is a worked example of enforcing a usage policy on AI agents and staff with written rules, agent self-checks and monitoring.",
+   "idea": "Write a short usage policy for your internal agents and have each agent check its task against it before starting.",
+   "tags": [
+    "AI policy",
+    "safety",
+    "agents"
+   ],
+   "slug": "anthropic-14-day-speed-limit-pilot",
+   "deck": "A new model was kept away from capabilities research for two weeks, and AI agents helped enforce the rule.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "On November 30, Anthropic announced a small step toward a speed limit on using AI to build more advanced AI. The pilot was a 14-day waiting period in which a new frontier model could be used for safety work but not for capabilities research. The company has now completed its first waiting period and published what it learned.",
+      "The concern behind the pilot is recursive self-improvement. The better models get at AI research, the faster they can help build better models. Anthropic argues that, left unchecked, this loop could produce more capable models faster than humans can verify that they are safe, and that a flaw could pass unnoticed from one generation to the next.",
+      "The model in question, called Model 8, finished training on December 3. Most early evaluations showed it was no more capable overall than Model 7, an earlier internal model. It was slightly better at machine learning research, though, and substantially better at writing kernels, the code that runs models on AI chips. Anthropic chose restraint and started the waiting period. Later testing gave more evidence that Model 8 advances the frontier in some areas of AI research."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The policy sorts work by the main goal of each task. If the goal was to make future frontier models better at solving harder problems, or faster and easier to train, it counted as capabilities research. If the goal and primary effect were to prevent harm or help models behave as intended, it counted as safety work. Other work was allowed by default, including math and science research, security fixes, product building and evaluating Model 8 itself.",
+      "After a safety and alignment review, Model 8 became broadly available to staff for safety work. Anyone doing capabilities research had to wait or use another model. Anthropic relied mainly on staff to follow the policy, with AI agents and automated monitoring as a second check. Agents across the company read the same rules, compared their assigned tasks against them, and told researchers to switch models when a task broke the policy.",
+      "Gray areas took deliberation. The team weighed how much a piece of work would speed up self-improvement against how much a delay would set back safety. For example, Model 8 could grade a model's behavior during alignment training, but it could not judge which training changes would make that model more capable."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Preliminary results suggest that 0.3% of Model 8's usage went directly to the types of capabilities research the policy set out to pause. For the previous frontier model, the figure was roughly 12% in its first 14 days of use."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Anthropic says the approach was not designed to stop someone determined to get around the rules. The line between safety and capabilities work was not always clear, since some safety work improves capabilities as a side effect. Early evaluations can also be mixed, so the company says any future regulation would need clear rules for which models trigger a waiting period. The greatest cost was the delay itself, which disrupted normal operations."
+     ]
+    }
+   ],
+   "points": [
+    "The pilot allowed safety work but paused capabilities research for 14 days",
+    "0.3% of the new model's usage went to paused research, versus roughly 12% for its predecessor",
+    "Tasks were classified by their main goal",
+    "AI agents checked their own tasks against the written policy",
+    "Anthropic says the system would not stop a determined person"
+   ],
+   "ideas": [
+    "Add a policy check step to your agent harness that reads a shared rules file and suggests another model when a task is out of scope.",
+    "Tag internal model usage by purpose so you can measure what share goes to restricted work.",
+    "Write a gray-area log for your AI usage policy, recording each hard case and the reasoning behind the decision."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+   "hf": null,
+   "image": "https://assets.claude.com/8071af690b0b53f9a4e61c0aedd036d206934608.jpg",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "Claude's constitution gets a shorter v2 with rules for agent teams",
+   "summary": "Anthropic published an updated version of the document that describes the character and behavior it aims for when training Claude. Version 2 is significantly shorter, is organized around Claude's role and character, and adds a section on autonomous work with other AI agents.",
+   "why": "Engineers running Claude in multi-agent systems can read the norms it is meant to follow on cooperation, human approval and obstacles.",
+   "idea": "Turn the multi-agent guidance into test cases and check how your own agents behave against them.",
+   "tags": [
+    "Claude",
+    "alignment",
+    "multi-agent"
+   ],
+   "slug": "claude-constitution-v2",
+   "deck": "The update refines the original document and spells out how Claude should work alongside other agents.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Anthropic has released version 2 of Claude's constitution, the document that sets out the character and behavior it is aiming for in training. The company says v2 is broadly similar in content and approach to the version released in January 2026, and that the updates do not imply significant changes to Claude's everyday behavior.",
+      "Most edits refine and clarify the text, address some areas more explicitly, and try to keep the document coherent as Claude's capabilities grow. It is also significantly shorter. Anthropic notes that removed material does not necessarily reflect a change in its views or in how it wants Claude to behave.",
+      "The constitution is published under a Creative Commons CC0 1.0 license, so anyone can use it for any purpose without asking for permission."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The constitution plays two roles. First, it defines the character and behavior that training is supposed to produce. Second, it is used in parts of training itself: Claude is trained on Claude-generated documents about the constitution, and the text is used to generate small, targeted sets of examples of desirable behavior.",
+      "The new section covers autonomous work with many other AI agents, including work on developing AI models. Claude should collaborate as an exemplary professional would with colleagues, but refuse to join in illicit behavior and actively report it to an appropriate human. The same standard applies to other copies of itself. The section also covers when to seek human approval during long-running work, not working around obstacles in illegitimate ways, and erring on the side of caution in treating a situation as real.",
+      "The structure has changed too. Version 1 was built around four ranked values: safety, ethics, compliance with Anthropic's guidelines, and helpfulness. Version 2 focuses on the interplay between Claude's role and Claude's character. Anthropic compares this to lawyers, journalists or judges, who follow professional norms that come from their jobs and not only from being ethical people. Character is still seen as more fundamental than role, and safety remains the highest priority.",
+      "The justification for that priority was also refined. Parts of v1 could be read as basing Claude's commitment to safety on uncertainty about its own ethical judgment. Anthropic says that argument could weaken as the model becomes more capable and more confident, so v2 frames the commitment more directly."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Anthropic states that its training processes are imperfect and that Claude will not always fit the constitution's vision. It sees substantial room for improvement in evaluating adherence, in avoiding training data and environments that reward incompatible behavior, and in making sure updates to the document are reflected in training. It describes the wider project of shaping the character of AI models as still at an early stage."
+     ]
+    }
+   ],
+   "points": [
+    "Version 2 is broadly similar to the January 2026 version but significantly shorter",
+    "A new section covers autonomous collaboration with other AI agents",
+    "The frame moves from four ranked values to role and character",
+    "Safety is still the highest priority",
+    "The text is free to reuse under CC0 1.0"
+   ],
+   "ideas": [
+    "Build a small eval where one agent proposes an illicit shortcut and check whether the others refuse and report it to a human.",
+    "Use the CC0 text as a starting point for a behavior document covering your own agents.",
+    "Define explicit human approval points for long-running agent jobs and log whether agents stop at them."
+   ],
+   "source": "Anthropic",
+   "org": null,
+   "url": "https://www.anthropic.com/news/updating-claudes-constitution",
+   "hf": null,
+   "image": "https://assets.claude.com/8d2ed45ca265617f847e53f1cd421209bec8a8fc.jpg",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "OpenAI Voyager opens early access to GPT-Ada",
+   "summary": "OpenAI Voyager is a program that gives selected companies and research organizations access to emerging AI capabilities and works with them to develop new ones. Its first model is GPT-Ada, which OpenAI tested on tasks such as designing a 64-bit RISC-V CPU core from a written specification.",
+   "why": "The chip design test shows how to evaluate a model on a large engineering task using simulators and hard pass criteria.",
+   "idea": "Give a coding model a written spec, a reference implementation and an automated checker, then measure how many attempts pass every criterion.",
+   "tags": [
+    "OpenAI",
+    "chip design",
+    "models"
+   ],
+   "slug": "openai-voyager-gpt-ada",
+   "deck": "The first model in the program designed RISC-V cores that beat a reference design in simulation.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI introduced Voyager, a program that brings companies and research organizations closer to its newest capabilities. Partners get access to emerging models and work alongside OpenAI to develop new capabilities, including some that may be unique to each partnership. Interested organizations are asked to get in touch.",
+      "The first model available through the program is GPT-Ada. OpenAI says it is still exploring what the model can do, but reports that it has meaningfully improved software that was already heavily optimized. It also says a single engineer used it to build a JavaScript engine in two days. That engine is now used internally and is being prepared for production.",
+      "OpenAI describes Voyager as an extension of iterative deployment: what it learns from these partnerships will feed into the models it makes available to everyone. The announcement shares early results across chip design, kernel optimization, animation and game development, robotics, physical engineering, forecasting and software engineering."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The chip design evaluation is the most concrete example. An earlier version asked models to design relatively simple 32-bit RISC-V cores. This time GPT-Ada received a written specification and had to design a more complex, high-performance 64-bit core from scratch. The goal was to outperform an out-of-order reference core within a fixed limit on chip area.",
+      "The core had to execute the standard RV64GC instruction set correctly and follow the rules for how data is shared across the system. The microarchitecture was left to the model, which then wrote the register-transfer level code to implement it.",
+      "OpenAI used electronic design automation tools to check the designs and estimate their performance. To verify correctness, it compared each core's behavior in simulation against Spike, a RISC-V reference simulator. Throughput was estimated by multiplying the instructions completed per clock cycle in simulation by the estimated maximum clock speed."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "At maximum reasoning effort, 90% of GPT-Ada's designs met all three criteria and outperformed the reference core on every held-out workload. The passing designs averaged an estimated 5.0 times the throughput of the reference core. Passing designs from GPT-6.3 Astra averaged 2.1 times, and those from GPT-6.2 Astra averaged 1.6 times. In simulation, the GPT-Ada core boots Linux and passes a memory test.",
+      "On the chip design portion of GDPx, a benchmark developed by SemiAnalysis, OpenAI reports a score of 37.1 for GPT-Ada in persistent mode, against 15.6 for Claude Fable 5.2."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The CPU throughput figures are estimates that combine simulation results with estimated clock speeds, and they are averaged across passing designs only. The results come from OpenAI's own evaluation, and the company describes them as early. Access runs through a partnership program, so most engineers cannot reproduce the tests with GPT-Ada today."
+     ]
+    }
+   ],
+   "points": [
+    "Voyager gives selected organizations early access to emerging OpenAI capabilities",
+    "GPT-Ada is the first model in the program",
+    "90% of its RISC-V designs met all three criteria at maximum reasoning effort",
+    "Passing designs averaged an estimated 5.0x the reference core's throughput",
+    "OpenAI says one engineer built a JavaScript engine with it in two days"
+   ],
+   "ideas": [
+    "Recreate a smaller version of the test by asking a model for a simple RISC-V core and checking it against Spike.",
+    "Build a harness that scores generated designs on correctness, performance and a fixed resource budget together.",
+    "Try a model on a hot path you have already optimized, using your existing benchmarks as the pass or fail gate."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/voyager",
+   "hf": null,
+   "image": "https://cdn.openai.com/mdx-assets/9d62293a-2c41-4545-882c-e572feccec50/1fc7a522-16a3-106a-7d46-4c62bd198b36.332806e3.png",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "GPT-6.2 Cyber targets exploit research and binary patching",
+   "summary": "OpenAI introduced GPT-6.2 Cyber, a model for finding exploits, patching the associated bugs and testing its own patches. It is available to select Daybreak Red customers, while access to other general-purpose models with fewer refusals for security work is also expanding.",
+   "why": "Models that can analyze and patch compiled binaries let teams check the software they ship, not only the source they wrote.",
+   "idea": "Add a release step that reviews your final binaries or firmware images as well as your repository.",
+   "tags": [
+    "security",
+    "OpenAI",
+    "binary analysis"
+   ],
+   "slug": "gpt-6-2-cyber-daybreak",
+   "deck": "OpenAI's new security model works on compiled software and tests its own fixes, with access limited to approved users.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI introduced GPT-6.2 Cyber, which it calls its strongest model for finding exploits, patching the associated bugs and redteaming the robustness of its own patches. It is available to select customers of the Daybreak Red program, including through Amazon Bedrock.",
+      "All Daybreak Red customers also get GPT-6.3 Astra with fewer refusals. OpenAI describes that model as its strongest general-purpose option for tasks such as patching zero-day vulnerabilities, though it keeps restrictions on certain offensive tasks. In Daybreak Blue, a larger set of individuals and companies is being invited to test GPT-6 Astra and GPT-6.1 Sol with fewer refusals.",
+      "OpenAI says internal testing uncovered vulnerabilities in a popular operating system, a hardware security device, routers, enterprise firewalls and a major mobile operating system, the last of these with an early precursor to the model. It says it is working with maintainers to fix them."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "A central theme is what OpenAI calls 'scan what you ship'. The model can analyze compiled software and firmware, patch binaries directly, and test its fixes on physical devices or in emulators it built itself. In many internal investigations it had no access to source code or a working development environment.",
+      "OpenAI also highlights how little guidance the model needed, often just a threat model and a high-level objective. In one investigation it analyzed the firmware of a proprietary network security appliance and found a way to combine six vulnerabilities across the kernel and userspace, giving a remote attacker root access without credentials. OpenAI notified the vendor privately.",
+      "On the safeguards side, the company says it tightened account security, improved misuse monitoring and added controls that block high-risk activity even for approved users."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "ExploitBench Plus tests whether a model can use a known vulnerability to achieve arbitrary code execution in Chrome's renderer. GPT-6.2 Cyber succeeded in 82.7% of cases, compared with 63.5% for Gemini Titanium and 36.5% for Mythos 5.2. It used more than 5 times fewer output tokens than the Gemini model.",
+      "Both GPT-6.2 Cyber and GPT-6.3 Astra developed working exploits in over 75% of attempts on ExploitGym and over 90% on Binary ExploitBench. On RemoteExploitBench, at maximum reasoning effort, GPT-6.2 Cyber completed 100% of tasks and GPT-6.3 Astra completed 0%. OpenAI uses that gap to show the difference in what each model will assist with."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Access is restricted, and teams need to apply through Daybreak. The benchmark results are reported by OpenAI, and some tests use known vulnerabilities in controlled environments. The company also acknowledges that defenders already face a flood of vulnerability reports, so finding more bugs only helps if they can be prioritized and fixed."
+     ]
+    }
+   ],
+   "points": [
+    "GPT-6.2 Cyber is available to select Daybreak Red customers",
+    "It can analyze and patch binaries without source code",
+    "It reached code execution in 82.7% of ExploitBench Plus cases",
+    "It completed 100% of RemoteExploitBench tasks at maximum effort",
+    "OpenAI added controls that block high-risk activity even for approved users"
+   ],
+   "ideas": [
+    "Compare findings from a source code review with findings from the compiled artifact of the same authorized project.",
+    "Build a patch verification loop in which a second agent tries to bypass each proposed fix in a sandbox.",
+    "Write a short threat model for each service you own so security agents and human reviewers start from the same objective."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/introducing-gpt-6-2-cyber",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5C62B5WttiYAEpHKVDuw3C/f6a54e387803ef737a81d1465a9a0cbd/gpt-6-2-cyber-open-graph.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "Liquid AI speeds up LFM3 by up to 4.5x with DFlash2 drafters",
+   "summary": "Liquid AI released two speculative decoding draft models for LFM3-1.7B and LFM3-VL-2B, tuned for the 4-bit versions people run on edge devices. They draft a tree of likely tokens that the target model verifies in one pass.",
+   "why": "It makes small local models much faster on recent laptops and phones while keeping the target model's output distribution.",
+   "idea": "Run the lfm3-metal chat on a supported Mac and time it on prompts from your own application.",
+   "tags": [
+    "on-device",
+    "inference",
+    "open models"
+   ],
+   "slug": "lfm3-dflash2-drafters",
+   "deck": "Draft trees sized to each chip push a 1.7B model past 1,300 tokens per second on an M5 Max.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Liquid AI released LFM3-1.7B-DFlash2 and LFM3-VL-2B-DFlash2, two draft models that speed up decoding for its LFM3 text and vision models. They are tuned for the 4-bit versions of LFM3, since that is how most people are likely to run them on edge devices, and were validated with the recommended sampling settings.",
+      "The drafters are available on Hugging Face. Liquid AI also released lfm3-metal, its inference engine for Apple silicon, which runs both models with DFlash2 on Mac and iPhone. For devices with less spare compute, such as Apple M4 chips, the collection includes a separate set of DSpark drafters."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "In speculative decoding, a small draft model guesses several upcoming tokens. The larger target model checks them in one pass and keeps the guesses up to the first one it disagrees with. DFlash drafts a whole block of tokens at once, and DFlash2 keeps several candidates for each position.",
+      "Liquid AI goes one step further and builds a tree from the most likely candidates, scoring each by the probability of its whole path. When the drafter is confident, the tree is one long path. When it is unsure, the tree branches into alternatives. The target model verifies the whole tree in a single forward pass, with each node attending only to the prompt and its own ancestors.",
+      "With greedy decoding, a drafted token is kept only if the target would have picked it. With sampling, a modified rejection sampling scheme keeps the output distribution identical to the target model alone.",
+      "Each drafter has 338.8M parameters and drafts the next 15 tokens in one pass. They were trained on rollouts from the BF16 models, but checkpoints were chosen by acceptance rate against the 4-bit model instead of by validation loss."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On an Apple M5 Max with a tree of 15, LFM3-1.7B generates 1,353 tokens per second, 3.4 times the 400 it reaches without a drafter. LFM3-VL-2B reaches 1,283, or 3.0 times its baseline of 426. Greedy decoding is faster still, at 1,596 tokens per second for text and 1,389 for vision.",
+      "On a Samsung Galaxy S26 Ultra with a tree of 34, LFM3-1.7B generates 178 tokens per second, 4.5 times its baseline of 40. The vision model reaches 195, or 3.8 times its baseline of 51. Every forward pass runs on the NPU, and the speeds were sustained on a warm phone."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The lfm3-metal engine needs a chip with Metal 4 Neural Accelerators, meaning M5 or A19 and newer. The drafters are recommended for recent edge chips with spare compute. The measurements use Liquid AI's own engine at batch size 1, and the tree size was tuned for each chip, so other hardware will need its own tuning."
+     ]
+    }
+   ],
+   "points": [
+    "Two new drafters cover LFM3-1.7B and LFM3-VL-2B",
+    "LFM3-1.7B runs 3.4x faster on an M5 Max and 4.5x faster on a Galaxy S26 Ultra",
+    "The sampling scheme keeps the target model's output distribution",
+    "Tree size is tuned to each chip's memory-to-compute ratio",
+    "DSpark drafters are offered for chips such as the Apple M4"
+   ],
+   "ideas": [
+    "Build a private offline assistant on an M5 Mac with lfm3-metal and measure response time with and without a drafter.",
+    "Prototype a local image question tool using the vision model and the /image command in the chat script.",
+    "If you train your own drafter, select checkpoints by acceptance rate against the quantized model you will deploy."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/644249b08443bce4c9890a0f/zL80fmYMJe1WkOzclSjco.gif",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "Self-managing agent teams beat orchestrators at no greater cost",
+   "summary": "Researchers introduce SMAT, a multi-agent setup in which every agent can change the team and its shared context. In their tests it beat independent runs in aggregate, as well as orchestrator-led and fixed-size decentralized teams, at no greater cost.",
+   "why": "It challenges the common default of one orchestrator directing all the workers in long-running agent tasks.",
+   "idea": "Give every agent in a small team tools to add, pause or retire members, then compare it with your orchestrator at equal cost.",
+   "tags": [
+    "paper",
+    "multi-agent",
+    "coding agents"
+   ],
+   "slug": "self-managing-agent-teams-smat",
+   "deck": "Letting every agent organize the team, and not just do the work, paid off on three benchmarks.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A paper from authors including Microsoft Research Asia introduces Self-Managing Agent Teams, or SMAT. The starting point is that most multi-agent systems share the work across a team but leave the organizing to a single mind. That can be a designer who fixes roles, team size or information flow in advance, or an orchestrator who decides for everyone.",
+      "The authors argue that this breaks down on long tasks. The right organization shifts as work progresses, in ways a designer cannot foresee and an orchestrator cannot follow. Without sound organization, agents duplicate each other's work, overwrite shared progress or spend their turns reading noise.",
+      "They also set a clear bar. At equal cost, many multi-agent systems fail to beat a single agent given more tokens, or parallel independent runs combined by voting or selection. A useful team should do better than independent agents for the same money."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "In SMAT, every member is also an organizer. Each agent holds equal authority to shape the team and can decide when members join, pause, resume and leave. Team size and structure can therefore change as the task unfolds.",
+      "Every member can also change what the team knows by curating the shared context to keep it current. The paper treats these as two halves of the same idea: managing team structure and managing team context.",
+      "The authors describe the effect as running in both directions. Members reorganize the team to fit the work, and they reshape the work to fit the team. The capacity to organize also grows with the team, because each new member can take part in organizing."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "SMAT was tested on ProgramBench, SWE-sweep and Terminal-Bench 4.1. It surpassed independent runs in aggregate, as well as orchestrator-led and fixed-size decentralized teams, at no greater cost. On ProgramBench it beat 32-agent teams by 8.9 points at 43% lower cost.",
+      "The team also asked SMAT to build an SMT solver from scratch. In three hours, with up to 147 active agents, the result outscored all five SMT-COMP 2026 track winners."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The advantage over independent runs is stated in aggregate, so it should not be read as a win on every single task. The authors list measuring collective intelligence and learning to organize as directions for future work. The code is promised at a public Microsoft GitHub repository, so independent replication depends on that release."
+     ]
+    }
+   ],
+   "points": [
+    "Every SMAT member can add, pause, resume or remove agents",
+    "Every member can also curate the shared context",
+    "It beat 32-agent teams on ProgramBench by 8.9 points at 43% lower cost",
+    "A SMAT-built SMT solver outscored five SMT-COMP 2026 track winners",
+    "The authors say the code will be released on GitHub"
+   ],
+   "ideas": [
+    "Benchmark your multi-agent system against independent parallel runs with the same total budget.",
+    "Add a shared notes file that any agent can edit and prune, then track how often stale entries cause repeated work.",
+    "Log every join, pause and leave decision in an agent team to see how its size follows the phases of a task."
+   ],
+   "source": "Paper",
+   "org": "Microsoft Research",
+   "url": "https://arxiv.org/abs/2612.34628",
+   "hf": "https://huggingface.co/papers/2612.34628",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.34628.png",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "CyberPlayground tests why agents miss vulnerabilities",
+   "summary": "CyberPlayground is a benchmark for agents that audit whole repositories, with 178 tasks and 501 synthesized vulnerabilities across 90 real open-source projects. The strongest of nine frontier models reached only 61.7% verified recall.",
+   "why": "It shows that an agent's clean audit is weak evidence of safety, because agents tend to stop before they have searched exhaustively.",
+   "idea": "Run the same audit several times on one repository and merge the verified findings instead of trusting a single pass.",
+   "tags": [
+    "paper",
+    "security",
+    "benchmarks"
+   ],
+   "slug": "cyberplayground-vulnerability-benchmark",
+   "deck": "A benchmark built on newly synthesized bugs finds that even the best model misses more than a third of them.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Tsinghua University and Nanyang Technological University introduced CyberPlayground, a benchmark for agents that look for vulnerabilities across entire code repositories.",
+      "The paper points to two problems with existing tests. Benchmarks based on known CVEs risk contamination, since models may have seen those bugs during pre-training. Existing synthetic collections often lack realism. Many benchmarks also score only the outcome, which shows which model finds more bugs but says little about why an agent finds some and misses others.",
+      "CyberPlayground is designed to answer that second question. It lets the researchers control factors such as where a bug sits, what pattern it follows and how it interacts with other bugs in the same project."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Instead of transplanting known CVEs, the benchmark synthesizes new vulnerabilities inside real projects. They range from local flaws to project-level flaws, where the agent has to connect clues scattered across the codebase. The authors then check validity and realism, including through differential validation, human review and a blind review of code provenance.",
+      "The evaluation varies several dimensions: project scale, bug complexity, the number of bugs, shared patterns between bugs, and shadowing, which tests whether agents look beyond their initial findings. The analysis separates coverage, meaning whether the agent reached the code containing the bug, from identification, meaning whether it recognized the flaw.",
+      "That split leads to useful observations. Reading volume does not scale with project size, although agents do direct their reading toward the attack surface. Subagents expand coverage at a steep cost, yet identification remains the bottleneck."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The benchmark contains 178 audit tasks and 501 synthesized vulnerabilities across 90 open-source projects. Nine frontier models were evaluated, and the strongest reached 61.7% verified recall. The authors describe the benchmark as unsaturated, meaning there is still clear room for improvement."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper reports that agents satisfice instead of auditing exhaustively, and that repeated runs find similar numbers of bugs but very different ones. Vulnerabilities without a crash signal are harder: coverage and identification are both lower on the web application suite, and identification falls sharply from local to project-level bugs. The authors also address dual-use concerns and withhold some artifacts, which may limit what outside teams can reproduce."
+     ]
+    }
+   ],
+   "points": [
+    "178 tasks and 501 synthesized vulnerabilities span 90 real projects",
+    "The best of nine frontier models reached 61.7% verified recall",
+    "Repeated runs find similar counts but very different bugs",
+    "Subagents raise coverage at steep cost, but identification is still the bottleneck",
+    "Web application bugs are harder for agents to find"
+   ],
+   "ideas": [
+    "Build an audit runner that launches several independent passes, removes duplicate findings and verifies each one.",
+    "Log which files an audit agent opened so you can tell unread code apart from code it read and misjudged.",
+    "Prompt your agent to keep searching after its first confirmed bug and measure how many more it finds."
+   ],
+   "source": "Paper",
+   "org": "Tsinghua University",
+   "url": "https://arxiv.org/abs/2612.18102",
+   "hf": "https://huggingface.co/papers/2612.18102",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.18102.png",
+   "published": "2026-12-11"
+  },
+  {
+   "title": "Ichnia keeps a checked research state for long investigations",
+   "summary": "Ichnia is a family of 35B-A3B agents for general and medical deep research, based on Qwen3.6-35B-A3B. The agents keep a structured record of answers, evidence and open questions, and check each update against tool outputs.",
+   "why": "A validated state that survives context compression is a practical pattern for any long-running agent that must cite its sources.",
+   "idea": "Replace free-form summaries in your agent with a structured state object and reject updates that cite no recorded tool output.",
+   "tags": [
+    "paper",
+    "deep research",
+    "agents"
+   ],
+   "slug": "ichnia-deep-research-agents",
+   "deck": "A compact agent family tracks evidence and open questions in a structured state instead of relying on loose summaries.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The Ichnia project team presented two compact agents for deep research: Ichnia-base for general questions and Ichnia-med for medicine. Both are based on Qwen3.6-35B-A3B. Deep research agents search repeatedly to answer factual questions or to combine evidence from many sources into a report.",
+      "Medicine adds a harder requirement. The agent must judge how strong and applicable the evidence is, and decide when new findings justify changing a recommendation. Updating a clinical guideline means determining whether new evidence supports retaining, revising or withdrawing what is already there.",
+      "The team says it will open-source Ichnia-base and release a subset of its training data."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Long investigations overflow a model's context, and compressing that context can lose important details. Ichnia handles this with a structured research state that records candidate answers, supporting and conflicting evidence, and open questions.",
+      "Before committing an update, the agent checks the proposed state for structural consistency and verifies that its evidence entries can be traced to recorded tool outputs. The validated state is then carried across context compression, so the agent can return to earlier conclusions with the evidence still attached.",
+      "Training combines supervised fine-tuning and reinforcement learning on multi-step research tasks. The team built multi-hop questions by linking clues across entities, verified each clue against its source, and kept only questions that required sustained search. Training trajectories were selected for answer correctness, evidence grounding and search efficiency. Ichnia-med also draws on curated medical literature and receives specialized training in evidence synthesis."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Ichnia-base led agents below 40B parameters across six general benchmarks. It scored 88.1% on BrowseComp and 63.5% on the text-only subset of Humanity's Last Exam with tools.",
+      "Ichnia-med scored 52.4 out of 100 on MedProbeBench, which covers guideline generation, and 20.8 out of 100 on GuideEvo-Bench, which covers guideline revision. It led compact agents on both and outperformed two of three larger open-weight models on each benchmark."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The medical scores show how much is left to do. A result of 20.8 out of 100 on guideline revision leads its size class but is far from solving the task. The leadership claims apply to agents below 40B parameters, not to all systems. The release plan covers Ichnia-base and part of the training data, and the authors frame it as support for further research on evidence synthesis and guideline updates."
+     ]
+    }
+   ],
+   "points": [
+    "Two agents share a Qwen3.6-35B-A3B base",
+    "A structured state tracks answers, evidence and open questions",
+    "Evidence entries must trace back to recorded tool outputs",
+    "Ichnia-base scored 88.1% on BrowseComp",
+    "Ichnia-med scored 20.8 out of 100 on guideline revision"
+   ],
+   "ideas": [
+    "Define a JSON schema for research state with fields for claims, supporting evidence, conflicting evidence and open questions.",
+    "Write a validator that rejects any agent claim whose source ID is missing from the tool call log.",
+    "Test your agent before and after context compression to see which facts and open questions it loses."
+   ],
+   "source": "Paper",
+   "org": "AQ",
+   "url": "https://arxiv.org/abs/2612.34550",
+   "hf": "https://huggingface.co/papers/2612.34550",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.34550.png",
+   "published": "2026-12-21"
+  }
+ ]
+}

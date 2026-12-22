@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-22",
+  "headline": "Anthropic pilots a 14-day speed limit on AI self-improvement",
+  "count": 8,
+  "image": "https://assets.claude.com/8071af690b0b53f9a4e61c0aedd036d206934608.jpg"
+ },
+ {
   "date": "2026-12-21",
   "headline": "Training terminal agents on tasks built from their own mistakes",
   "count": 3,
