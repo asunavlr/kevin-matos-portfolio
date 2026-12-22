@@ -328,6 +328,7 @@ export const SKILLS = {
 };
 
 export const SITES = [
+  { name: "Floricultura da Jô", what: "Florist · Goiânia · brand system and order-ahead shop", shot: "/kevin/shots/jo.jpg", url: "https://floricultura-da-jo.vercel.app" },
   { name: "Goiás Direto", what: "Economic news portal · MVP", shot: "/kevin/shots/goias.jpg", url: "https://goias-direto.vercel.app" },
   { name: "Avodah SAC", what: "Avodah Optical · customer service & CRM platform", shot: "/kevin/shots/sac-painel.jpg", url: "https://sac.avodahoptical.com.br" },
   { name: "Íntegra Marketing", what: "Marketing agency · brand site", shot: "/kevin/shots/integra.jpg", url: "https://integramarketingbrasil.com.br", case: "integra", ig: "https://www.instagram.com/integra.marketing" },
@@ -350,6 +351,7 @@ export const SITES = [
 ];
 
 export const MOTION = [
+  { name: "Floricultura da Jô · Reel", what: "29 s brand reel · 9:16 · the reason behind each design choice, from logo to order", video: "/kevin/video/motion-jo.mp4", poster: "/kevin/video/motion-jo.jpg" },
   { name: "Kevin Matos · Portfolio film", what: "16 s showreel · 1920×1080 · sites, systems, AI and motion, cut to the beat", video: "/kevin/video/motion-kevin.mp4", poster: "/kevin/video/motion-kevin.jpg", wide: true, featured: true },
   { name: "Comply · Portfolio film", what: "16 s studio promo · 1920×1080 · sites, landing pages, video and systems, cut to the beat", video: "/kevin/video/motion-comply.mp4", poster: "/kevin/video/motion-comply.jpg", wide: true, featured: true },
   { name: "Harmonia das Flores · Estudo Botânico", what: "15 s brand film · 1920×1080 · beat-synced, with sound design", video: "/kevin/video/motion-harmonia-estudo.mp4", poster: "/kevin/video/motion-harmonia-estudo.jpg", wide: true },
@@ -704,6 +706,7 @@ export const CERTS = [
 
 export const DESIGN = {
   boards: [
+    { name: "Floricultura da Jô", what: "Brand system · florist", img: "/kevin/design/board-jo.jpg", brief: "https://floricultura-da-jo.vercel.app/apresentacao.html" },
     { name: "grand.", what: "Brand system · part-time jobs, Dublin", img: "/kevin/design/board-grand.jpg" },
     { name: "Comply", what: "Brand system · studio", img: "/kevin/design/board-comply.jpg" },
     { name: "Harmonia das Flores", what: "Brand system · florist", img: "/kevin/design/board-harmonia.jpg" },

@@ -666,7 +666,7 @@ function MotionRow({ items }) {
 
 function Motion() {
   const by = (s) => MOTION.find((m) => m.name.startsWith(s));
-  const rows = [[by("Kevin"), by("Harmonia das Flores · Reel")], [by("Comply"), by("Harmonia das Flores · Estudo"), by("grand. · Free")], [by("grand. · Hire promo"), by("grand. · Hire reel")]];
+  const rows = [[by("Kevin"), by("Floricultura da Jô")], [by("Comply"), by("Harmonia das Flores · Estudo"), by("grand. · Free")], [by("grand. · Hire promo"), by("grand. · Hire reel"), by("Harmonia das Flores · Reel")]];
   return (
     <Section id="motion" eyebrow="Motion design · Edits" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Turn the sound on for the full effect.">
       <div className="flex flex-col gap-10">{rows.map((r, i) => <MotionRow key={i} items={r.filter(Boolean)} />)}</div>
@@ -681,10 +681,13 @@ function Design() {
     <Section id="design" eyebrow="Design" title="Brand systems and social." sub="Identity boards built from each brand's real colours, type and work, then campaigns that use them.">
       <div className="grid gap-5 sm:grid-cols-2">
         {DESIGN.boards.map((b) => (
-          <button key={b.name} onClick={() => setOpen(b.img)} className="group block border border-line/15 bg-card text-left">
-            <div className="overflow-hidden"><img src={b.img} alt={`${b.name} brand board`} loading="lazy" className="aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" /></div>
-            <div className="flex items-baseline justify-between gap-4 p-4"><b className="text-[15px]">{b.name}</b><span className="text-[13px] text-mute">{b.what}</span></div>
-          </button>
+          <div key={b.name} className={b.brief ? "sm:col-span-2" : ""}>
+            <button onClick={() => setOpen(b.img)} className="group block w-full border border-line/15 bg-card text-left">
+              <div className="overflow-hidden"><img src={b.img} alt={`${b.name} brand board`} loading="lazy" className="aspect-[3/2] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" /></div>
+              <div className="flex items-baseline justify-between gap-4 p-4"><b className="text-[15px]">{b.name}</b><span className="text-[13px] text-mute">{b.what}</span></div>
+            </button>
+            {b.brief && <a href={b.brief} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[14px] underline-offset-4 hover:underline">Open the animated briefing (in Portuguese) <Arrow /></a>}
+          </div>
         ))}
       </div>
       <p className="mt-12 mb-4 font-mono text-[12px] uppercase tracking-[.14em] text-mute">grand. · Instagram campaign</p>
