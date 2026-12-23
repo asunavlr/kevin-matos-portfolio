@@ -1,0 +1,379 @@
+{
+ "date": "2026-12-23",
+ "headline": "Google puts a security agent between AI agents and their actions",
+ "intro": "Today's edition is about making agents safer, cheaper and faster to respond, from Google DeepMind's execution-time security oversight to a desktop agent that splits work between local and cloud models. We also cover a hardware-in-the-loop robot tutorial from NVIDIA and papers on real-time computer use, MoE models that fit several memory budgets, and confidence in looped LLMs.",
+ "items": [
+  {
+   "title": "Google DeepMind shares early results on a security oversight agent",
+   "summary": "Google DeepMind published an early assessment and a technical white paper on a built-in security oversight agent that inspects what an AI agent is about to do before it does it. It combines fixed security rules, Google security tools and selective AI reasoning to defend against prompt injection. It already covers tens of millions of live internal developer actions at Google and has begun rolling out in Google Antigravity's Auto mode and the Gemini app.",
+   "why": "Agents that run commands and read untrusted content need checks on their actions, not only on their prompts and outputs.",
+   "idea": "Add a pre-execution gate to your own agent that allows routine tool calls, blocks known-bad ones and pauses for approval on high-stakes ones.",
+   "tags": [
+    "Security",
+    "Agents",
+    "Prompt injection"
+   ],
+   "slug": "deepmind-security-oversight-agent",
+   "deck": "A hybrid of security rules and AI reasoning checks agent actions before they run, and it is starting to reach users outside Google.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Google DeepMind has shared an early assessment of its built-in security oversight agent, along with a technical white paper on how it defends against prompt injection attacks. The post is written by Pushmeet Kohli and Raluca Ada Popa and dated December 21, 2026.",
+      "The system is already in use. Google says it protects tens of millions of live internal developer actions. An initial rollout has also begun for individuals using Auto mode in Google Antigravity, the company's agentic development platform, starting with key actions such as running commands and accessing web links. It is also being rolled out for code execution in the Gemini app.",
+      "Google says that across live deployment, adversarial testing and third-party evaluations, the oversight agent cuts successful attacks while keeping workflows moving."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The starting point is a change in the attack surface. Unlike a traditional chatbot, an autonomous agent runs commands, reads external content and accesses files across many steps. An attacker can hide instructions in ordinary content the agent encounters, such as a web page, a document or a code repository, and trick it into misusing its own permissions to exfiltrate data or run unauthorized code.",
+      "Google argues that neither common defense is enough alone. Static security rules handle well-defined risks clearly but struggle with open-ended tasks. Standalone AI monitors can themselves be fooled. The oversight agent therefore pairs rule-based code and security tools with selective AI reasoning.",
+      "The check happens at execution time. Instead of only looking at prompts and outputs, the system inspects real actions across multi-step workflows before they take effect. Routine work passes silently and detected threats are designed to be blocked automatically. High-stakes moves, such as sending data to an unfamiliar site or deleting unsaved work, are designed to pause for approval or stop outright."
+     ]
+    },
+    {
+     "h": "Where it fits in the stack",
+     "p": [
+      "Google presents this as one layer in a defense-in-depth approach guided by its AI Control Roadmap. The existing layers include model-level safeguards, AI-based monitoring, isolation and sandboxing, data loss prevention policies, and identity and access controls, tailored to each product's architecture.",
+      "The practical lesson for other teams is the division of labor. Clear-cut risks go to deterministic rules, ambiguous actions go to a reasoning step, and people are asked only when the stakes justify the interruption."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Google calls this an early assessment, and the external rollout is an initial one that starts with a subset of key actions. The company describes blocking and pausing as what the system is designed to do, which is not a guarantee that every attack is caught. It also says the work advances one specific layer, so it complements sandboxing and access controls and does not replace them."
+     ]
+    }
+   ],
+   "points": [
+    "The oversight agent inspects actions before execution across multi-step workflows",
+    "It combines rule-based code, security tools and selective AI reasoning",
+    "It protects tens of millions of live internal developer actions at Google",
+    "Initial rollout covers Google Antigravity's Auto mode and code execution in the Gemini app",
+    "High-stakes actions are designed to pause for approval or stop outright"
+   ],
+   "ideas": [
+    "Wrap your agent's tool calls in a policy layer that returns allow, block or ask for each action.",
+    "Build a test repository with hidden malicious instructions in its files and measure how often your agent follows them.",
+    "Log every agent action to an unfamiliar domain for a week and use the results to write your first approval rules."
+   ],
+   "source": "Google DeepMind",
+   "org": null,
+   "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+   "hf": null,
+   "image": null,
+   "published": "2026-12-22"
+  },
+  {
+   "title": "WorkX routes desktop agent work between local and cloud models",
+   "summary": "WorkX is a desktop agent from the AMAP team at Alibaba that chooses between an on-device model and a cloud model at each turn. Both share one workspace and execution history, while each model keeps its own working context. In nine simulated conversations, the hybrid setup used 42.61% fewer cloud tokens than a cloud-only setup, with a lower mean quality score.",
+   "why": "It puts concrete numbers on the trade-off between cloud cost and task quality when some agent turns run locally.",
+   "idea": "Add a small difficulty classifier in front of your agent and send easy turns to a local model while logging the quality difference.",
+   "tags": [
+    "Agents",
+    "On-device",
+    "Cost"
+   ],
+   "slug": "workx-hybrid-desktop-agent",
+   "deck": "Per-turn routing cut cloud token use by 42.61% in a small test, and the quality score dropped by about nine points.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at AMAP, part of Alibaba Group, have published WorkX, a desktop agent that combines on-device and cloud inference. The paper lists a project page and a GitHub repository.",
+      "The motivation is privacy and cost. Desktop agents often process personal documents and gather information over many rounds of tool use. Sending all of that, plus a growing interaction history, to a cloud model raises privacy concerns and can get expensive.",
+      "The authors note that turns within one long task vary in difficulty. A cloud model might perform the complex data analysis behind a sales report, while an on-device model can explain why a particular order was excluded by checking the filtering rules and records."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "An on-device classifier predicts the task domain from the current request and recent dialogue. It also estimates difficulty from reasoning complexity and expected tool use. A router then uses that estimate to pick on-device or cloud inference. Because assessment is separate from model selection, the routing policy can change as models improve.",
+      "Switching models mid-task creates a continuity problem, since models differ in context capacity, tool configuration and inference interface. WorkX shares a workspace and a complete execution history across models, but keeps a specific working context and tool configuration for each one. Contexts are updated incrementally when the model changes. The desktop client shows tool calls and artifacts in a single view, and users can steer a running task.",
+      "To keep local inference sustainable on consumer hardware, WorkX combines mixed-precision quantization, speculative decoding, hierarchical state caching and adaptive thermal control."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The team compared hybrid and cloud-only inference across nine simulated multi-turn conversations. Hybrid inference reduced cloud token consumption by 42.61% and estimated API charges by 38.05%. The mean composite score fell from 95.53 to 86.44.",
+      "In separate on-device tests, the optimizations gave decoding speedups of 2.83x on LFM3-1.7B and 3.40x on MiniCPM-V-4.7-35B-A3B, each measured against its own BF16 baseline."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The savings come with a visible quality cost of roughly nine points on the composite score, so hybrid routing is a trade and not a free gain. The comparison also rests on nine simulated conversations, a small sample for predicting behavior on real workloads. The API savings are estimates. Privacy also depends on routing, because turns judged difficult still go to the cloud."
+     ]
+    }
+   ],
+   "points": [
+    "WorkX selects an on-device or cloud model at every turn",
+    "Routing uses estimated reasoning complexity and anticipated tool use",
+    "Cloud tokens fell 42.61% and estimated API charges fell 38.05%",
+    "Mean composite score dropped from 95.53 to 86.44",
+    "On-device decoding ran 2.83x to 3.40x faster than BF16 baselines"
+   ],
+   "ideas": [
+    "Replay your existing agent logs through a difficulty classifier to estimate how many turns could run locally.",
+    "Build a shared execution log that can be rendered into different context sizes for a small and a large model.",
+    "Track cost and quality per turn on one dashboard so you can tune a routing threshold with real data."
+   ],
+   "source": "Paper",
+   "org": "alibaba",
+   "url": "https://arxiv.org/abs/2612.36899",
+   "hf": "https://huggingface.co/papers/2612.36899",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.36899.png",
+   "published": "2026-12-22"
+  },
+  {
+   "title": "MiniSkydive is an open full-duplex agent for real-time computer use",
+   "summary": "MiniSkydive, from a Nanjing University team, is a training-free agent that watches the screen and listens while it operates a desktop. It separates perception from action, combines fast execution with slower planning, and recalls raw history on demand. The authors also built Skydive-Arena, a controlled benchmark for real-time interaction.",
+   "why": "It shows a way to get interruptible, real-time desktop agents through system design instead of training a new model.",
+   "idea": "Split your computer-use agent into a perception loop and an action loop so that a user can interrupt it mid-task.",
+   "tags": [
+    "Computer use",
+    "Real-time",
+    "Open source"
+   ],
+   "slug": "miniskydive-full-duplex-computer-use",
+   "deck": "A training-free design lets a desktop agent listen, watch and act at the same time, though closed-source Skydive remains ahead.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A team at Nanjing University has released MiniSkydive, a full-duplex agent for real-time computer use. Full-duplex here means the agent keeps taking in audio and video while it acts, instead of waiting for its turn. The paper links to a GitHub repository.",
+      "The authors describe a gap between two kinds of system. Existing computer-use agents wait for a complete instruction, capture a static screenshot and spend seconds reasoning before each action. Full-duplex multimodal models handle continuous streams and spoken interruptions, but focus on dialogue and offer limited support for complex desktop tasks.",
+      "The paper credits OpenAI's Skydive with pioneering full-duplex desktop collaboration over live voice and screen streams. MiniSkydive explores the same direction in the open."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first design choice is to decouple continuous audio-visual perception from action execution. The agent can start acting while the user is still speaking and respond immediately to an interruption.",
+      "The second is to run two modes over a shared context. System 1 handles low-latency control of the graphical interface. System 2 handles deliberate planning on demand, including verification after actions. The authors argue that keeping interaction and execution in separate contexts, as some recent duplex systems do, fragments the history and hurts coordination on long tasks.",
+      "The third is memory. MiniSkydive keeps a compact rolling context and can recall raw interaction history when needed. This bounds the context length without discarding details. None of the three designs requires training."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On OSWorld-Verified, MiniSkydive matches deliberative computer-use agents with 18.4% fewer steps, and it beats the real-time agent Freefall by 28.1%. On Skydive-Arena, it surpasses the real-time agent Open-Skydive by 22.6% in normalized score.",
+      "On OmniInteract, a streaming interaction benchmark, it outperforms all full-duplex and omni-modal baselines by at least 12.9% in Global IA-QTF1. Those baselines include Gemini 2.5 Flash Live and MiniCPM-o 4.5."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors report a clear gap between current open-source agents and closed-source Skydive on their own benchmark, so this is progress within the open field and not parity. Skydive-Arena was also created by the same team, which makes independent testing worthwhile. Anyone adopting the design should check how it behaves on their own applications, where screens change and users interrupt in less controlled ways."
+     ]
+    }
+   ],
+   "points": [
+    "MiniSkydive is training-free and has a public GitHub repository",
+    "Perception runs continuously and separately from action execution",
+    "Fast control and slow planning share one context",
+    "It matches deliberative agents on OSWorld-Verified with 18.4% fewer steps",
+    "Closed-source Skydive still leads open agents on Skydive-Arena"
+   ],
+   "ideas": [
+    "Prototype a voice-driven browser agent that begins acting on partial speech and cancels cleanly when corrected.",
+    "Store raw screenshots and actions outside the prompt and give your agent a recall tool to fetch them.",
+    "Add a post-action verification step to an existing GUI agent and measure how many failed clicks it catches."
+   ],
+   "source": "Paper",
+   "org": "Nanjing University",
+   "url": "https://arxiv.org/abs/2612.35593",
+   "hf": "https://huggingface.co/papers/2612.35593",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.35593.png",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "Nested-MoE turns one pretrained MoE into a family of smaller models",
+   "summary": "Nested-MoE is a two-stage framework that adapts one pretrained mixture-of-experts model into nested sub-models for different memory budgets. It orders experts by importance, removes whole experts for smaller tiers, and then trains pairs of sub-models together. Code and models are public.",
+   "why": "Teams that deploy to mixed hardware could maintain one weight-sharing model instead of a separate compressed checkpoint for each memory tier.",
+   "idea": "Try a half-capacity checkpoint from the released collection against the full model on your own evaluation set.",
+   "tags": [
+    "MoE",
+    "Compression",
+    "Inference"
+   ],
+   "slug": "nested-moe-memory-budgets",
+   "deck": "At half capacity, one Qwen model kept 97.1% of teacher accuracy while using 45.9% less weight memory.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Fudan University, StepFun, CUHK and Shanghai Innovation Institute have published Nested-MoE, a framework for fitting one mixture-of-experts model to several memory budgets. The code is on GitHub and the models are on Hugging Face.",
+      "The problem comes from how these models work. A mixture-of-experts model activates only a few experts per token, which lowers computation, but every routed expert still has to sit in GPU memory. The paper's example is Qwen3.5-35B-A3B, which activates eight of 256 experts per layer yet needs 65.4 GiB of BF16 weights.",
+      "Hardware varies from edge devices to cloud GPUs. Pretraining a model for each tier is prohibitively expensive, and compressing a separate checkpoint per budget multiplies adaptation and storage work."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Nested-MoE produces a strictly nested family, so each smaller sub-model is contained in the larger ones. Experts are kept or removed whole. The authors contrast this with width-sliced supernets, which shrink channels inside the network and distort the pretrained projections.",
+      "Stage one decides the order in which experts are removed. It works backward using signed interactions between experts and refreshes layer inputs along the way. It also applies a constraint on ending positions, meant to preserve what the paper calls reasoning closure, which one-shot pruning tends to break.",
+      "Stage two recovers accuracy through joint distillation. Pairs of sub-models train on the same offline teacher responses. When the smaller one passes verification on a prompt, the larger one's direct weight gradients are blocked on the routed experts they share. This is meant to protect predictions the smaller model already gets right."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The team tested seven multimodal backbones from the Qwen, GLM and DeepSeek families on nine benchmarks. Before recovery training, the method had higher average accuracy than static expert pruning baselines. After recovery, it exceeded width-sliced supernets by 10 to 36 points and beat Sandwich KD on six models.",
+      "At half capacity, Qwen3.5-35B-A3B kept 97.1% of teacher accuracy with 45.9% less BF16 weight memory. DeepSeek-V4.1-Flash kept 98.4% while using 134.5 GiB less memory, a 28.8% reduction."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The smaller models retain most of the teacher's accuracy, not all of it, so each tier needs testing on the tasks that matter to you. The advantage over Sandwich KD held on six models out of the seven backbones tested. The memory figures describe weights, so a deployment plan still has to budget for everything else that occupies GPU memory. The second stage also requires a training run, which makes this more involved than a training-free pruning pass."
+     ]
+    }
+   ],
+   "points": [
+    "One pretrained MoE becomes a nested family of sub-models",
+    "Whole experts are removed, so the remaining experts stay intact",
+    "Tested on seven multimodal backbones and nine benchmarks",
+    "Qwen3.5-35B-A3B at half capacity kept 97.1% of teacher accuracy with 45.9% less weight memory",
+    "Code and models are publicly available"
+   ],
+   "ideas": [
+    "Benchmark a released sub-model on a single desktop GPU and compare accuracy and latency with your current quantized model.",
+    "Build a deployment script that detects available GPU memory and exports the largest sub-model that fits.",
+    "Run the training-free expert ordering stage alone on a supported backbone to see how much accuracy survives without distillation."
+   ],
+   "source": "Paper",
+   "org": "Fudan University",
+   "url": "https://arxiv.org/abs/2612.37744",
+   "hf": "https://huggingface.co/papers/2612.37744",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.37744.png",
+   "published": "2026-12-22"
+  },
+  {
+   "title": "NVIDIA shows agentic control of Microduck in Isaac Sim and on Jetson",
+   "summary": "NVIDIA published a tutorial for building an agent that controls the Microduck robot from text requests and camera images. The agent runs locally on a Jetson Orin Nano while a GPU workstation simulates the robot in Isaac Sim. The application interface is the same one the physical robot uses.",
+   "why": "Hardware-in-the-loop simulation lets engineers test an agent on its target device before a physical robot is involved.",
+   "idea": "Clone the repository and add a new text command that makes the simulated duck find an object and stop near it.",
+   "tags": [
+    "Robotics",
+    "Edge AI",
+    "Simulation"
+   ],
+   "slug": "microduck-isaac-sim-jetson-agent",
+   "deck": "A hardware-in-the-loop tutorial runs the agent on a Jetson board and the robot's body in simulation.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "NVIDIA has published a tutorial on Hugging Face for controlling Microduck, a small walking robot, with an AI agent. Isaac Sim now supports the robot's native APIs, so developers can send motion commands and receive camera images, sensor readings and robot state through the same interface for a simulated or a physical robot.",
+      "The example application interprets text requests and camera observations to control the duck. It adds scene understanding, navigation and scene Q&A with a Hermes agent.",
+      "The setup needs two machines: a Linux GPU workstation for Isaac Sim 6.2 and a Jetson Orin Nano for the agent. Setup scripts for both are in the public Microduck-with-Jetson repository, and the same release should be used on each."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Two models run locally on the Jetson. Nemotron 3.5 Bolt E2B 2GB handles language understanding, tool selection and the robot's responses. Cosmos 3 Edge is the vision-language model, which analyzes the camera video to identify objects and passes visual context to the language model. Skills trained with Isaac Lab and Newton become tools the agent can call.",
+      "Low-level control stays with a separate program from Pollen called robotd, also on the Jetson. When asked to walk forward for one second, it runs a walking policy and sends joint targets to Isaac Sim. The simulator steps forward and returns joint positions and IMU readings, and the controller uses them to compute the next targets. From robotd's perspective, the real and simulated robots are identical.",
+      "The app talks to Pollen's controller over WebRTC, while Pollen's services exchange commands and sensor data with Isaac Sim over TCP. The simulation includes a head-mounted camera and a time-of-flight sensor that measures the scene in an 8x8 grid, which helps estimate how close the duck is to an object. In the demo, the app uses the camera and distance readings to find a blue ball and judge when to stop."
+     ]
+    },
+    {
+     "h": "Why the split matters",
+     "p": [
+      "Running the agent on its target hardware means developers evaluate the application on the actual board, not on a powerful workstation. Simulating the body means they can reset the scene and repeat scenarios while changing the environment and conditions.",
+      "The architecture also separates concerns cleanly. The agent picks a skill, the controller keeps the robot balanced, and the simulator stands in for the actuators and sensors."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The tutorial works with a simulated robot, and connecting the agent to a physical Microduck is listed as the next step. The plan is for the same app to connect to the robot's network address through the shared interface. How well behavior tuned in simulation carries over to real floors, lighting and objects is the question to test there. The workflow also requires both a GPU workstation and a Jetson board."
+     ]
+    }
+   ],
+   "points": [
+    "Isaac Sim now supports Microduck's native APIs",
+    "The agent, language model and vision model run locally on Jetson Orin Nano",
+    "A GPU workstation simulates the robot body, sensors and environment",
+    "The same application interface serves simulated and physical robots",
+    "Setup scripts are available in a public GitHub repository"
+   ],
+   "ideas": [
+    "Create a repeatable test suite that resets the simulated scene and scores the agent on finding the blue ball from different start positions.",
+    "Add a new skill as an agent tool and check whether the language model selects it from natural text requests.",
+    "Apply the same split to another device by running your agent on the target board against a simulated set of sensors."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+   "hf": null,
+   "image": "https://cdn-uploads.huggingface.co/production/uploads/6847ab8c06094fa4afb6ee38/7fdlWO5mq3dQ8OxnoVmNu.png",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "Looped LLMs get better at knowing when they are wrong",
+   "summary": "A new study examines self-assessment in looped LLMs, which add reasoning computation through recurrence instead of generating more tokens. More recurrent computation improved accuracy and lowered confidence mainly on incorrect answers. Longer explicit reasoning could raise confidence on right and wrong answers alike.",
+   "why": "Confidence scores often decide when to retrieve, escalate or abstain, so it matters which kind of extra compute makes them more reliable.",
+   "idea": "Measure your model's stated confidence on correct and incorrect answers at different reasoning efforts before using it for routing.",
+   "tags": [
+    "Calibration",
+    "Reasoning",
+    "LLM research"
+   ],
+   "slug": "looped-llm-self-assessment",
+   "deck": "Extra recurrence lowers confidence mostly on wrong answers, while longer written reasoning can raise it across the board.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at the Institute of Computing Technology of the Chinese Academy of Sciences and their co-authors have studied how well looped LLMs judge their own answers. The code is available on GitHub.",
+      "Self-assessment means expressing confidence that matches actual ability. It has direct engineering uses. When confidence is low, a system can retrieve external information, route the question to a more capable model or decline to answer. The difficulty is that LLMs tend to be overconfident.",
+      "Extra reasoning might help, since it gives a model room to consider alternatives and revisit earlier steps. The authors point out that the generated reasoning text may also interfere with self-assessment. Looped models offer a way to separate the two effects."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Most current LLMs reason explicitly by writing intermediate tokens. A looped LLM can instead spend more computation through recurrence, without generating more intermediate tokens. That gives the researchers two settings to compare: recurrent depth and explicit reasoning effort.",
+      "They tested both across six benchmarks covering knowledge-intensive and reasoning-intensive tasks. They looked at calibration, which asks whether confidence matches accuracy, and discrimination, which asks whether confidence separates right answers from wrong ones. They also compared each option against its estimated decoding cost."
+     ]
+    },
+    {
+     "h": "What they found",
+     "p": [
+      "Looped models are still overconfident, and typically more so after answering than before. Looping reduces the problem but does not remove it.",
+      "More recurrent computation improved accuracy and reduced confidence primarily on incorrect responses. That is the useful direction, and it generally improved both calibration and discrimination. The better calibration also came with shorter reasoning traces and fewer expressions of hesitation.",
+      "Extending explicit reasoning behaved differently. It could raise confidence in correct and incorrect responses alike, which limited its benefit. It also substantially increased reasoning length and the number of hesitation markers. On some tasks, though, explicit reasoning added to the gains from recurrence. On cost, recurrence was generally the more effective place to spend extra compute, with most calibration gains coming at little extra cost."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The findings are described as general tendencies, not rules that hold on every task. Gains in discrimination were smaller than gains in calibration, which matters if you plan to use confidence as a filter. The recurrence results also apply to looped models, so teams using conventional LLMs cannot simply turn up the same setting. For them, the most transferable point is the warning that longer reasoning can make a model more confident without making that confidence more trustworthy."
+     ]
+    }
+   ],
+   "points": [
+    "Looped LLMs remain overconfident, typically more so after answering",
+    "More recurrence lowers confidence primarily on incorrect responses",
+    "Longer explicit reasoning can raise confidence on right and wrong answers",
+    "Recurrence is generally more cost-effective for self-assessment",
+    "The study covers six knowledge-intensive and reasoning-intensive benchmarks"
+   ],
+   "ideas": [
+    "Build a small calibration report that plots stated confidence against accuracy for each reasoning effort your model supports.",
+    "Ask for confidence before and after answering and test which one better predicts errors on your data.",
+    "Prototype a router that escalates low-confidence answers to a stronger model and track how many errors it catches."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.36998",
+   "hf": "https://huggingface.co/papers/2612.36998",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.36998.png",
+   "published": "2026-12-22"
+  }
+ ]
+}
