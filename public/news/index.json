@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-24",
+  "headline": "OpenAI requires safety cases before inference research jobs can run",
+  "count": 7,
+  "image": "https://images.ctfassets.net/kftzwdyauwt9/7v0moGx7kByo8Yp7Huwmbm/37b1e951d2900a2f4ee865d0e97c2325/openai-safety-cases-update-social.png?w=1600&h=900&fit=fill"
+ },
+ {
   "date": "2026-12-23",
   "headline": "Google puts a security agent between AI agents and their actions",
   "count": 6,
