@@ -1,0 +1,389 @@
+{
+ "date": "2026-12-25",
+ "headline": "Best AI agent passes only 26% of tests when rebuilding websites",
+ "intro": "Today's edition looks at where agents and long-context models break: a benchmark that asks agents to rebuild full websites, and a fix for hybrid models that fall into repetition loops when their cache is trimmed. We also cover two papers on self-improving agent systems, a world model with flexible camera control, and OpenAI's new Toronto office.",
+ "items": [
+  {
+   "title": "WebsiteBench: agents struggle to rebuild websites from browser exploration",
+   "summary": "WebsiteBench gives an agent 16 hours to explore a reference website in a browser and build an offline replica without seeing the source code. It covers 70 full-stack websites and 46,916 hidden tests. Across eight frontier models, overall pass rates range from 7.3% to 26.1%.",
+   "why": "It separates copying how a page looks from reproducing how an application behaves, and shows that agents are far weaker at the second.",
+   "idea": "Build a checker that replays multi-step workflows against an agent's app, restarts the server, and confirms the state survived.",
+   "tags": [
+    "agents",
+    "benchmarks",
+    "web"
+   ],
+   "slug": "websitebench-agents-rebuild-websites",
+   "deck": "Agents can recover individual pages, but most of the stateful logic behind them goes missing.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers have introduced WebsiteBench, a benchmark that asks a simple question: can an AI agent rebuild a website just by using it? The benchmark contains 70 full-stack websites, built and reviewed by experts. The agent's job is to produce an offline replica that matches the original in both appearance and behavior.",
+      "The short answer is that current agents get part of the way. Across eight frontier models, overall test pass rates run from 7.3% to 26.1%. The best performer, Claude Opus 5.5, does well on individual page responses and much worse on interactive workflows.",
+      "That gap is the main finding. The authors report that models recover isolated routes far better than the underlying website logic, and that model rankings hold across websites."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "In each task, the agent has 16 hours to explore a reference website through a browser and build its copy. It can go back to the reference site at any point during development, so it can check details as it works. It never gets access to the source code, which means any hidden rule has to be inferred from behavior.",
+      "The replica is then scored with hidden tests. These cover four areas: page responses, visual fidelity, multi-step interactions, and whether state persists across restarts. The last two are what distinguish a working application from a set of matching pages.",
+      "The team also analyzed agent trajectories to see why reconstructions fail. They describe three failure modes: agents explore too little, they fail to implement behavior they have already observed, and they stop early even though substantial time remains. The paper links early stopping to a lack of stateful verification."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The test suite has 46,916 hidden tests across the 70 sites. Claude Opus 5.5 passes 71.2% of the tests for individual page responses, but only 21.8% of the tests for interactive workflows. Agents fail to reproduce 89.7% of the stateful workflows they explore on the reference websites, so seeing a workflow in action rarely leads to a working version of it.",
+      "A separate experiment on 18 websites tested whether better exploration would fix the problem. Giving Grok 4.6 human exploration traces raised its mean per-site score from 2.8% to 9.8%. That is a clear improvement, but the score stays low. The authors also find that spending more compute at test time brings steep diminishing returns on hidden logic."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The human trace experiment covers one model and 18 of the 70 websites, so it is a narrower result than the main benchmark. It does suggest that exploration is only half of the problem. The authors conclude that both discovering how a website works and turning that understanding into working code remain significant challenges. How to get agents to use their remaining time to verify state, instead of stopping early, is an open question for anyone building coding agents."
+     ]
+    }
+   ],
+   "points": [
+    "70 expert-built full-stack websites and 46,916 hidden tests",
+    "Overall pass rates range from 7.3% to 26.1% across eight frontier models",
+    "Claude Opus 5.5 leads, with 71.2% on page responses and 21.8% on interactive workflows",
+    "Agents fail to reproduce 89.7% of the stateful workflows they explore",
+    "Human exploration traces lift Grok 4.6 from 2.8% to 9.8% on 18 websites"
+   ],
+   "ideas": [
+    "Add a stop gate to your coding agent that blocks completion until every observed workflow has a passing end-to-end test.",
+    "Record human browser sessions as structured traces and feed them to an agent as a specification for a rebuild or migration.",
+    "Have an agent keep a list of observed behaviors and mark each one as implemented, tested, or missing."
+   ],
+   "source": "Paper",
+   "org": "Natural and Artificial Intelligence Lab",
+   "url": "https://arxiv.org/abs/2612.39766",
+   "hf": "https://huggingface.co/papers/2612.39766",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.39766.png",
+   "published": "2026-12-23"
+  },
+  {
+   "title": "ReSink fixes repetition loops in hybrid LLMs after KV cache eviction",
+   "summary": "Hybrid models that mix linear recurrence with attention can fall into repetition loops when old KV entries are evicted but the recurrent state is kept. The paper traces this to a lost attention sink at the eviction boundary. ReSink restores it by evaluating only the boundary token from a zero linear state.",
+   "why": "Evicting KV entries is a common way to bound serving memory, and this explains why it can break hybrid models while leaving pure-attention models stable.",
+   "idea": "Run a long-context generation test on a hybrid model with KV eviction turned on, and measure how often the output starts repeating.",
+   "tags": [
+    "inference",
+    "long context",
+    "LLM serving"
+   ],
+   "slug": "resink-hybrid-llm-attention-sinks",
+   "deck": "A training-free rule changes how one token is processed and keeps hybrid models stable up to 1M tokens.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Many recent long-context models are hybrids. They pair state-space or linear-attention layers, such as Mamba-2, Gated DeltaNet or Kimi Delta Attention, with full softmax attention at a ratio of roughly 3 to 1. The recurrent layers compress history into a constant-size state, while the attention layers keep a KV cache that grows with context length.",
+      "To keep memory bounded, a serving system can evict old KV entries and hold on to the compact recurrent state. The authors show that this breaks generation. Hybrid models fall into repetition loops and produce broken structured outputs, while pure-attention controls under the same cut stay stable.",
+      "The paper explains the cause and proposes ReSink, a rule that needs no training and integrates into unmodified vLLM and SGLang."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The diagnosis centers on attention sinks. When a hybrid model starts from a zero linear state, its upstream layers map the first token to nearly the same representation, whatever the word is. That representation has a shared sink key and a non-zero sink value. If short-convolution or recurrent state is carried across the point where the cache was cut, this trigger disappears and the boundary sink is stripped across layers.",
+      "This also explains why some existing remedies fall short. Zero-value virtual sinks work on pure Transformers, but downstream recurrent layers in a hybrid depend on the sink value being non-zero, so the state still drifts. Pinning the first token reserves permanent KV slots and still loses accuracy to long-range RoPE decay.",
+      "ReSink separates the two concerns. It evaluates only the boundary token from a zero linear state, which recreates the sink, and passes the real prefix state to all subsequent tokens. It uses no extra KV slots and no special tokens."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In these architectures, attention makes up about 25% of the layers but accounts for over 90% of long-context cache memory, which is why eviction is attractive. The analysis covers 18 hybrid checkpoints across nine model families.",
+      "ReSink adds under 0.7% latency overhead. The authors test it across seven KV eviction policies, three sparse routers, long-video question answering and eviction in the middle of chain-of-thought reasoning. They report that it consistently outperforms prior sink remedies, with stable perplexity and loop-free generation up to 1M tokens."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The problem and the fix are specific to hybrid models that carry recurrent state across an eviction boundary. Pure-attention controls did not show the failure. The authors report a substantial improvement in valid goodput with vLLM and SGLang, so the practical question for a serving team is how large that gain is on its own models, eviction policy and traffic."
+     ]
+    }
+   ],
+   "points": [
+    "Evicting KV entries while keeping recurrent state causes repetition loops in hybrid models",
+    "The cause is a boundary attention sink that no longer forms when state is carried over",
+    "ReSink evaluates only the boundary token from a zero linear state",
+    "It needs no training, no extra KV slots and no special tokens, and adds under 0.7% latency",
+    "Generation stays loop-free up to 1M tokens in the authors' tests"
+   ],
+   "ideas": [
+    "Add a repetition-loop detector to your inference monitoring and break the results down by eviction policy.",
+    "Prototype the boundary-token rule in a small hybrid model and compare perplexity before and after an eviction.",
+    "Write a regression test that checks whether structured outputs such as JSON stay valid after the KV cache is trimmed."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.32186",
+   "hf": "https://huggingface.co/papers/2612.32186",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.32186.png",
+   "published": "2026-12-19"
+  },
+  {
+   "title": "Multivac-RSI: one platform for self-improving agents across many environments",
+   "summary": "Multivac-RSI is a platform for recursive self-improvement from Shanghai AI Laboratory. It pairs a Unified Loop, which composes and rewrites improvement algorithms, with a Unified Gate, which controls access to devices and evaluators. It can target code, harnesses, model weights or the search algorithm itself.",
+   "why": "The split between improvement logic and controlled environment access is a useful pattern for anyone letting agents run experiments on real systems.",
+   "idea": "Build a small observe, change, experiment loop for one prompt or script, with all execution going through a single gate that enforces a budget.",
+   "tags": [
+    "agents",
+    "self-improvement",
+    "research"
+   ],
+   "slug": "multivac-rsi-unified-loop-gate",
+   "deck": "The design separates how an agent improves something from what it is allowed to touch while doing so.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers led by Shanghai AI Laboratory have presented Multivac-RSI, a platform for general recursive self-improvement. The term describes a system that revises its own improvement process: it turns experimental outcomes into feedback, and uses that feedback to get better both at the task and at improving itself.",
+      "The authors argue that most existing systems are built for narrow scenarios, such as language model post-training or code generation. They also say recent platforms solve only part of the problem. In their comparison, RSIHub composes search operators without unified access to external environments, while RSIGym offers budgeted runtime services without programmable algorithm revision.",
+      "Multivac-RSI aims to combine both sides, so that agents can improve arbitrary objects toward different objectives."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first half is the Unified Loop. Each round has three stages, Observe, Change and Experiment, separated by three programmable transitions. A search procedure can register on a single position or on a consecutive span, so the loop accepts fine-grained operators, larger workflows and free agents.",
+      "Loops can also nest. An entire child loop can register as one operation inside a parent loop. This lets an upper layer supervise a lower one and rewrite its schedule and operator code while it runs, with versioned records of the changes. It is also how agents get to work on their own improvement methods.",
+      "The second half is the Unified Gate, which mediates all external interactions. Behind that single boundary, agents reach compute, interactive digital or simulated environments, and laboratory instruments. The gate supports managed batch requests and time-bounded runtime leases. It enforces access permissions and resource budgets, and keeps reserved test splits isolated. Evaluators plug into the same interface, and can be anything from a fixed benchmark to another Multivac-RSI run acting as an evolving evaluator."
+     ]
+    },
+    {
+     "h": "What was tested",
+     "p": [
+      "The platform was validated on text, image, video and audio, and on a range of devices: CPUs, GPUs, KVM desktops, containers and 3D simulators. Experiments span scientific discovery, computer use, embodied manipulation and network optimization.",
+      "On AISLE scientific discovery tasks, an upper layer revises both standalone and library search algorithms online. The authors say the experiments show live self-adjustment of evolutionary algorithms and integration of diverse scenarios. The report also covers self-improvement through both harness and weight updates."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper includes a cross-domain diagnosis of agent stalls and a runtime breakdown of efficiency bottlenecks, which signals that both matter in practice. An evaluator that evolves alongside the system it scores also raises a question for engineers: how to confirm that a rising score reflects real progress. Keeping reserved test splits strictly isolated, as the gate does, is one safeguard to copy."
+     ]
+    }
+   ],
+   "points": [
+    "The Unified Loop runs Observe, Change and Experiment stages with programmable transitions",
+    "A whole child loop can run as one operation inside a parent loop",
+    "The Unified Gate enforces permissions and budgets, and isolates reserved test splits",
+    "Agents can improve code, harnesses, model weights or the search algorithm itself",
+    "Tested on CPUs, GPUs, KVM desktops, containers and 3D simulators"
+   ],
+   "ideas": [
+    "Put a gate service in front of your agent's tools that issues time-limited leases and tracks spend per run.",
+    "Version every change an agent makes to its own prompts or harness so you can compare runs and roll back.",
+    "Hold out a test split that the agent cannot read, and use it only to confirm gains seen on the visible split."
+   ],
+   "source": "Paper",
+   "org": "Shanghai AI Laboratory",
+   "url": "https://arxiv.org/abs/2612.39353",
+   "hf": "https://huggingface.co/papers/2612.39353",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.39353.png",
+   "published": "2026-12-23"
+  },
+  {
+   "title": "Organizational AGI: treating agent teams as lasting organizations",
+   "summary": "This paper argues that the target of general intelligence should shift from a single model to a persistent organization of agents that can adapt its own structure. It defines five organizational work levels, a two-axis maturity framework and a four-module reference architecture. It also analyzes 210 agent architectures and benchmarks.",
+   "why": "It names the practical reasons multi-agent pipelines fail on long projects: scattered state, frozen roles, unchecked edits and lessons that never leave a prompt.",
+   "idea": "Move your agents' working agreements out of individual prompts and into a shared, versioned rules file that every agent loads.",
+   "tags": [
+    "multi-agent",
+    "architecture",
+    "research"
+   ],
+   "slug": "organizational-agi-agent-organizations",
+   "deck": "A framework for agent teams whose memory, roles and rules outlive any single agent.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A new paper formulates what it calls Organizational AGI. The starting point is an observation about people: major breakthroughs come from lasting organizations with clear roles, shared memory and operating rules that outlive any one member. The authors contrast this with AI research, which mostly concentrates capability inside single models or wires prompted agents into temporary pipelines.",
+      "They propose shifting the target of general intelligence to a persistent, self-evolving agent organization. Such an organization would adapt its roles, communication structure, shared memory and collaboration rules, all under strict safety controls."
+     ]
+    },
+    {
+     "h": "Why fixed pipelines break",
+     "p": [
+      "The paper gives three practical reasons why static multi-agent pipelines fail on long-running projects. First, project state is scattered across temporary chat histories that drift or vanish between sessions. Second, roles and communication paths are frozen before execution starts, while unchecked edits by one agent quietly corrupt code, files or databases that others rely on.",
+      "Third, lessons from past mistakes stay inside temporary prompts and never become shared rules. As a result, replacing even one agent erases teamwork habits that were never written down. Engineers who have run agent pipelines for more than a few sessions may recognize all three."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The framework has several parts. Five organizational work levels are formalized, along with a maturity model that has two separate axes: organizational autonomy and operational assurance. Splitting them makes it possible to say that a system is highly autonomous but poorly assured, or the reverse.",
+      "The reference architecture has four modules. Collective cognition covers task planning, hierarchical memory and error recovery. Environment execution covers code, tools, browsers, desktops and enterprise software. Organization coordination handles role assignment, communication topologies, structured handoffs and reusable collaboration rules. Safety governance covers role permissions, action verification gateways and human oversight.",
+      "Finally, a cost-benefit objective governs self-evolution. A structural change has to earn back the communication and human review overhead it creates, which discourages reorganizing for its own sake."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors run a quantitative cross-system analysis over 210 agent architectures and benchmarks. They find that three practices already help agent teams outperform fixed pipelines: adapting communication structures, updating coordination code from past runs, and storing shared collaboration rules. These also help teams maintain performance when individual agents are replaced."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors are direct about the gap that remains. They point to sharp accuracy drops on complex enterprise tasks and in multi-year business simulations, and call reliable long-lived agent organizations a major open challenge. Their future directions include long-horizon state persistence, safe structural self-modification, cost-effective organization design and standardized benchmarks."
+     ]
+    }
+   ],
+   "points": [
+    "Shifts the target from a single model to a persistent agent organization",
+    "Defines five work levels and a maturity model that separates autonomy from assurance",
+    "The reference architecture covers cognition, execution, coordination and safety governance",
+    "Analysis spans 210 agent architectures and benchmarks",
+    "Accuracy still drops sharply on complex enterprise tasks and multi-year simulations"
+   ],
+   "ideas": [
+    "Swap one agent in your pipeline for a different model and measure how much performance drops, as a test of how much knowledge is actually shared.",
+    "Add a verification gateway that reviews any agent write to shared files or databases before it lands.",
+    "Replace free-form chat handoffs between agents with a structured schema for goal, state, open issues and next step."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.31967",
+   "hf": "https://huggingface.co/papers/2612.31967",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.31967.png",
+   "published": "2026-12-24"
+  },
+  {
+   "title": "WorldVerse: a video-diffusion world model with flexible camera views",
+   "summary": "WorldVerse is a video-diffusion world model that generates views of a 3D world at specified camera poses. It handles separate views, continuous trajectories and mixed layouts in one pass. A 4-step autoregressive variant supports streaming, long-horizon exploration.",
+   "why": "One model can cover tasks that usually organize views differently, including novel view synthesis, 3D Gaussian Splatting enhancement and open-ended exploration.",
+   "idea": "Prototype a viewer where a user uploads one image, draws several camera routes, and compares how consistent the scene stays when routes cross.",
+   "tags": [
+    "world models",
+    "3D",
+    "diffusion"
+   ],
+   "slug": "worldverse-flexible-view-world-model",
+   "deck": "By ordering views by camera pose instead of frame index, the model keeps scenes consistent across routes and revisits.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from the Institute of Automation at the Chinese Academy of Sciences and Tencent Hunyuan have introduced WorldVerse, a generative world model. Its goal is to turn limited visual observations into a coherent 3D world that users and agents can move through.",
+      "The paper starts from a split in existing methods. View-based models generate separate views but do not guarantee a smooth trajectory between them. Trajectory-based video models give smooth motion, but waste computation on transition frames and lose consistency across different routes and revisits.",
+      "WorldVerse aims to combine precise camera control, flexible organization of views and consistent synthesis across them in a single model."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first design choice is to use frame-wise VAE latents with bidirectional joint attention. This decouples views from sequential video clips, so the model can compose discrete, continuous or hybrid layouts in one pass.",
+      "The second is Rank-Based Rotary Positional Encoding, or RankRoPE. Standard video models position frames by index. RankRoPE replaces those indices with ranks derived from camera pose. The authors use it to get smooth trajectories, results that do not depend on the order of the inputs, and spatial memory when the camera returns to a place it has already seen.",
+      "The third is unified 3D rendering guidance. The model can take point-cloud or 3D Gaussian Splatting priors alongside Plücker rays, which describe the camera. Training also includes camera-only data, which helps preserve the generative prior in regions that are unobserved or corrupted."
+     ]
+    },
+    {
+     "h": "Streaming and applications",
+     "p": [
+      "The team adapted WorldVerse into an autoregressive variant that runs in 4 steps, intended for streaming and long-horizon exploration. It is produced through windowed autoregressive fine-tuning followed by a two-stage distillation process, and uses anchor-guided inference over long horizons. There is also a panoramic extension.",
+      "According to the authors, experiments show that WorldVerse excels in three areas: exploring a world from a single image with precise camera control and spatial memory, novel view synthesis from sparse views, and enhancing 3DGS renderings. The paper also shows joint generation of multiple routes and bullet-time synthesis, going from fixed views to arbitrary ones."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Open-ended exploration is demanding because it needs coherent observations across several routes, including returns to places the model itself generated earlier. The authors evaluate single-image exploration and scene revisits as separate experiments, which is a useful split for anyone testing similar models. For product use, the key check is whether speed and consistency in the 4-step streaming variant hold up over the session lengths an application needs."
+     ]
+    }
+   ],
+   "points": [
+    "Composes discrete, continuous and hybrid view layouts in one pass",
+    "RankRoPE replaces frame indices with camera pose ranks",
+    "Accepts point-cloud or 3D Gaussian Splatting priors as rendering guidance",
+    "A 4-step autoregressive variant targets streaming exploration",
+    "Applications include sparse-view synthesis and 3DGS enhancement"
+   ],
+   "ideas": [
+    "Write a revisit test for world models that moves the camera away and back, then scores how closely the two views match.",
+    "Try a generative enhancement pass on a 3D Gaussian Splatting scene built from only a few photos and compare it with the raw render.",
+    "Experiment with pose-based positional encoding in a small multi-view model and check whether shuffling the input views changes the output."
+   ],
+   "source": "Paper",
+   "org": "Chinese Academic of Science Institute of Automation",
+   "url": "https://arxiv.org/abs/2612.39578",
+   "hf": "https://huggingface.co/papers/2612.39578",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.39578.png",
+   "published": "2026-12-23"
+  },
+  {
+   "title": "OpenAI opens a Toronto office and starts hiring locally",
+   "summary": "OpenAI is opening an office in Toronto and hiring there. The company says Canada ranks among its top 10 markets globally for API developers. The announcement also describes how Loblaw and KPMG Canada use its models.",
+   "why": "It adds a new place to work on AI in Canada, and the customer examples show which internal workflows large companies are handing to AI tools.",
+   "idea": "Build a small assistant that compares stock records with shelf data and flags products that are still sitting in the back room.",
+   "tags": [
+    "OpenAI",
+    "industry",
+    "hiring"
+   ],
+   "slug": "openai-toronto-office",
+   "deck": "The company is expanding in Canada, with retail and deal advisory teams among its local examples.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "OpenAI announced on December 22, 2026 that it is opening an office in Toronto. The company says the move deepens its commitment to Canada, and points to the city's talent and technology community as reasons for the choice. It plans to grow the Toronto team substantially, and roles are listed on its careers page.",
+      "Local government welcomed the news. Vic Fedeli, Ontario's Minister of Economic Development, Job Creation, and Trade, described the investment as a decisive vote of confidence in the province's tech and AI ecosystem. The announcement also places Toronto alongside London and Singapore in OpenAI's international expansion."
+     ]
+    },
+    {
+     "h": "How Canadian companies use it",
+     "p": [
+      "The more practical part for engineers is the customer examples. Loblaw used OpenAI models to build Robin, an AI assistant for store managers. It helps them spot issues such as products sitting in the back room instead of on store shelves. This is a narrow operational problem with a clear user and a clear action to take.",
+      "KPMG Canada has rolled out ChatGPT Enterprise across a large part of its workforce. Its Deal Advisory teams also use Codex to review thousands of pages of financial data and transaction documents. That is a notable use of a tool associated with coding, applied here to document-heavy analysis.",
+      "Both examples share a pattern. The AI goes through a large volume of information and surfaces what needs attention, for people who already own the decision. For teams choosing a first internal project, that is a sensible shape to copy: a defined user, a repetitive review task and an output that can be checked."
+     ]
+    },
+    {
+     "h": "Partnerships",
+     "p": [
+      "The office builds on a partnership with Creative Destruction Lab, which gives founders across its global network access to OpenAI credits and technical expertise. For early-stage teams in that network, this is the most direct benefit described in the announcement.",
+      "OpenAI also works with Village Media, a Canadian local news network. The aim is to make trusted local information easier to find, and to support tools like Open Door, which is designed to connect people with local services such as food assistance, housing and healthcare."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Canada ranks among OpenAI's top 10 markets globally for API developers. KPMG Canada's ChatGPT Enterprise rollout covers more than 3,000 employees. Fedeli's statement puts Ontario's sector at more than 26,000 tech and AI firms employing 450,000 workers."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "This is a company announcement, so the customer stories describe what the tools are used for and not how results were measured. Engineers looking at similar projects should define their own success metrics early, such as time saved per review or the share of flagged issues that turn out to be real. The kinds of roles based in Toronto will show whether the office leans toward research, engineering or customer work."
+     ]
+    }
+   ],
+   "points": [
+    "OpenAI is opening a Toronto office and hiring locally",
+    "Canada is among its top 10 markets globally for API developers",
+    "Loblaw built Robin, an assistant that helps store managers spot stock issues",
+    "KPMG Canada rolled out ChatGPT Enterprise to more than 3,000 employees",
+    "Creative Destruction Lab founders get access to OpenAI credits and technical expertise"
+   ],
+   "ideas": [
+    "Build a document review tool that extracts key figures from a set of financial files and links each one to its source page.",
+    "Create a daily exceptions report for one operations team that lists only the items needing action, with the reason for each.",
+    "Prototype a local services finder that answers questions about food, housing or healthcare support using only verified listings."
+   ],
+   "source": "OpenAI",
+   "org": null,
+   "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+   "hf": null,
+   "image": "https://images.ctfassets.net/kftzwdyauwt9/5ji75NZ735JMfLrwVB0NE6/bad88d6bd802f6ddcbd2ab011268cef3/canada-office-social.png?w=1600&h=900&fit=fill",
+   "published": "2026-12-22"
+  }
+ ]
+}

@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-25",
+  "headline": "Best AI agent passes only 26% of tests when rebuilding websites",
+  "count": 6,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.39766.png"
+ },
+ {
   "date": "2026-12-24",
   "headline": "OpenAI requires safety cases before inference research jobs can run",
   "count": 7,
