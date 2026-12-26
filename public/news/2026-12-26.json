@@ -1,0 +1,193 @@
+{
+ "date": "2026-12-26",
+ "headline": "Can agents improve their own harness? A new benchmark checks",
+ "intro": "Today's edition covers three papers about what surrounds the model: the harness, the tests and the tools for reading files. They look at agents that rewrite their own harness, coding agents that must keep up with changing requirements, and a harness that helps any LLM read unfamiliar data.",
+ "items": [
+  {
+   "title": "RSIBench tests whether AI agents can improve their own harnesses",
+   "summary": "RSIBench is a benchmark where an agent revises its own open-source Pi harness over several rounds while the model weights stay fixed. The final harness is then scored on held-out tasks. Across seven models and 100 tasks, Claude Opus 5 gained 8.33 percentage points, while GPT-5.5 gained only 0.55.",
+   "why": "It shows that a harness change that helps on the tasks you tuned against can fail to help, or even hurt, on tasks you did not see.",
+   "idea": "Let an agent propose edits to your own harness, accept them only if training tasks improve, and report the result on a held-out set.",
+   "tags": [
+    "agents",
+    "harness",
+    "benchmark"
+   ],
+   "slug": "rsibench-agents-improve-own-harness",
+   "deck": "With model weights frozen, agents rewrite the code around themselves, and the gains do not always carry over to new tasks.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers have introduced RSIBench, a benchmark that asks a narrow and practical version of a big question: can an AI agent improve the harness it runs in? The harness is the layer that shapes how a language model uses context, tools and feedback.",
+      "The motivation is recursive self-improvement, or RSI. The idea is a simple loop in which a system improves itself, and each updated version repeats the process. The authors argue that evolving the harness is a plausible near-term way to realize that loop, because harnesses increasingly shape how models behave.",
+      "The paper asks three questions. Can today's agents improve their own harnesses? Do the gains generalize to unseen tasks? And which harness changes actually help?"
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Each agent starts with the open-source Pi harness. At each round, it uses task trajectories, the records of how its earlier attempts went, to write a revision of that harness. The model weights never change, so any difference in score has to come from the code around the model.",
+      "A revision is kept only if it improves performance on the training tasks. If it does, it replaces the current harness. The agent then works with the revised harness, both to solve tasks and to propose the next revision. This is what makes the process recursive: later edits are made by an agent running on its own earlier edits.",
+      "The final harness is evaluated on held-out tasks, which the authors say most prior work does not do. The main metric is called RSI lift: the held-out score of the final harness minus the held-out score of the initial one. The benchmark covers 100 tasks across four domains: Terminal, Environment Learning, Software Engineering and Science. The authors also study transfer between domains, restrictions on which modules can be edited, longer runs, and cost compared with post-training."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Seven models were evaluated. Claude Opus 5 achieved an RSI lift of 8.33 percentage points across all held-out tasks. In other words, the harness it ended up with scored clearly better on unseen tasks than the one it started with.",
+      "GPT-5.5 had a much smaller overall gain of 0.55 points, and it was uneven. On Science, it improved on the training tasks but lost 8.33 points on the held-out ones. Judged by training scores alone, that run would have looked like a success."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Generalization is the open problem. The authors report that cross-domain transfer varies across source and target pairs, so a harness improved on one kind of work cannot be assumed to help on another. They present RSIBench as an empirical testbed for a concrete step toward RSI, namely whether a model can revise its own harness under an inherited loop and carry those gains to unseen tasks. The weights stay fixed throughout, so the results are about the harness and not about models retraining themselves."
+     ]
+    }
+   ],
+   "points": [
+    "Agents revise the open-source Pi harness while model weights stay fixed",
+    "A revision is kept only if it improves performance on training tasks",
+    "Seven models were tested on 100 tasks across four domains",
+    "Claude Opus 5 gained 8.33 percentage points on held-out tasks",
+    "GPT-5.5 gained 0.55 points overall and lost 8.33 on held-out Science tasks"
+   ],
+   "ideas": [
+    "Split your internal agent evals into training and held-out sets, and track the lift on the held-out set for every harness change.",
+    "Build a small loop where an agent reads its failed trajectories, proposes one harness edit, and has it merged only if the training score rises.",
+    "Take a harness tuned for one kind of task, such as terminal work, and measure whether it helps or hurts on another, such as software engineering."
+   ],
+   "source": "Paper",
+   "org": "Natural and Artificial Intelligence Lab",
+   "url": "https://arxiv.org/abs/2612.41450",
+   "hf": "https://huggingface.co/papers/2612.41450",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.41450.png",
+   "published": "2026-12-24"
+  },
+  {
+   "title": "3DGameAgentBench: do coding agents keep earlier features working?",
+   "summary": "3DGameAgentBench follows 65 browser-based 3D games through 529 user requests in which requirements are added, revised or withdrawn. It uses the request history to decide what each saved build should be tested on. Of 53 builds that passed every final-turn test, 25 failed at least one earlier test.",
+   "why": "Testing only the latest request can hide regressions, which is a direct risk for anyone shipping code through long agent sessions.",
+   "idea": "Keep a ledger of the requirements still in force during an agent session, and rerun the matching tests after every turn.",
+   "tags": [
+    "coding agents",
+    "testing",
+    "benchmark"
+   ],
+   "slug": "3dgameagentbench-changing-requirements",
+   "deck": "A benchmark of evolving 3D games finds that passing the latest tests often hides a broken earlier feature.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Coding agents can now turn natural language descriptions into playable 3D games. Real projects rarely stop at one prompt, though. Over many turns of dialogue, users add new requirements and revise or withdraw earlier ones. 3DGameAgentBench is a new benchmark built around that process.",
+      "The authors point to a testing problem on both sides. If you test only the latest request, you can miss a feature that broke along the way. If you rerun every earlier test, you can penalize an agent for a change the user asked for.",
+      "The benchmark follows 65 browser-based 3D games through 529 user requests, and it compares 25 agent configurations."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The central idea is that requirements have a lifecycle. For each saved build, the request history determines which behaviors to test and what each test should expect. When a user changes a rule, the expected result changes with it. An earlier requirement that is still in force continues to be checked.",
+      "Agents are ranked on the games they deliver at the end. The authors also replay selected tests across the saved builds. This lets them determine when a failure first appeared and whether a requested change persisted through later edits.",
+      "The paper also compares its rankings with blind playtests by people, and asks what has to be checked in the running game. Its section on final-turn tests describes cases such as a pass that hides a missing feature, and a readable overlay that hides a moving scene."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors evaluated 1,525 builds with both earlier and final-turn tests. Only 53 passed every final-turn test, and 25 of those failed at least one earlier test. So close to half of the builds that looked perfect on the final turn had a problem with something requested before. The choice of tests also affected the ranking: the top two agent configurations switched places when tests for earlier requirements still in force were added.",
+      "Rule changes were a brighter spot. In a separate study of 19 rule changes, 72 of 76 runs met the new rule when it took effect. All 72 met it at every subsequent check through delivery. In that study, once an agent got a changed rule right, it kept it right."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The tasks are browser-based 3D games, so the results speak most directly to that kind of project. The rule-change study is also small, with 19 changes and 76 runs. The paper lists ranking stability, and which changes could be followed, among its discussion and limitation topics. It also examines how sensitive the leaders are to the choice of games."
+     ]
+    }
+   ],
+   "points": [
+    "The benchmark covers 65 browser-based 3D games and 529 user requests",
+    "Request history decides which behaviors to test and what to expect",
+    "25 of the 53 builds that passed all final-turn tests failed an earlier test",
+    "The top two of 25 agent configurations swapped places once earlier tests were added",
+    "72 of 76 runs met a changed rule, and all 72 kept meeting it through delivery"
+   ],
+   "ideas": [
+    "Tag each test in your suite with the request that created it, and retire or update it when a later request changes that behavior.",
+    "Save a build after every agent turn and replay the tests across them to find the exact turn where a regression appeared.",
+    "Compare two coding agents on a multi-turn task twice, once with final-turn tests only and once with all active requirements, and see if the winner changes."
+   ],
+   "source": "Paper",
+   "org": "3dgameagentbench",
+   "url": "https://arxiv.org/abs/2612.41291",
+   "hf": "https://huggingface.co/papers/2612.41291",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.41291.png",
+   "published": "2026-12-24"
+  },
+  {
+   "title": "Omni-Agent: an open-source harness for reading almost any kind of data",
+   "summary": "Omni-Agent is an open-source agent harness that lets any LLM work with arbitrary data types, from medical volumes to seismic signals, without training. It verifies how a file is decoded, reads it from coarse to fine, and measures again when independent solutions disagree. It improved results on all ten backbones tested.",
+   "why": "Opening a file is not the same as understanding it, and this work shows that better perception tooling can close much of that gap without a new model.",
+   "idea": "Add a decoding check and a second independent reading to an agent that handles audio, sensor or scan files, and remeasure whenever the two disagree.",
+   "tags": [
+    "multimodal",
+    "agents",
+    "open source"
+   ],
+   "slug": "omni-agent-harness-any-modality",
+   "deck": "Instead of training a model on every data type, the authors give LLMs shared operators for the few forms that carry them.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers have released Omni-Agent, an open-source harness meant to let any LLM perceive, understand and reason over arbitrary modalities. No training is involved. The code and a project page are public.",
+      "The starting point is that useful data goes far beyond text, images, audio and video. The authors list medical volumes, physiological and seismic signals, radar, 3D scans and their combinations. They compiled an atlas of 126 modalities and found that native omni-modal models ingest only 15 of them.",
+      "Coding agents have a different weakness. They can open almost any file by writing a program, yet they often misread what is inside."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The design rests on one observation: modalities form an open set, but the data forms that carry them are closed. New kinds of data will keep appearing, while the underlying forms stay few enough to cover with shared tools.",
+      "The Sense layer attaches perception operators to eleven such forms. The operators verify on the bytes how a file is decoded, then read its content from coarse to fine. The Mind layer solves each question along independent trajectories. Where these disagree, it goes back and measures the files again.",
+      "The paper gives an example using a two-minute stereo farm recording and GPT-5.5. Without tools, the model could not read the audio. With Python and file tools, it read the header and the energy envelope, but wrongly named the cow as the most frequent caller. Omni-Agent built an audio-event timeline, listened to candidate segments and correctly identified the sheep. It answered all four sub-questions within tolerance."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors scored perception and answers separately on ten backbones: three GPT models and seven open-weight models ranging from 9B to 552B parameters. Compared with an agent that only had tools, Omni-Agent improved perception on hard tasks by 10.1 points on average. Overall answer accuracy rose by 8.8 points on average, with gains on every backbone.",
+      "With GPT-6.2-sol, the harness reached 98.1% perception accuracy. The authors report that it surpassed Claude Code with Claude Opus 5 by 12.5 points on hard tasks. That comparison pairs different harnesses with different models, so it is not a test of the harness alone. The tools-only comparison is the clearer measure of what the harness adds."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The evaluation uses the authors' own benchmark, OmniSense-Bench, and the overview figure with GPT-5.5 is based on 150 test tasks. The approach also depends on the claim that data forms are a closed set, so its reach is tied to how well the eleven supported forms cover the files you have. Running independent trajectories and measuring again adds work compared with a single pass, and the paper includes a section on hard content perception and cost."
+     ]
+    }
+   ],
+   "points": [
+    "Native omni-modal models ingest 15 of the 126 modalities in the authors' atlas",
+    "The Sense layer attaches perception operators to eleven data forms",
+    "The Mind layer remeasures files when independent trajectories disagree",
+    "Hard-task perception rose 10.1 points on average over a tools-only agent",
+    "Answer accuracy rose 8.8 points on average, with gains on all ten backbones"
+   ],
+   "ideas": [
+    "Run Omni-Agent on a file type your current agent struggles with, such as EEG recordings or LiDAR scans, and compare the answers with a tools-only setup.",
+    "Write a small structure card tool that reports channels, sample rate and decoding checks before an agent is allowed to interpret a signal file.",
+    "Score perception and final answers separately in your multimodal evals, so you can tell a misread file from a reasoning error."
+   ],
+   "source": "Paper",
+   "org": "Omni Verses",
+   "url": "https://arxiv.org/abs/2612.35524",
+   "hf": "https://huggingface.co/papers/2612.35524",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.35524.png",
+   "published": "2026-12-21"
+  }
+ ]
+}

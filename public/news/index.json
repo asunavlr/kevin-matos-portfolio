@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-26",
+  "headline": "Can agents improve their own harness? A new benchmark checks",
+  "count": 3,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.41450.png"
+ },
+ {
   "date": "2026-12-25",
   "headline": "Best AI agent passes only 26% of tests when rebuilding websites",
   "count": 6,
