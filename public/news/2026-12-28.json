@@ -1,0 +1,250 @@
+{
+ "date": "2026-12-28",
+ "headline": "Google adds cryptanalysis safeguards to its latest Gemini models",
+ "intro": "Google DeepMind is rolling out safeguards meant to stop Gemini from being used to break widely used cryptography, while keeping defensive security work available. Three papers round out the edition: an explicit step schedule for the Muon optimizer, a streaming video renderer that drops the VAE, and one multimodal model that handles both 3D reconstruction and spatial questions.",
+ "items": [
+  {
+   "title": "Google rolls out dedicated cryptanalysis safeguards for Gemini",
+   "summary": "Google DeepMind has started rolling out safeguards on its latest Gemini models, presently Carbon and Neon, intended to prevent their use for breaking widely used cryptographic schemes. It is also updating its Generative AI Prohibited Use Policy to make that prohibition more explicit. Defensive work such as porting code to post-quantum cryptography remains supported.",
+   "why": "If you use Gemini for security or cryptography work, some very specific requests may now be blocked, while migration and hardening tasks should keep working.",
+   "idea": "Use Gemini to inventory the cryptographic calls in one service and draft a plan for moving them to post-quantum alternatives.",
+   "tags": [
+    "security",
+    "cryptography",
+    "Gemini"
+   ],
+   "slug": "gemini-cryptanalysis-safeguards",
+   "deck": "New guardrails target attempts to break widely used cryptography, while post-quantum migration and defensive security stay supported.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Google DeepMind announced on December 27, 2026 that it has begun rolling out dedicated cryptanalysis safeguards on its latest Gemini models, presently Carbon and Neon. The goal is to prevent Gemini from being used to break the cryptographic schemes that protect private communications, financial systems, software updates and cloud infrastructure.",
+      "The company says recent progress in cryptanalysis, the field that studies attacks on cryptographic schemes, shows that some widespread schemes are less secure than previously thought against an attacker using AI or a quantum computer. It singles out AI as rapidly accelerating the risk.",
+      "The announcement follows a December 2 advisory from the National Security Agency, the Cybersecurity and Infrastructure Security Agency, and the Office of the National Cyber Director, which urged an accelerated migration to post-quantum encryption. Google DeepMind says it joined seven other AI labs and internet companies in pledging to support that transition."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "There are two parts: a policy change and model safeguards. On the policy side, Google will update its Generative AI Prohibited Use Policy to make it even more explicit that using its models to reduce the security of widely used cryptography is prohibited. The company says this is consistent with its existing restrictions on cyberattacks and on chemical, biological, radiological or nuclear misuse, and that it came after discussions with defenders and engagement with the U.S. government.",
+      "On the model side, the safeguards are intended to cover three kinds of activity: breaking widely used cryptographic schemes, weakening the hardness assumptions that cryptography relies on, and reducing the gap between computational complexity classes in ways that affect cryptography. The second and third categories reach past direct attacks on a deployed scheme and into the theory that supports it.",
+      "Google also lists what should keep working. Defenders can still use Gemini to port code to post-quantum cryptography and to secure software with cryptographic libraries. Security reviews, rewriting parts of a system for stronger security, and defensive security operations continue much as before.",
+      "On the academic side, Gemini continues to support educational and textbook study of cryptography and cryptanalysis algorithms. It will also keep helping to generate and check mathematical proofs. Google points to its own work formally verifying the Signal protocol with AlphaProof Code as an example, alongside broader math and scientific queries."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Google expects the guardrails to affect a limited number of very specific requests, and says it took care to minimize the impact on defensive security, education and other parts of science. It also describes cryptanalysis as a dual-use area, which is where the practical difficulty lies: the same techniques can serve an attacker or a researcher testing a scheme. Teams whose work sits close to that line, such as those studying hardness assumptions, have the most reason to check how their prompts behave on Carbon and Neon."
+     ]
+    }
+   ],
+   "points": [
+    "Safeguards are rolling out on the latest Gemini models, presently Carbon and Neon.",
+    "The Generative AI Prohibited Use Policy will more explicitly ban using the models to reduce the security of widely used cryptography.",
+    "The safeguards also cover weakening hardness assumptions and certain complexity-theory results that affect cryptography.",
+    "Post-quantum migration, security reviews and textbook cryptography study remain supported.",
+    "A December 2 U.S. government advisory urged faster migration to post-quantum encryption."
+   ],
+   "ideas": [
+    "Build a script that finds cryptographic library calls in a repository and asks Gemini to propose post-quantum replacements for review.",
+    "Create a small regression set of your legitimate security prompts and run it against Carbon and Neon to spot unexpected refusals.",
+    "Add a fallback path in security tooling that logs a refused request and routes it to a human reviewer."
+   ],
+   "source": "Google DeepMind",
+   "org": null,
+   "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+   "hf": null,
+   "image": null,
+   "published": "2026-12-27"
+  },
+  {
+   "title": "Angle-Scheduled Muon makes the optimizer's hidden step decay explicit",
+   "summary": "Researchers from Amap Alibaba, the University of New South Wales and CSIRO show that Muon's effective step shrinks during training because weight norms grow while update norms stay nearly constant. Their fix, Angle-Scheduled Muon (ASM), sets each update's length to a prescribed fraction of the current weight norm. It is a drop-in modification that adds only norm computations.",
+   "why": "If you train with Muon, the step schedule you actually get differs from the learning-rate schedule you configured, and ASM gives you direct control over it.",
+   "idea": "Log the ratio of update norm to weight norm for each matrix in an existing Muon run and compare it with your learning-rate curve.",
+   "tags": [
+    "optimizers",
+    "training",
+    "paper"
+   ],
+   "slug": "angle-scheduled-muon",
+   "deck": "Weight growth quietly shrinks Muon's effective step size, and a small change to the update puts that decay on a schedule you choose.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Muon updates matrix parameters with orthogonalized momentum and has become a strong alternative to AdamW for training language models. A new paper from researchers at Amap Alibaba, the University of New South Wales and CSIRO looks at a side effect of that design and proposes a fix called Angle-Scheduled Muon, or ASM.",
+      "Orthogonalization fixes the norm of each matrix update, so its size depends only on the learning rate and the matrix shape. The authors observe that weight norms keep growing during training while update norms stay nearly constant. Each update therefore moves the weights by a shrinking fraction, even when the learning rate does not change.",
+      "They call this implicit step decay. The schedule Muon really follows is the learning-rate schedule multiplied by an extra decay that comes from weight growth, and the practitioner never chooses that second factor."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The key quantity is the angular step, defined as the update norm relative to the weight norm. It approximates the angle by which a weight matrix rotates under a small update that is nearly orthogonal to it. This matters most for scale-invariant weights, such as a linear map followed directly by normalization. Rescaling those weights by a positive factor leaves the output unchanged, so the same update changes the function less as the weights grow.",
+      "ASM keeps Muon's orthogonalized update direction and changes only the length. Each update is set to a prescribed fraction of the current weight norm, so every weight matrix follows the same angular-step schedule. The decay still exists if you want it, but it is now something you specify.",
+      "Why not simply adjust the learning rate to compensate? The authors explain that a single learning-rate schedule cannot generally do this for every matrix. The weight norm is not known before training, and it grows at different rates across matrices.",
+      "The cost is small by design. ASM adds only norm computations and requires no additional orthogonalization or gradient evaluations, which is why the authors describe it as a drop-in modification of Muon."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "In a 127M language-model training run, the weight norm kept growing during the constant-learning-rate phase while Muon's update norm stayed nearly flat. As a result, the angular step fell by 59.2% between steps 500 and 12,800, before the learning rate had begun to decay.",
+      "In experiments on language modeling and image classification, the authors report that ASM consistently improves over Muon and recent Muon variants with limited overhead."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "ASM replaces an accidental schedule with one you have to pick, so choosing the angular-step schedule becomes part of the training setup. The motivating argument is also clearest for scale-invariant weight matrices, where only the relative size of an update matters. The 59.2% figure comes from a 127M model, so it is worth measuring the same ratio in your own runs before assuming a similar drop."
+     ]
+    }
+   ],
+   "points": [
+    "Muon's update norm stays nearly constant while weight norms grow, so the relative step shrinks.",
+    "In a 127M language-model run, the angular step fell 59.2% between steps 500 and 12,800 at a constant learning rate.",
+    "ASM sets each update to a prescribed fraction of the current weight norm.",
+    "It adds only norm computations, with no extra orthogonalization or gradient evaluations.",
+    "The authors report consistent gains over Muon and recent variants on language modeling and image classification."
+   ],
+   "ideas": [
+    "Add per-matrix angular-step logging to a Muon training loop and plot it next to the learning rate.",
+    "Implement ASM as a small wrapper around an existing Muon optimizer and compare both on a small language model.",
+    "Compare weight-norm growth across layers to see which matrices lose effective step size fastest."
+   ],
+   "source": "Paper",
+   "org": "AMAP-ML",
+   "url": "https://arxiv.org/abs/2612.34357",
+   "hf": "https://huggingface.co/papers/2612.34357",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.34357.png",
+   "published": "2026-12-21"
+  },
+  {
+   "title": "PixRenderer streams photorealistic video from rough 3D input without a VAE",
+   "summary": "PixRenderer is a 5B generative renderer that turns rough output from a game engine or simulator into photorealistic video, with no VAE at inference. It learns geometry from references with randomly changed colours and decodes backbone features straight to pixels. On two workstation GPUs it reaches 25.65 FPS.",
+   "why": "It shows that the VAE, rather than denoising, can be the main bottleneck in few-step video generation, and that removing it can cut both latency and memory.",
+   "idea": "Feed a grey-box scene from a game engine into PixRenderer and compare low and high adherence strength on the same clip.",
+   "tags": [
+    "video generation",
+    "rendering",
+    "paper"
+   ],
+   "slug": "pixrenderer-vae-free-streaming",
+   "deck": "A 5B model replaces the 3D VAE at both ends of the pipeline and reaches real-time streaming on two workstation GPUs.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Generative reference renderers take the rough output of a game engine or simulator and turn it into photorealistic video. The engine, simulator or coding agent drives what happens in the scene, and a video model produces the final footage. PixRenderer, listed under Show Lab, is a 5B model for this job that runs without a VAE at inference.",
+      "The authors argue that interactive use makes two demands. The first is efficiency, since each chunk of video must appear with little delay and fit in limited GPU memory. The second is controllability, since a reference can be anything from a precise depth map to a few coarse boxes.",
+      "They say the 3D VAE in current renderers works against both. It slows down the input, tints the output with the colours of the reference, and takes longer to decode a chunk than few-step denoising takes to generate it. A project page, code and weights are linked from the paper."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "On the input side, the paper introduces VAE-Free In-Context Structure Conditioning. A lightweight causal encoder replaces the 3D VAE for reference encoding. It is trained on references with randomly changed colours, so it learns geometry and does not carry arbitrary mask or box colours into the rendered video.",
+      "The encoded structure is also reused across denoising steps. The authors note that earlier in-context renderers process the structural tokens again at every step, and that they fix conditioning to one strictness level, which can force coarse boxes to distort character shapes. PixRenderer instead exposes an adherence strength, set by the user, that decides how closely each reference is followed. That control still works after the model is distilled to four steps.",
+      "On the output side, a Feature-Coupled Streaming Decoder maps the internal features of the frozen backbone straight to pixels using 2D convolutions. It fuses those features over time to keep motion smooth. Together, the two changes remove both the VAE encoder and the VAE decoder from inference."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The main comparison is against an otherwise identical model that keeps the 3D VAE, at an equal WorldDraft Overall score of 60.38. On a single GPU, PixRenderer runs twice as fast, needs nearly half the peak memory and responds 2.3 times sooner. The paper's examples show 720p video generated in four causal steps.",
+      "On two workstation GPUs, it streams at 25.65 FPS, which the authors describe as real time. They also report that it outperforms streaming renderers of similar size in general rendering, long-horizon rollouts and geometry-conflict control."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The real-time figure depends on two workstation GPUs, so single-GPU users should plan around the relative speedup and not the 25.65 FPS number. The comparison with the VAE version is made at the same overall quality, which means the gain is in speed, memory and response time, not a higher score against that twin. Adherence strength is set by the user, so teams will need to find suitable values for each type of reference they use."
+     ]
+    }
+   ],
+   "points": [
+    "PixRenderer is a 5B streaming renderer with no VAE encoder or decoder at inference.",
+    "It runs twice as fast on one GPU as an otherwise identical model with a 3D VAE.",
+    "Peak memory is nearly halved and response comes 2.3 times sooner.",
+    "It reaches 25.65 FPS on two workstation GPUs.",
+    "A user-set adherence strength controls how closely each reference is followed."
+   ],
+   "ideas": [
+    "Export depth maps from a simple game scene and use PixRenderer to preview several visual styles from the same geometry.",
+    "Profile your own few-step video pipeline to see how much time and memory VAE decoding takes compared with denoising.",
+    "Build a tool where a coding agent lays out coarse boxes for a scene and PixRenderer renders the result."
+   ],
+   "source": "Paper",
+   "org": "Show Lab",
+   "url": "https://arxiv.org/abs/2612.41443",
+   "hf": "https://huggingface.co/papers/2612.41443",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.41443.png",
+   "published": "2026-12-24"
+  },
+  {
+   "title": "Uspace puts 3D reconstruction and spatial reasoning in one multimodal model",
+   "summary": "Uspace is a multimodal large language model that predicts per-frame dense depth and camera pose from a video stream while also answering spatial questions about it. It does this in a single causal pass, with no external geometry module. The work comes from Huazhong University of Science and Technology and Xiaomi.",
+   "why": "Embodied and video agents could run one model where they now need a separate 3D reconstruction system next to a language model.",
+   "idea": "Run Uspace on a walkthrough video of a room and check its answers about object distances against real measurements.",
+   "tags": [
+    "multimodal",
+    "3D vision",
+    "paper"
+   ],
+   "slug": "uspace-streaming-spatial-mllm",
+   "deck": "One model reads a video stream, recovers depth and camera pose, and decides when to answer questions about the scene.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Questions about a video such as how far apart two objects are, or which way the camera moved, depend on the 3D geometry of the scene. Answering them means knowing where each object sits relative to the camera and where the camera was at the time. That corresponds directly to per-frame depth and camera pose.",
+      "Today these jobs are largely split. 3D reconstruction models recover depth and pose but cannot reason about the scene. Multimodal large language models can answer spatial questions, but they output no geometry or only part of it, or they rely on a separate 3D module.",
+      "Uspace, from researchers at Huazhong University of Science and Technology and Xiaomi, combines both in one native multimodal model. According to the authors, no existing model of this kind natively predicts both dense depth and camera pose for each incoming frame while answering questions over the stream."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The model processes incoming video in a single causal pass, meaning it works only from what it has seen so far. Prediction heads decode dense depth and camera pose for each frame directly from the language model's hidden states. The model draws on those same states to answer questions and to decide when to respond as frames arrive.",
+      "One obstacle is that online geometry depends on matching content across frames, while standard vision transformers process each frame independently. The authors address this with a component called StreamLink. It adds early temporal modeling to the vision encoder and links each frame to past frames before its tokens reach the language model.",
+      "Training uses a mixture of geometric data and spatial instruction data. The authors find that geometric supervision in turn improves spatial reasoning, so the two tasks help each other. Producing explicit depth and pose also makes the model's spatial understanding something that can be supervised and measured, where text answers alone would leave it implicit."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Uspace-4B matches the streaming reconstruction model CUT3R on Co3Dv2 pose and surpasses it on KITTI video depth. The same weights score 74.2 on VSI-Bench, the best among the spatial multimodal models compared in the paper.",
+      "On Stream3D-Bench, it reaches an answer-timing accuracy of 96.1%. Each streamed frame takes about 33 ms to process on a single GPU, which works out to roughly 30 frames per second."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The reconstruction result is mixed in a useful way: Uspace-4B beats CUT3R on KITTI video depth but only matches it on Co3Dv2 pose, so it should not be read as a clear win on every geometry task. The VSI-Bench lead is likewise stated relative to the spatial models the authors compared. They frame the outcome with care, saying the results suggest that reconstruction and spatial reasoning can be served by one simple model."
+     ]
+    }
+   ],
+   "points": [
+    "Uspace predicts dense depth and camera pose per frame while answering questions about the stream.",
+    "It needs no external geometry module.",
+    "StreamLink connects each frame to past frames inside the vision encoder.",
+    "Uspace-4B scores 74.2 on VSI-Bench and 96.1% answer-timing accuracy on Stream3D-Bench.",
+    "It processes each streamed frame in about 33 ms on a single GPU."
+   ],
+   "ideas": [
+    "Prototype a robot or phone camera assistant that answers questions about object positions as the video streams in.",
+    "Compare Uspace with a two-model setup, using a separate reconstruction model plus a language model, on latency and accuracy.",
+    "Turn the predicted depth and pose into a point cloud viewer that shows the geometry next to each answer."
+   ],
+   "source": "Paper",
+   "org": "H-EmbodVis",
+   "url": "https://arxiv.org/abs/2612.41456",
+   "hf": "https://huggingface.co/papers/2612.41456",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.41456.png",
+   "published": "2026-12-24"
+  }
+ ]
+}
