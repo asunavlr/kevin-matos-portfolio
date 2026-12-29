@@ -1,0 +1,193 @@
+{
+ "date": "2026-12-29",
+ "headline": "An open full-duplex voice model that delegates while it talks",
+ "intro": "Today's edition covers three papers about AI systems that must act while the world keeps changing: a voice model that listens as it speaks, a robot harness that handles spoken changes of plan, and a shared planner for robot teams. All three separate the part that coordinates from the part that executes, a pattern that also applies to software agents.",
+ "items": [
+  {
+   "title": "LLaDA3.0-Live: an open full-duplex speech model that delegates tasks",
+   "summary": "LLaDA3.0-Live is an open-source speech-to-speech model from inclusionAI at Ant Group that listens and speaks at the same time. It combines a streaming audio encoder, a 7.9B mixture-of-experts language backbone with 1.3B active parameters, and a streaming audio decoder. It can also hand off work such as search or computer use to background agents while the conversation continues.",
+   "why": "It puts turn-taking, response generation and task delegation in one open model, instead of a chain of speech recognition, language model and text-to-speech services.",
+   "idea": "Build a voice assistant that keeps talking with the user while a search agent runs in the background, then works the result into the conversation.",
+   "tags": [
+    "voice agents",
+    "open source",
+    "speech"
+   ],
+   "slug": "llada3-live-full-duplex-speech",
+   "deck": "A 7.9B mixture-of-experts model with 1.3B active parameters handles interruptions, backchannels and background tasks on a single timeline.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Inclusion AI, AntAfu and Venus Team at Ant Group introduced LLaDA3.0-Live, an open-source full-duplex speech-to-speech model. Full duplex means the model keeps listening while it is speaking, the way people do in conversation.",
+      "The authors argue that most current voice systems are still half duplex. They rely on voice activity detection and wait for the user to finish a turn before they respond. That breaks down when people hesitate, talk over each other, say a quick \"uh-huh\", or cut in with a correction.",
+      "The paper also targets a second problem: complex requests need reasoning and external tools, and that work often lasts longer than the conversational turn that triggered it. LLaDA3.0-Live is designed to keep the dialogue going while such tasks run elsewhere."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The system has three parts. A streaming audio encoder takes in speech. A language backbone called Thinker, a mixture-of-experts model with 7.9B parameters and 1.3B active, decides what to say and do. A streaming audio decoder called Talker produces the voice, with control over prosody, emotion, dialects and paralinguistics.",
+      "The central design choice is a unified causal timeline. User input, model output, internal delegation calls and background results are all aligned on it, and the model jointly predicts interaction control tokens, response text and delegation requests. Turn-taking, answering and delegating therefore run in parallel rather than as sequential stages. If the user gives a brief backchannel, the model carries on with its response. If the user offers a correction, it revises its upcoming output in real time.",
+      "To reduce latency, Thinker is trained on autoregressive and block diffusion objectives together in a shared backbone. This enables self-speculative decoding, which addresses the sequential decoding overhead of autoregressive language models. For delegation, the system decouples dialogue from background execution and from the step that integrates the results."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "LLaDA3.0-Live scores 94.3 on the Conversational Dynamics benchmark of the Artificial Analysis Intelligence Index, with an interruption latency of 600 ms and a resumption latency of 990 ms. It scores 53 on Full-Duplex-Bench v3.",
+      "Talker reaches a first-frame latency of about 10 ms. The authors also report that the model surpasses GPT-Realtime-2 in streaming speech synthesis quality."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The 10 ms figure covers Talker's first audio frame, not a full conversational response, so it should not be read as end-to-end latency. The interruption and resumption figures are closer to what a user would notice. The comparison with GPT-Realtime-2 is specifically about streaming speech synthesis quality, so it does not show an advantage in reasoning or task completion. Teams considering the model should test it with their own accents, background noise and tools."
+     ]
+    }
+   ],
+   "points": [
+    "Open-source full-duplex speech-to-speech model from Ant Group teams",
+    "7.9B mixture-of-experts backbone with 1.3B active parameters",
+    "Input, output, delegation calls and background results share one causal timeline",
+    "94.3 on the Conversational Dynamics benchmark, with 600 ms interruption latency",
+    "Talker produces its first audio frame in about 10 ms"
+   ],
+   "ideas": [
+    "Prototype a voice support agent that looks up an order in the background while it keeps gathering details from the caller.",
+    "Write a test set of pauses, backchannels and real interruptions, then compare your current voice stack against a full-duplex model.",
+    "Model your own voice agent as a single event log that holds user speech, agent speech, tool calls and tool results in time order."
+   ],
+   "source": "Paper",
+   "org": "inclusionAI",
+   "url": "https://arxiv.org/abs/2612.44721",
+   "hf": "https://huggingface.co/papers/2612.44721",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.44721.png",
+   "published": "2026-12-28"
+  },
+  {
+   "title": "Talk2Switch and SHINE: agents that handle a change of plan mid-task",
+   "summary": "Talk2Switch is a benchmark for robots that receive spoken changes to a task already in progress, without resetting the environment. The same paper from Tsinghua University proposes SHINE, an agent harness in which wording, planning, verification and recovery agents share a time-indexed scene memory. Together they guide a vision-language-action model that carries out the physical actions.",
+   "why": "Users of any agent change their minds halfway through, and this work offers a concrete way to structure and measure how an agent recovers from the state it has already created.",
+   "idea": "Add a timestamped state log to a coding or workflow agent so that it can resolve requests like \"put it back how it was at the start\".",
+   "tags": [
+    "agents",
+    "robotics",
+    "benchmark"
+   ],
+   "slug": "talk2switch-shine-agent-harness",
+   "deck": "A Tsinghua team measures whether agents can revise a running task by voice, and splits the job across specialized roles with shared memory.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A team at Tsinghua Shenzhen International Graduate School published Talk2Switch, a benchmark for spoken interaction and task switching, and SHINE, an interactive agent harness built for that setting. SHINE stands for Scene-memory Harness for Interaction and Non-reset Execution.",
+      "The problem is easy to picture. A robot is holding an orange when the user asks for something else. In the paper's example, the robot must return the orange to its original position before it places a bowl on the plate. The authors call the inherited physical situation the switch state, and execution has to continue from there with no reset.",
+      "According to the authors, existing approaches cover only part of this. Task-switching methods for vision-language-action models typically accept text and lack spoken interaction. Audio-conditioned systems can stop or replace a task when interrupted, but that alone does not specify which earlier physical effects to undo and which to preserve."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The benchmark has two parts. LIBERO-Goal-Switch tests task switching without a reset, and Audio-Switch tests spoken interaction. Revisions can involve pausing the current task, cancelling a pending one or specifying an execution order. Requests can also refer to earlier moments, and success may depend on constraints such as closing an opened drawer or leaving an object untouched.",
+      "SHINE separates understanding the interaction from controlling the robot. Its wording, planning, verification and recovery agents each use role-specific prompts, and all of them draw on shared scene memory indexed by time. The authors' reasoning is that when a single agent's context holds everything, picking out the relevant evidence gets harder as instructions, observations and tool outputs accumulate.",
+      "The team also built a recursive self-improvement pipeline. It uses feedback from failures to refine how demonstrations are collected, and the resulting data is used to adapt the executor to switching tasks without a reset."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "LIBERO-Goal-Switch contains 1,540 non-reset episodes. Audio-Switch contains 370 cases across eight interaction types. The benchmark separates Target Success Rate, which checks whether the new goal is reached, from Instruction Success Rate, which also requires every specified execution constraint to be satisfied. Interaction Success Rate covers correct task-management actions or answers to spoken requests.",
+      "With a fine-tuned π0.5 executor, SHINE improves Instruction Success Rate on LIBERO-Goal-Switch by 63.83 percentage points over the original π0.5. On Audio-Switch, it improves Interaction Success Rate by 41.19 points over a baseline that combines speech recognition with an agent."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The 63.83 point gain compares SHINE running a fine-tuned executor with the original π0.5, so it reflects both the harness and the extra training. The paper includes ablation studies on harness design and executor training, which are the place to look for the contribution of each. LIBERO-Goal-Switch is built on existing LIBERO scenes, and although the authors also ran real-world experiments, the headline gains come from the benchmark. How well the role-based design carries over to agents outside robotics is a question for engineers to test."
+     ]
+    }
+   ],
+   "points": [
+    "Talk2Switch tests spoken task changes with no environment reset",
+    "1,540 task-switching episodes and 370 spoken interaction cases",
+    "SHINE uses wording, planning, verification and recovery agents with shared memory",
+    "Instruction Success Rate rises 63.83 points over the original π0.5",
+    "Interaction Success Rate rises 41.19 points over an ASR plus agent baseline"
+   ],
+   "ideas": [
+    "Write an evaluation for your own agent that changes the goal halfway through and checks both the new goal and the side effects left behind.",
+    "Split a single-prompt agent into planner, verifier and recovery roles that read from one shared, timestamped state store.",
+    "Report two success rates for agent tasks: one for reaching the goal and a stricter one for also respecting every constraint."
+   ],
+   "source": "Paper",
+   "org": "Tsinghua-IVG",
+   "url": "https://arxiv.org/abs/2612.37610",
+   "hf": "https://huggingface.co/papers/2612.37610",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.37610.png",
+   "published": "2026-12-23"
+  },
+  {
+   "title": "Look Ahead Together, Act Locally: a shared planner for robot teams",
+   "summary": "This paper presents a multi-robot manipulation framework that separates coordination from control. A shared Brain looks at every robot's observations and a language instruction, predicts how the collaboration will unfold, and sends guidance to a separate Action Expert for each robot. The Brain is then frozen, so individual robot policies can be adapted or replaced on their own.",
+   "why": "It is a clear example of coordinating several agents through a stable shared interface, so that one agent can be upgraded without retraining the others.",
+   "idea": "Try the same split in a multi-agent system: one coordinator sees all the state and sends tailored guidance, while each worker keeps its own policy.",
+   "tags": [
+    "robotics",
+    "multi-agent",
+    "research"
+   ],
+   "slug": "shared-predictive-brain-multi-robot",
+   "deck": "Researchers in Taiwan and at NVIDIA pair one predictive Brain with swappable per-robot controllers.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from National Taiwan University and NVIDIA introduced a framework for multi-robot manipulation based on a principle they call Look Ahead Together, Act Locally. The goal is to let several robots coordinate without merging them into one large controller.",
+      "The paper starts from a familiar trade-off. In a decentralized design, each robot runs its own policy on its own observations. That makes it easier to reuse pretrained single-robot policies, but a robot may not see a teammate's progress or a change to a shared object. It might begin its next operation while its teammate is still finishing the previous one.",
+      "In a centralized design, a joint policy sees all the observations and can model interactions across the team. The cost is that coordination becomes tightly coupled with generating everyone's actions. The authors want the shared view without that coupling."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The framework has two kinds of components. The first is a shared predictive Brain, which receives the observations of all robots plus a language instruction. The second is a set of Action Experts, one for each robot, which generate the actual actions.",
+      "The Brain learns to predict the collaborative future. During training, its predictions are aligned with future multi-view 3D features, so it learns to represent where the scene is heading and not only its current state. Learnable queries then turn that shared prediction into guidance specific to each robot.",
+      "Once trained, the Brain is frozen. Each single-robot policy is adapted independently, with the Brain's guidance added in residual form. Because the interface between the two stays modular, an expert can be replaced without retraining the Brain or the other controllers."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The method reaches an average success rate of 86.8% on RoboFactory, a multi-robot benchmark, and 73.5% on bimanual tasks in RoboTwin 2.0. The authors report that it consistently outperforms both decentralized and centralized baselines.",
+      "The paper also includes ablations on the 3D feature alignment, on multi-view versus single-view inputs to the Brain, and on the choice of alignment teacher. A separate experiment covers upgrading a single expert, which is the modularity claim most relevant to system builders."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The reported results come from two benchmarks, RoboFactory and RoboTwin 2.0, so performance in other settings remains to be shown. The design also depends on the Brain receiving observations from every robot, which makes communication between robots part of the system. The authors address communication and compute latency, along with limitations, in the supplementary material. Anyone planning a deployment should read those sections closely, because a shared planner is only useful if its guidance arrives in time."
+     ]
+    }
+   ],
+   "points": [
+    "A shared Brain predicts the team's future from all robots' observations",
+    "Each robot keeps its own Action Expert, adapted independently",
+    "The Brain is trained by alignment with future multi-view 3D features",
+    "86.8% average success on RoboFactory and 73.5% on RoboTwin 2.0 bimanual tasks",
+    "Individual experts can be replaced without retraining the rest"
+   ],
+   "ideas": [
+    "Build a multi-agent prototype where a coordinator with full visibility sends each worker a short, role-specific guidance message.",
+    "Freeze the coordinator's interface, swap one worker for a newer model, and measure whether the team's success rate holds.",
+    "Compare local-only, fully centralized and shared-guidance setups on the same multi-agent task to see where coordination fails."
+   ],
+   "source": "Paper",
+   "org": "National Taiwan University",
+   "url": "https://arxiv.org/abs/2612.45387",
+   "hf": "https://huggingface.co/papers/2612.45387",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.45387.png",
+   "published": "2026-12-28"
+  }
+ ]
+}

@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-29",
+  "headline": "An open full-duplex voice model that delegates while it talks",
+  "count": 3,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.44721.png"
+ },
+ {
   "date": "2026-12-28",
   "headline": "Google adds cryptanalysis safeguards to its latest Gemini models",
   "count": 4,
