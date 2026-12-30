@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useScroll, useTransfo
 import { Analytics } from "@vercel/analytics/react";
 import { RUNNERS } from "./runners";
 import Blog from "./Blog";
-import { CASES, CERTS, DESIGN, JOBS, LINKS, MOTION, NOTES, REPOS, SITES, STATS, TESTIMONIALS } from "./data";
+import { CASES, CERTS, DESIGN, EDITS, JOBS, LINKS, MOTION, NOTES, REPOS, SITES, STATS, TESTIMONIALS } from "./data";
 
 const ease = [0.22, 1, 0.36, 1];
 const W = "mx-auto max-w-[1440px] px-5 sm:px-[68px]";
@@ -121,7 +121,7 @@ function Wordmark({ compact = false, className = "" }) {
 /* ---------- navegação ---------- */
 
 const MENUS = [
-  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["grand. — Instagram campaign", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
+  ["Work", [["Products", CASES.map((c) => [c.name, `#project/${c.id}`])], ["Motion & design", [...MOTION.map((m) => [m.name.replace(" · ", " — "), "#motion"]), ["Video editing — Client reels", "#editing"], ["All films", "#motion"]]], ["Design", [...DESIGN.boards.map((b) => [b.name + " — Brand system", "#design"]), ["grand. — Instagram campaign", "#design"]]], ["Open source", REPOS.slice(0, 5).map((r) => [r.name, `${LINKS.github}/${r.name}`])]]],
   ["Clients", [["Client sites", SITES.slice(0, 6).map((x) => [x.name, x.url])], ["More", [["All client sites", "#clients"], ["Client feedback", "#feedback"], ["Comply studio", LINKS.studio]]]]],
   ["About", [["Career", [["Experience", "#experience"], ["Certifications", "#certs"], ["Engineering notes", "#notes"], ["Blog", "/kevin/blog"]]], ["Contact", [["Email", `mailto:${LINKS.email}`], ["LinkedIn", LINKS.linkedin], ["GitHub", LINKS.github]]]]],
 ];
@@ -137,6 +137,7 @@ function Search({ q, onClose }) {
     ...CASES.map((c) => ["Project", c.name, `#project/${c.id}`, c.lede]),
     ...SITES.map((x) => ["Client site", x.name, x.url, x.what]),
     ...MOTION.map((m) => ["Motion", m.name, "#motion", m.what]),
+    ...EDITS.map((m) => ["Video editing", m.name, "#editing", m.what]),
     ...REPOS.map((r) => ["Open source", r.name, `${LINKS.github}/${r.name}`, `${r.lang} · ${r.desc}`]),
     ...CERTS.map((c) => ["Certificate", c.name, c.verify || c.url, c.org]),
     ...NOTES.map((n) => ["Note", n.title, "#notes", n.tldr]),
@@ -668,8 +669,18 @@ function Motion() {
   const by = (s) => MOTION.find((m) => m.name.startsWith(s));
   const rows = [[by("Kevin"), by("Floricultura da Jô")], [by("Comply"), by("Harmonia das Flores · Estudo"), by("grand. · Free")], [by("grand. · Hire promo"), by("grand. · Hire reel"), by("Harmonia das Flores · Reel")]];
   return (
-    <Section id="motion" eyebrow="Motion design · Edits" title="Motion, edits and design." sub="Storyboarded, cut to the beat and finished with sound design. Turn the sound on for the full effect.">
+    <Section id="motion" eyebrow="Motion design" title="Brand films and motion." sub="Storyboarded, cut to the beat and finished with sound design. Turn the sound on for the full effect.">
       <div className="flex flex-col gap-10">{rows.map((r, i) => <MotionRow key={i} items={r.filter(Boolean)} />)}</div>
+    </Section>
+  );
+}
+
+/* Edição de vídeo: material do cliente (voz, celular, fotos) virando reel. */
+function Editing() {
+  return (
+    <Section id="editing" eyebrow="Video editing" title="Real footage, voices and photos, edited into reels." sub="Made for a florist in Brazil from her own photos, voice notes and phone video. In Portuguese, best with the sound on.">
+      <MotionRow items={EDITS} />
+      <p className="mt-8 text-[12.5px] text-mute">Music in the second and third reels: “Morning” by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-4">CC BY 4.0</a>, shortened and mixed under the voice.</p>
     </Section>
   );
 }
@@ -1071,6 +1082,7 @@ function Home() {
         <Work onOpen={open} />
         <Clients />
         <Motion />
+        <Editing />
         <Design />
         <HashScroll />
         <Feedback />

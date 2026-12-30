@@ -362,6 +362,12 @@ export const MOTION = [
   { name: "Harmonia das Flores · Reel", what: "15 s Instagram reel · 9:16 · springs, masks and SFX on the beat", video: "/kevin/video/motion-harmonia-flow.mp4", poster: "/kevin/video/motion-harmonia-flow.jpg" },
 ];
 
+export const EDITS = [
+  { name: "Harmonia das Flores · How many bouquets?", what: "22 s Instagram reel · 9:16 · 32 bouquets counted on the beat, then a wall of 357", video: "/kevin/video/edit-harmonia-buques.mp4", poster: "/kevin/video/edit-harmonia-buques.jpg" },
+  { name: "Harmonia das Flores · Thank-you message", what: "66 s Instagram reel · 9:16 · the owner's voice notes and a phone clip, cut into a photo album with captions", video: "/kevin/video/edit-harmonia-mensagem.mp4", poster: "/kevin/video/edit-harmonia-mensagem.jpg" },
+  { name: "Harmonia das Flores · A bouquet for every wish", what: "42 s Instagram reel · 9:16 · each spoken wish brings its own colour, until the garden opens on 2027", video: "/kevin/video/edit-harmonia-desejos.mp4", poster: "/kevin/video/edit-harmonia-desejos.jpg" },
+];
+
 export const JOBS = [
   { co: "Goiás Direto", via: "Client · through Comply", role: "MVP · economic news portal", when: "Nov 2026 to Present", pts: ["MVP of a news portal for Goiás on the AgroPujante base: editorial home, article pages, light and dark themes and app-style mobile navigation", "Scope, timeline and pricing delivered as a web page and PDF"] },
   { co: "Avodah Optical", via: "Client · with my business partner", role: "Customer service platform (SAC)", when: "Sep 2026 to Present", pts: ["Built and run the customer service platform of an eyewear distributor: WhatsApp inbox for stores, customers and sales reps, tickets and queues, knowledge base, dashboards and an AI agent layer", "Next.js 16, PostgreSQL 17 + pgvector, Redis, self-hosted Ubuntu"] },
