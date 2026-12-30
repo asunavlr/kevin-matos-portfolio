@@ -1,0 +1,372 @@
+{
+ "date": "2026-12-30",
+ "headline": "Coding agents can now repair model weights without gradients",
+ "intro": "Today's edition looks at agents that edit model weights directly, a cheaper way to validate self-improving agents, and a Korean multimodal agent model tested on live websites. It also covers two real-time audiovisual generation systems and a new approach to reconstructing hand motion from a single video.",
+ "items": [
+  {
+   "title": "When Agents Can Rewrite Model Weights",
+   "summary": "Researchers tested whether coding agents can improve a language model by editing its weights directly, with no gradients. Agents were good at controlling behaviour and repairing training faults, but there was limited evidence that they added new reasoning skills.",
+   "why": "Direct weight edits could become a third way to steer training, next to data engineering and algorithm design.",
+   "idea": "Take a small open model with a repetition problem and have a coding agent try to fix it by editing only the output row for the end-of-sequence token.",
+   "tags": [
+    "agents",
+    "model weights",
+    "training"
+   ],
+   "slug": "agents-rewrite-model-weights",
+   "deck": "A study of 48 matched editing sessions finds that agents can control and repair models by hand, but making them reason better is much harder.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Recent studies reported higher maths scores after coding agents edited the weights of large language models. One of them, Takehi et al. (2026), called the approach weight-space programming, or WSP. Without gradients, an agent edited two layers of Qwen3.5-0.8B and raised its MATH-500 accuracy from 7.9% to 48.1%.",
+      "A new paper from researchers at Zhejiang University, MaxLoop AI, ShanghaiTech University and other institutions takes a second look. When the authors retried truncated responses with thinking disabled, the original model nearly matched the edited one on MATH-500. Fixing a repetition bug accounted for much of the reported gain.",
+      "The team then asked how far weight editing extends beyond fixing generation errors. Their answer is that agents can exert substantial control over behaviour a model already has, with limited evidence of new reasoning skills."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The authors compared four agents across 48 matched editing sessions on Qwen3.5 checkpoints. The experiments cover three questions: whether agents can control behaviour, whether they can repair a model while keeping what it has learned, and whether they can extend its capabilities.",
+      "The behavioural tests check whether a model follows rules without being reminded in the prompt, and whether it refuses attacks it has not seen before. The repair tests start from damaged reinforcement learning runs and measure how much of the lost score an agent can recover. Other experiments cover decision accuracy, conversion to sparse models, and adapters for vision and speech.",
+      "The authors see a practical use between gradient updates. Agents could jointly diagnose faults, repair the current checkpoint and verify that recent gains persist. The number of weights that change at each training step has long put this kind of work beyond human reach."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "GPT-6.3 reached 95.6% mean compliance across five output rules. Across twelve damaged RL runs, it recovered 78.2% of the lost score, compared with 23.5% for a fixed script.",
+      "Small edits could go a long way. In an 800M model, changing about a thousand weights nearly eliminated cases where the model restarted after giving its answer. In a separate experiment, editing a single output row curbed repetition while retaining 96.6% of newly correct answers. The authors note that targeted repair can preserve gains that a rollback would erase."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Improving reasoning proved difficult, and the MATH-500 result shows how a generation bug can look like a reasoning gain. Results also depend strongly on which agent does the editing. On the same target checkpoints, all four main scores rose from GPT-5.6 to GPT-6 and again to GPT-6.3, and GPT-5.6 failed almost completely without gradients. Using agent teams to monitor and repair a model as it learns is presented as a direction this work motivates."
+     ]
+    }
+   ],
+   "points": [
+    "Four agents were compared across 48 matched editing sessions on Qwen3.5 checkpoints.",
+    "GPT-6.3 achieved 95.6% mean compliance across five output rules.",
+    "It recovered 78.2% of the lost score across twelve damaged RL runs, against 23.5% for a fixed script.",
+    "Fixing a repetition bug explained much of a previously reported MATH-500 gain.",
+    "Editing one output row curbed repetition and kept 96.6% of newly correct answers."
+   ],
+   "ideas": [
+    "Re-run a benchmark where your fine-tuned model improved, retrying truncated responses, to see how much of the gain comes from fixing generation errors.",
+    "Build a sandbox where a coding agent can propose weight edits to a small checkpoint, with a regression suite that accepts or rejects each one.",
+    "Compare a targeted weight repair with a full rollback on a damaged training run and measure how many newly correct answers each one keeps."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.44245",
+   "hf": "https://huggingface.co/papers/2612.44245",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.44245.png",
+   "published": "2026-12-28"
+  },
+  {
+   "title": "Ruler-SI: Adaptive Validation for Self-Improving Agents",
+   "summary": "Ruler-SI is a plug-in validation framework for agents that improve themselves. It decides how many evaluation tasks each candidate needs based on the observed score difference and the evaluation noise, instead of using a fixed budget.",
+   "why": "Evaluation can be a major cost in agent optimization loops, and noisy scores make it easy to accept changes that do not help.",
+   "idea": "Add an early-reject rule to your prompt or agent optimization loop so weak candidates stop consuming evaluation tasks.",
+   "tags": [
+    "agents",
+    "evaluation",
+    "cost"
+   ],
+   "slug": "ruler-si-adaptive-validation",
+   "deck": "A plug-in validator cuts evaluation tokens by 35% by spending the budget on the comparisons that are actually close.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Self-improving agents depend on a simple loop: propose a change, test it, and keep it if it is better. The weak point is the test. Evaluation scores are noisy, so a candidate that looks better may only have been lucky, and one that looks worse may have been unlucky.",
+      "The authors of Ruler-SI argue that existing validation strategies handle this poorly because they often rely on predefined acceptance criteria or fixed evaluation budgets. Noise varies widely across models and benchmarks, so one setting does not fit all of them. Even within the same setting, some candidates need far more evaluation tasks than others before a decision is reliable.",
+      "Their proposal is a validation framework that adapts to each comparison. It is designed as a plug-in, and the authors tested it with four different optimizers."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Ruler-SI allocates evaluation budget using two signals: the score difference observed so far and the amount of evaluation noise. A large gap with little noise can be settled quickly. A small gap with a lot of noise needs more tasks before anyone should trust the result.",
+      "Two mechanisms save budget. First, the framework rejects unpromising candidates early, so they do not go through a full evaluation. Second, a learned gate stops a comparison when further evaluation is unlikely to change the decision.",
+      "The budget saved this way is reserved for closer comparisons, where extra evidence is most useful. For engineers, a helpful way to think about it is that evaluation tasks are a shared resource. A fixed budget spends the same amount on obvious cases and hard ones, while an adaptive budget moves effort towards the hard ones."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors evaluated Ruler-SI across four optimizers, four benchmarks and two backbone models. It reduced evaluation tokens by 35% while achieving test-set gains comparable to those of native validation, meaning the validation each optimizer normally uses.",
+      "They also compared methods at matched budgets, where every approach gets the same amount of evaluation. In that setting, Ruler-SI retained more of the potential performance gains. It outperformed fixed-budget evaluation by 21 percentage points, and its margin over prior statistical tests was larger still."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The two results answer different questions, and it is worth keeping them apart. The 35% saving comes with gains that are comparable to native validation, not higher. The advantage in retained gains appears when budgets are matched. The results also cover two backbone models and four benchmarks, and the paper's own premise is that noise varies widely between settings, so teams should measure noise on their own tasks before assuming the same savings."
+     ]
+    }
+   ],
+   "points": [
+    "Ruler-SI adapts the evaluation budget to the observed score difference and noise.",
+    "It rejects unpromising candidates early and uses a learned gate to stop settled comparisons.",
+    "It cut evaluation tokens by 35% with test-set gains comparable to native validation.",
+    "At matched budgets it beat fixed-budget evaluation by 21 percentage points in retained gains.",
+    "Tests covered four optimizers, four benchmarks and two backbone models."
+   ],
+   "ideas": [
+    "Run the same agent several times on your evaluation set and record the score spread, so you know how large a gain must be before you trust it.",
+    "Write a small evaluation runner that scores candidates in batches and stops once the gap is clearly larger than the noise.",
+    "Log every accept and reject decision in your optimization loop, then replay the logs to see how many tasks you could have skipped."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.43788",
+   "hf": "https://huggingface.co/papers/2612.43788",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.43788.png",
+   "published": "2026-12-27"
+  },
+  {
+   "title": "HyperCLOVA X OMNI: A Multimodal Agent Model for Live Services",
+   "summary": "HyperCLOVA X OMNI is a multimodal model built to act as an agent on real-world services. It takes text, images, video and audio, and replies with text and tool calls. The report covers task completion on live Korean sites, cost per task and how well the model follows operator policies.",
+   "why": "It reports cost and policy compliance alongside accuracy, and shows that writing a policy in the prompt is not enough to make an agent follow it.",
+   "idea": "Change your agent harness so the facts of each request are stated first, then measure whether policy compliance improves.",
+   "tags": [
+    "agents",
+    "multimodal",
+    "web automation"
+   ],
+   "slug": "hyperclova-x-omni-agents",
+   "deck": "The model completes 88.3% of tasks on a live Korean web benchmark at 0.46 US cents each, but policy compliance remains a hard problem.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The HyperCLOVA X team has published a technical report on HyperCLOVA X OMNI, a multimodal model designed to work as an agent on real services. It accepts text, images, video and audio, and it answers with text and tool calls. The stated goals are to be useful, affordable and controllable.",
+      "The model will be available in NAVER services and across the businesses of NAVER CLOUD. The team says its training optimizations are contributed to open-source projects.",
+      "The report also introduces a compact edge model, HyperCLOVA X OMNI Edge, and a variant called HyperCLOVA X OMNI Edge Decisions. The variant returns a decision without writing text, which makes it several times faster."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The model uses an efficient mixture-of-experts architecture. For web tasks it can run in a vision-based mode, and the authors credit the architecture and the vision-based input for its low cost per task.",
+      "Control is treated as a system problem. The authors argue that an agent on shared services must keep to the line its operator sets, and their companion benchmark shows that a policy in the prompt is not enough for any of the ten models tested. They therefore build control into the running system and its harness, including stating the facts of a request first.",
+      "The same harness lets the model head a team of workers. The applications described include long-video summarization, web browsing, historical Korean documents, multi-camera monitoring and multi-drone search."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On K-OnlineWebArena, an internal benchmark of 692 tasks on 24 live Korean sites, the model completes 88.3% of tasks in its vision-based mode. That is within 3.9 points of the best commercial API model in the comparison. One task costs 0.46 US cents at the GPU rental price, the lowest of six measured models.",
+      "Among open models of a similar class, it scores highest on 10 of 12 Korean benchmarks and 6 of 10 tool-use benchmarks. With the facts of a request stated first, it follows the policy in 47.2% of episodes, up from 34.4%."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Even with the harness change, the model follows the policy in fewer than half of the benchmark's episodes. K-OnlineWebArena is an internal benchmark, and twelve of the benchmarks in the report come from the team itself. The authors also share three lessons that scores do not show: using in-context examples has to be trained, long inputs are better searched than read, and once a model can ground, grounding scores stop predicting task completion."
+     ]
+    }
+   ],
+   "points": [
+    "The model takes text, images, video and audio, and replies with text and tool calls.",
+    "It completes 88.3% of 692 tasks across 24 live Korean sites in a vision-based mode.",
+    "Each task costs 0.46 US cents at the GPU rental price, the lowest of six measured models.",
+    "Stating the facts of a request first raised policy compliance from 34.4% to 47.2%.",
+    "A policy in the prompt was not enough for any of the ten models tested."
+   ],
+   "ideas": [
+    "Build a small policy test set for your own agent and measure how often it breaks a rule that is written in the prompt.",
+    "Track cost per completed task for your web agent, not only its success rate, and compare models on both.",
+    "Give an agent a search tool over a long document or transcript and compare its answers with those from reading the full input."
+   ],
+   "source": "Paper",
+   "org": "HyperCLOVA X",
+   "url": "https://arxiv.org/abs/2612.43893",
+   "hf": "https://huggingface.co/papers/2612.43893",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.43893.png",
+   "published": "2026-12-29"
+  },
+  {
+   "title": "GWM-Elysium-v1: An Agent-Driven World Model for Real-Time Streaming",
+   "summary": "GWM-Elysium-v1 is an interactive world model that pairs an agent-based planner with a streaming audiovisual renderer. It turns multimodal inputs into continuous 720p video with synchronized audio in real time, and one renderer is shared across seven tasks.",
+   "why": "It shows a clear way to split planning from generation while keeping state consistent across many user turns.",
+   "idea": "Prototype a planner that keeps a structured world state and sends timed instructions to any streaming video generator.",
+   "tags": [
+    "world models",
+    "video",
+    "real-time"
+   ],
+   "slug": "gwm-elysium-v1-world-model",
+   "deck": "A planner and a renderer share one stateful reference sequence, so a generated scene stays coherent when the user changes direction.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "The SII-OpenGWM Elysium Team has presented GWM-Elysium-v1, which it describes as an agent-driven, real-time, omni streaming interactive world model. The system combines agent-based planning with real-time audiovisual generation.",
+      "The problem it targets is a gap between two kinds of work. An interactive world has to reason about how things evolve, and it also has to render those changes with rich detail while staying consistent. Conventional generative models are primarily designed for offline synthesis, so they do not fit this setting well.",
+      "The result is a single system that covers seven interactive media tasks and produces continuous 720p video with synchronized audio."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The design has two main parts, the Omni Planner and the Omni Streaming Renderer. They are built together around a stateful multimodal reference sequence. This acts as a unified control protocol: it connects high-level intentions with fine-grained generation and preserves the state of the world across interactions.",
+      "To reach real-time speed, the team transformed a bidirectional base model into a few-step, controllable causal renderer. Training is progressive. It moves from multitask foundation training to chunk-wise causal teacher forcing, then to interleaving multiple events, and finally to short- and long-horizon distillation.",
+      "Changing instructions in the middle of a stream can create visible seams. The team addresses this with segment-aligned scoring that uses frame context from before the switch. The serving side includes a disaggregated streaming runtime, selective FP8, and hybrid rendering that combines 3D Gaussian splatting with video for geometrically consistent spatial interactions."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The clearest result is on seams. Segment-aligned scoring with pre-switch frame context reduced the seam break rate from 17.5% to 0.6% across 238 multi-turn sessions.",
+      "The authors report that the model outperforms its bidirectional base model across all five benchmarks and surpasses specialist editors and renderers. It ranks first on RefVIE-Bench, WorldDraft and the generalization split of SolarRenderer-Bench, ahead of leading commercial models."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The top rankings apply to specific benchmarks, and for SolarRenderer-Bench the claim covers the generalization split only. The authors present the results as a demonstration of potential for uses such as live creation, conversational avatars, spatial exploration and embodied play. For engineers, the open question is how the planner and renderer behave in products with longer sessions and less predictable users than a benchmark provides."
+     ]
+    }
+   ],
+   "points": [
+    "The system pairs an Omni Planner with an Omni Streaming Renderer.",
+    "It produces continuous 720p video with synchronized audio in real time.",
+    "One causal, few-step renderer is shared across seven tasks.",
+    "Seam break rate fell from 17.5% to 0.6% across 238 multi-turn sessions.",
+    "It ranks first on RefVIE-Bench, WorldDraft and the generalization split of SolarRenderer-Bench."
+   ],
+   "ideas": [
+    "Define a small JSON protocol for scene state, references and timed events, and use it to drive a video model across several turns.",
+    "Write a test that switches instructions mid-stream in a video generator and flags visible breaks at the boundary.",
+    "Build an interactive story demo where an agent updates a persistent world state and a separate model renders each change."
+   ],
+   "source": "Paper",
+   "org": "OpenGWM",
+   "url": "https://arxiv.org/abs/2612.45408",
+   "hf": "https://huggingface.co/papers/2612.45408",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.45408.png",
+   "published": "2026-12-28"
+  },
+  {
+   "title": "YiMu v1: Real-Time Avatars You Can Direct With Text",
+   "summary": "YiMu v1 from Huawei Noah's Ark Lab generates synchronized speech and video for an avatar in real time. It needs a reference image, a voice reference and a stream of text instructions, and users can change speech, movement and the scene during generation.",
+   "why": "A time to first token of 900 ms makes a controllable video avatar practical to consider for live dialogue.",
+   "idea": "Sketch a support or tutoring avatar where a language model streams both the words and the stage directions.",
+   "tags": [
+    "avatars",
+    "video",
+    "real-time"
+   ],
+   "slug": "yimu-real-time-avatar",
+   "deck": "Huawei's first YiMu model streams 768p avatar video at 24 fps and takes new instructions while it runs.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Huawei Noah's Ark Lab has introduced YiMu, a family of models for interactive video generation. The first release in the series, YiMu v1, focuses on real-time audiovisual avatars.",
+      "The model takes three inputs: a reference image, a voice reference and a stream of text instructions. From these it jointly generates synchronized speech and video. Users can select the avatar's timbre, direct its speech and body movements, specify how it interacts with objects, and edit the scene while generation is running.",
+      "The team lists digital human assistants, interactive video editing and film production among the applications that recent progress in this area has enabled."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Many video diffusion transformers denoise all frames of a clip together. Each frame can attend to the whole sequence, but the first frame arrives late and new instructions are hard to add along the way. Causal generation avoids this by producing successive chunks based on the video so far.",
+      "YiMu v1 adapts the bidirectional MiniMax-H3 backbone to causal autoregressive generation. This happens in two stages of teacher forcing, first on general videos and then on avatar videos with time-aligned annotations for speech, actions and edits.",
+      "Two more steps make it fast and stable. Causal ODE distillation allows generation in a few steps. Windowed distribution matching distillation over long rollouts reduces error accumulation and narrows the gap between training and inference. That gap exists because a model trained on real history must rely on its own predictions once it is deployed."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "With parallel execution and low-precision inference, YiMu v1 streams 768p video at 24 fps with a time to first token of 900 ms.",
+      "The authors tested it on minute-long interactive scenarios and report competitive visual quality, audiovisual synchronization and instruction following. The evaluation also includes a user study with pairwise comparisons and a check on whether the spoken content is faithful."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors describe the quality results as competitive, which is a more modest claim than leading on every measure. The speed figures depend on parallel execution and low-precision inference, so a simpler setup should not be expected to match them. The experiments cover scenarios about a minute long, which leaves open how the avatar holds up in much longer sessions. Camera control and action control are not part of this version: the team plans to extend the YiMu family to streaming models that support them."
+     ]
+    }
+   ],
+   "points": [
+    "YiMu v1 generates synchronized speech and video from an image, a voice reference and streamed text.",
+    "Users can direct speech, movement, object interaction and scene edits during generation.",
+    "It streams 768p video at 24 fps with a 900 ms time to first token.",
+    "It adapts the bidirectional MiniMax-H3 backbone to causal autoregressive generation.",
+    "Camera- and action-controlled models are planned for the YiMu family."
+   ],
+   "ideas": [
+    "Design an instruction format that separates speech, actions and scene edits, and have a language model emit all three as a timed stream.",
+    "Measure the full latency of a voice assistant you already run and work out how much room is left for a 900 ms video start.",
+    "Prototype a presenter tool where a script with inline stage directions controls an avatar scene by scene."
+   ],
+   "source": "Paper",
+   "org": "HUAWEI Noah's Ark Lab",
+   "url": "https://arxiv.org/abs/2612.45409",
+   "hf": "https://huggingface.co/papers/2612.45409",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.45409.png",
+   "published": "2026-12-28"
+  },
+  {
+   "title": "HandCrafter: 3D Hand Motion From a Single Video",
+   "summary": "HandCrafter reconstructs 3D hand motion from one ordinary video by generating extra viewpoints with a video diffusion model. It is designed for clips where hands are holding objects and fingers are often hidden.",
+   "why": "Hand tracking that copes with occlusion is useful for VR, AR and embodied interaction, where multi-camera setups are not always possible.",
+   "idea": "Collect short clips of hands using tools and test how current single-view hand trackers behave when the fingers disappear behind the object.",
+   "tags": [
+    "computer vision",
+    "3D",
+    "diffusion"
+   ],
+   "slug": "handcrafter-3d-hand-motion",
+   "deck": "When an object hides the fingers, this method synthesizes other camera angles and uses them to work out where the hand is.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Tsinghua University, South China University of Technology and Shadow AI have presented HandCrafter, a framework that recovers 3D hand motion from a single monocular video.",
+      "The hard case is hand-object interaction. When someone holds or manipulates an object, their fingers and palm are frequently covered, and the occlusion can last for many frames. Important hand positions may then never be visible in the input. Temporal cues help keep motion continuous, but they have limited power to resolve where hidden parts of the hand really are.",
+      "Existing methods mainly infer motion from evidence inside the observed video. HandCrafter instead builds additional viewpoints and uses them as extra spatial cues."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The process starts with an off-the-shelf geometry foundation model, which warps the input video into novel viewpoints. The warped views are incomplete but spatially aligned. An adapted video diffusion model then completes them.",
+      "HandCrafter does not decode the generated views into auxiliary images. It reads hand motion directly from the multi-view diffusion representations, reasoning over time and across viewpoints together. The output is a unified set of MANO parameters, which describe the pose and shape of a hand.",
+      "The estimator also skips the usual step of detecting and cropping the hand. It uses sparse 2D joint anchors to locate the hand in space, which makes the reconstruction crop-free. Multi-view data of hands and objects is scarce, so the team mixes a limited amount of it with scalable monocular supervision. This lets the cross-view and temporal modeling learn from a broader range of examples."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors report superior performance under severe occlusion and strong generalization across diverse in-the-wild videos of hands and objects. Some design choices raise practical questions for anyone planning to use the method. The pipeline depends on an external geometry model for its first step, so errors there could carry forward. It also runs a video diffusion model as part of reconstruction, which makes inference cost an important thing to check, and the paper includes an appendix section on that topic. Finally, the added viewpoints are synthesized, so they are informed estimates of hidden fingers and not direct observations. Applications that need exact finger positions should validate the output against real multi-camera footage."
+     ]
+    }
+   ],
+   "points": [
+    "HandCrafter recovers 3D hand motion from a single monocular video.",
+    "It warps the video into new viewpoints and completes them with an adapted video diffusion model.",
+    "Motion is decoded from diffusion representations as unified MANO parameters.",
+    "Sparse 2D joint anchors replace hand detection and cropping.",
+    "Training mixes limited multi-view data with scalable monocular supervision."
+   ],
+   "ideas": [
+    "Build a small occlusion benchmark by recording the same hand action from two cameras and using the second view as a check.",
+    "Prototype a pipeline that turns single-camera videos of manual tasks into hand motion data for an AR tutorial.",
+    "Try warping one of your own clips to a new viewpoint with a geometry model to see how much of the hand is missing before completion."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.45443",
+   "hf": "https://huggingface.co/papers/2612.45443",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.45443.png",
+   "published": "2026-12-28"
+  }
+ ]
+}

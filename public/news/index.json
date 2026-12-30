@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-30",
+  "headline": "Coding agents can now repair model weights without gradients",
+  "count": 6,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.44245.png"
+ },
+ {
   "date": "2026-12-29",
   "headline": "An open full-duplex voice model that delegates while it talks",
   "count": 3,
