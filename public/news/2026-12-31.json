@@ -1,0 +1,377 @@
+{
+ "date": "2026-12-31",
+ "headline": "SkyCUA cuts computer-use agent model time from 134 to 33 seconds",
+ "intro": "Today's edition is all research papers, with a focus on agents that act: clicking through software, controlling robots and producing finished media. Several of them address the same engineering problem, which is how to keep the benefits of explicit reasoning and planning without paying for them at every step.",
+ "items": [
+  {
+   "title": "SkyCUA: computer-use agents that click without writing out their reasoning first",
+   "summary": "SkyCUA is a dual-speed framework for computer-use agents, with authors from Shanghai Jiao Tong University, Alibaba's Accio Team and other institutions. A fast policy predicts clicks in one forward pass, while a slow reasoning policy on the same frozen backbone steps in when a decision is hard. On WebArena-282, the 27B version raises task completion from 54.26% to 62.77% and cuts model time per task from 134.0 to 32.8 seconds.",
+   "why": "It suggests that much of the latency in GUI agents comes from reasoning before routine clicks, and that this cost can be reduced without losing task completion.",
+   "idea": "Add a router to your own browser agent that uses a fast action call by default and calls a reasoning model only when progress stalls.",
+   "tags": [
+    "agents",
+    "computer use",
+    "latency"
+   ],
+   "slug": "skycua-real-time-computer-use-agents",
+   "deck": "A fast policy handles routine clicks in a single forward pass, and a slow policy steps in for the difficult ones.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Computer-use agents look at a screenshot and decide what to do next. Many of them write a reasoning trace before each action, which delays even routine clicks. Long inference times can make an agent miss moving targets and slow down tasks with many steps.",
+      "Simply turning reasoning off is not a good fix. The SkyCUA authors report that disabling explicit reasoning in their 27B backbone drops WebArena-282 completion from 54.26% to 40.78%. Their goal is an agent that acts at single-pass speed while keeping the decision quality of explicit reasoning.",
+      "Their answer is a pair of policies that share one frozen vision-language backbone. The fast policy acts directly. The slow policy keeps the model's native reasoning and is used only when needed."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The first piece is one-pass action prediction. The team adds learned slots, lightweight adapters and structured spatial heads to the frozen backbone. The fast policy selects an operation from the action schema and a location from a finite grid defined by the visual tokens of the current screen. That avoids generating the action token by token.",
+      "The second piece is reasoning internalization. Demonstrations show which target an expert picked, but rarely why it beat similar alternatives. So a frozen teacher reads an explicit rationale, and the fast policy is trained to match the teacher's hidden state just before the action. The supervision target has a fixed size however long the rationale is, and the fast policy never has to write a rationale itself.",
+      "The third piece is collaboration across steps. When a decision is ambiguous or progress stalls, the slow policy takes over for one step. It acts, then leaves a short plan that guides the fast steps that follow. Because the backbone is frozen, both modes run on the same weights."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On Aim Trainer, a reactive task, SkyCUA-9B lowers mean response time from 2,091 to 208.3 milliseconds per target compared with native reasoning. That is roughly a tenfold reduction.",
+      "On WebArena-282, SkyCUA-27B moves completion from 54.26% to 62.77% and cuts model time per task from 134.0 to 32.8 seconds. The same model reaches 65.62% on OSWorld-50 and 84.57% on ScaleWoB-162."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors say SkyCUA outperforms native reasoning on most multi-step benchmarks, not all of them. They also describe remaining boundaries on games and static grounding. The names OSWorld-50 and WebArena-282 refer to benchmark subsets, so the scores should not be compared directly with full-benchmark results. An objective for predicting the plan-conditioned state from the task and history alone is described as optional."
+     ]
+    }
+   ],
+   "points": [
+    "Fast and slow policies share one frozen vision-language backbone",
+    "Clicks are predicted in one forward pass over a grid of visual tokens",
+    "WebArena-282 completion rises from 54.26% to 62.77% with the 27B model",
+    "Model time per WebArena-282 task falls from 134.0 to 32.8 seconds",
+    "Aim Trainer response time falls from 2,091 to 208.3 ms with the 9B model"
+   ],
+   "ideas": [
+    "Log per-step latency in an existing browser agent and measure how much of it is spent on reasoning before routine clicks.",
+    "Build a stall detector that watches for repeated or unchanged screenshots and escalates one step to a reasoning model.",
+    "Have the reasoning model return a short plan along with its action, then pass that plan to the fast model for the next few steps."
+   ],
+   "source": "Paper",
+   "org": "Accio",
+   "url": "https://arxiv.org/abs/2612.48821",
+   "hf": "https://huggingface.co/papers/2612.48821",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.48821.png",
+   "published": "2026-12-30"
+  },
+  {
+   "title": "OmniALE tests whether agents can finish professional audio-visual work",
+   "summary": "Omni Agents' Last Exam (OmniALE) is a benchmark of 88 long professional audio-visual tasks across 8 domains, from NJU-LINK Lab at Nanjing University and Alibaba. Agents must deliver production-ready files, which are checked by a layered verification system. The top configuration, Claude Opus 5.6, averages 62.34 out of 100.",
+   "why": "It grades finished deliverables instead of text answers, and shows that many zero scores come from missing files or failed checks.",
+   "idea": "Add a hard gate to your agent pipeline that rejects a run when the expected output file is missing, unreadable or cannot be rebuilt from its project.",
+   "tags": [
+    "benchmarks",
+    "agents",
+    "multimodal"
+   ],
+   "slug": "omniale-audio-visual-agent-benchmark",
+   "deck": "A benchmark of 88 production tasks asks agents for usable media files, and the best score is 62.34 out of 100.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Identifying a sound or describing a clip is not the same as doing the job of a sound designer or a localization team. Professionals are expected to hand over finished work: a mix that fits the picture, synchronized subtitles and dubbing, edited footage or a report backed by evidence.",
+      "The authors argue that existing benchmarks miss this. They say those tests focus mainly on audio-visual question answering, software tasks that do not need both sound and vision, or isolated media edits. None of these captures the chain of dependent decisions found in real production work.",
+      "OmniALE is their attempt to fill that gap. It contains 88 long-horizon tasks across 8 domains, and both sound and vision are essential to completing them. The team evaluated 17 frontier model and harness configurations over three rounds."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "All agents work in the same GPU environment. It includes professional media software and 24 local specialist models that agents can call. A shared environment keeps the available tools consistent across configurations.",
+      "Grading happens on the host side in three layers. Layer 0 checks submission integrity and reproducibility, which can include re-rendering the project. Layer 1 applies deterministic metrics for the domain. Layer 2 covers perceptual and editorial quality, using multimodal models as judges.",
+      "The weights vary by task. In one example, Layer 1 is worth 15 points and model judging is worth 85. In a previsualization example, scene and audio checks carry 60 points and blind judging carries 40. The paper also covers a trajectory compliance audit and the detection and correction of erroneous zero scores."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "Claude Opus 5.6 ranks first, with an average of 62.34 out of 100 across three rounds. Even the leading configuration is therefore well short of full marks on this set of tasks.",
+      "The failure breakdown is useful for builders. Missing deliverables or failed verification gates account for 70.5% of zero scores. Across errors more broadly, perception and understanding remain the leading source."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Part of the grading relies on multimodal model judges, and in at least one example that layer carries most of the points. Results describe combinations of a model and a harness, so a score should not be read as a measure of the model alone. The authors also analyze subagent delegation overhead, score stability across rounds and how rankings change by domain, all of which matter when choosing a setup for a specific kind of work."
+     ]
+    }
+   ],
+   "points": [
+    "88 long-horizon tasks across 8 professional audio-visual domains",
+    "17 model and harness configurations tested over three rounds",
+    "Claude Opus 5.6 ranks first with an average of 62.34 out of 100",
+    "70.5% of zero scores come from missing deliverables or failed gates",
+    "Agents share one GPU environment with 24 local specialist models"
+   ],
+   "ideas": [
+    "Write a three-layer checker for your own agent that covers file integrity first, then deterministic metrics, then a model judge.",
+    "Create a small benchmark from real tasks in your team and grade the final files instead of the agent's closing message.",
+    "Run the same model in two different harnesses on identical tasks to see how much the harness affects the result."
+   ],
+   "source": "Paper",
+   "org": "NJU-LINK Lab",
+   "url": "https://arxiv.org/abs/2612.48994",
+   "hf": "https://huggingface.co/papers/2612.48994",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.48994.png",
+   "published": "2026-12-30"
+  },
+  {
+   "title": "WoRV-0: a 9B model that controls robots with memory and reasoning",
+   "summary": "WoRV-0 is a 9B vision-language model trained in simulation to remember, reason and act while controlling a robot through text. It reaches 93.1% success on RoboMME after 401 H200 GPU-hours of supervised robot training on 26K simulated demonstrations. The authors say the weights, code and data are available.",
+   "why": "It shows that a compact model can reach a frontier-level score on a memory-heavy robot benchmark when its training data records what an expert remembered and decided.",
+   "idea": "Record memory updates and decisions alongside actions in your own agent traces, then use them as fine-tuning data for a smaller model.",
+   "tags": [
+    "robotics",
+    "open weights",
+    "training data"
+   ],
+   "slug": "worv-0-robot-control-memory-reasoning",
+   "deck": "Simulated demonstrations that capture memory and decisions help a small model do what other open-weight robot models struggle with.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Frontier vision-language models can control robots through plain text. They receive an instruction and camera images, write motion commands, then look at the new observations and continue. This lets them use earlier observations and revise decisions as a task unfolds.",
+      "Smaller open-weight models have struggled when a task needs memory. On RoboMME, GPT-6 Astra solves 92.1% of episodes zero-shot, while the three open-weight robot control models the authors evaluated reach between 2.6% and 18.5%.",
+      "WoRV-0 is a 9B model built to close that gap. It comes from researchers at MAUM.AI, Seoul National University, KAIST and ETH Zurich."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The core problem is that the same scene can call for different actions depending on what happened before. A robot counting completed placements has to tell successful transfers from missed grasps. In one Mind2Act World task, a robot tests how four unlabelled buttons move a slider. When the slider resets and a target appears, only those earlier experiments tell it which button to press.",
+      "The team generates training data by running reactive experts in simulation. At each decision, a data engine records the expert's memory updates, reasoning and actions, using only the evidence available up to that point. The model therefore learns from what the expert knew at the time.",
+      "Control happens through Adaptive Keypose, a text-based action representation. It specifies how the robot should move and when it should request feedback. The paper frames robot control as a multi-turn conversation."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "A single checkpoint reaches 93.1% success on RoboMME, scores 33.8 on the Mind2Act World Clean validation split and reaches 71.5% success on LIBERO-PRO. Training used 401 H200 GPU-hours of supervised robot training on 26K simulated demonstrations.",
+      "The authors compare efficiency with figures reported for PEAR, another robot control model. WoRV-0 uses about 1/82 of the robot training GPU-hours and about 1/84 of the model time per LIBERO-PRO episode."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The training demonstrations are simulated, and the headline results are benchmark scores, so they should not be read as evidence of performance on physical robots. The 401 GPU-hours cover supervised robot training only. Reasoning tasks also remain hard. On the Clean test split of the Mind suite, GPT-6 Astra scores 55.9 in a separate agent track and the leading end-to-end policy scores 17.8. WoRV-0's 33.8 is on the validation split, so the figures are not directly comparable."
+     ]
+    }
+   ],
+   "points": [
+    "9B vision-language model that controls robots through text",
+    "93.1% success on RoboMME, against 92.1% zero-shot for GPT-6 Astra",
+    "401 H200 GPU-hours of robot training on 26K simulated demonstrations",
+    "71.5% success on LIBERO-PRO with the same checkpoint",
+    "Weights, code and data are listed as available"
+   ],
+   "ideas": [
+    "Download the released checkpoint and study how it writes memory updates during a multi-step simulated task.",
+    "Build a small simulator with a hidden rule, such as unlabelled buttons, and test whether your agent can infer and later apply it.",
+    "Design a text action format for your own agent that includes an explicit field for when to stop and request new observations."
+   ],
+   "source": "Paper",
+   "org": "worv-ai",
+   "url": "https://arxiv.org/abs/2612.47164",
+   "hf": "https://huggingface.co/papers/2612.47164",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.47164.png",
+   "published": "2026-12-29"
+  },
+  {
+   "title": "PreciseGen gives unified image models better control over object placement",
+   "summary": "PreciseGen is a plan-and-execute framework for image generation and editing, from researchers at MMLab, CUHK and Adobe Research. The understanding part of a unified model writes a plan of bounding boxes and captions, and the generation part follows it through two attention-level changes. Those two changes add no trainable parameters or modules.",
+   "why": "It explains why putting coordinates in a prompt often fails, and offers a way to bind each object description to a region of the image.",
+   "idea": "Prototype an image editor where a model first proposes editable boxes and captions, and the user adjusts them before anything is generated.",
+   "tags": [
+    "image generation",
+    "multimodal",
+    "editing"
+   ],
+   "slug": "precisegen-precise-image-generation-editing",
+   "deck": "The model plans boxes and captions first, then routes each caption only to the image tokens inside its box.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Unified multimodal models combine an understanding tower and a generation tower in one architecture. The hope is that each capability helps the other. In practice, the authors say, these models still struggle to place several objects correctly or to make precise edits such as moving and resizing.",
+      "They describe the cause as a disconnect inside the model. In one example, the understanding tower accurately gives the target size and coordinates of a photograph. Yet generating directly from the same instruction produces a photograph that is too large and in the wrong place.",
+      "Feeding the written plan to the generation tower does not solve it either. The tower struggles to map text such as \"[1077, 384, 1393, 630]\" to an actual location in the image. PreciseGen is designed to bridge that gap."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The framework has two stages. In planning, the understanding tower outputs bounding boxes and detailed descriptions. For generation, the plan covers individual objects. For localized editing, it covers only the edited object. No external model is used for this step. In execution, the plan is combined with the original instruction to guide the generation tower.",
+      "The first execution mechanism is Region-Aware Routing Attention. It uses the planned coordinates to find the visual tokens that belong to each object. Each object caption is then visible only to those tokens and is masked from all others. This ties a description to its region at token level.",
+      "The second is Boundary-Aligned RoPE. Visual tokens are downsampled patches, so a token on the edge of a box mixes pixels from inside and outside it. PreciseGen shifts the position indices of these boundary tokens to the box edges when they attend to the matching caption. That gives the model more exact edge information than token routing alone."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The team also built PreciseGen360K, a dataset with bounding boxes and descriptions for individual objects in generation and for target objects in editing. Both execution mechanisms add zero trainable parameters. The authors report that PreciseGen significantly improves fine-grained synthesis in unified models."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The approach depends on the quality of the plan, since the boxes and captions decide where each description applies. It is also designed for unified models that already have a capable understanding tower, so it is not presented as a drop-in fix for every image generator. The paper includes a section on failure cases, which is worth reading before building on the method. Code and dataset are listed as available on the project page."
+     ]
+    }
+   ],
+   "points": [
+    "The understanding tower plans object boxes and captions before generation",
+    "Each caption is visible only to the visual tokens inside its box",
+    "Boundary tokens get shifted position indices to sharpen box edges",
+    "The two execution mechanisms add no trainable parameters or modules",
+    "The PreciseGen360K dataset covers both generation and editing"
+   ],
+   "ideas": [
+    "Build a layout preview that draws the planned boxes over a blank canvas so users can correct positions before generating.",
+    "Write a test set of move and resize instructions and score your current image model by comparing detected boxes with requested ones.",
+    "Experiment with region-based attention masks in an open image model to see how much they reduce attribute mixing between objects."
+   ],
+   "source": "Paper",
+   "org": "Adobe Research",
+   "url": "https://arxiv.org/abs/2612.47191",
+   "hf": "https://huggingface.co/papers/2612.47191",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.47191.png",
+   "published": "2026-12-29"
+  },
+  {
+   "title": "Reelvolve: code-video agents that revise their own production pipeline",
+   "summary": "Reelvolve is a Tencent framework for agents that write 3D scene programs, render rough proxy videos and use them to guide a video model. The agent runs its own experiments and updates its instructions, tools or workflows based on the evidence. Its overall score beats the initial agent by 7.1% with MiniMax H3 and 6.0% with Seedance 2.5.",
+   "why": "It treats agent improvement as controlled experiments on the whole pipeline, an approach that goes further than editing prompts.",
+   "idea": "Let an agent propose one change to its own workflow, replay saved traces with and without it, and keep the change only if scores improve.",
+   "tags": [
+    "agents",
+    "video generation",
+    "self-improvement"
+   ],
+   "slug": "reelvolve-self-evolving-code-video-agents",
+   "deck": "Agents learn from their own experiments how much control should sit in code and how much should be left to the video model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Video models can produce attractive clips from text or reference images, but precise control over space and timing is still difficult. Code-video agents tackle this by writing 3D scene programs that set the layout, subject motion and camera path. The rendered result, called a proxy video, then guides the video model.",
+      "This creates two opposite failures. In under-following, the generated video departs from the trajectories, interactions or timing set in code. In over-following, it copies the proxy's coarse geometry, basic materials and stiff motion.",
+      "The paper uses a relay race to illustrate the problem. Runner trajectories alone may leave the exact moment of the baton exchange unclear. Adding hand movements clarifies the timing, but can also carry the stiffness of the simple animation into the final video. Because of this trade-off, the authors say it is difficult to handcraft one general strategy."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "Reelvolve lets the strategy evolve with experience. Code is used to express a single scene, but also to run controlled experiments on video generation and to store production strategies shared across tasks. The paper describes this experimentation as working through trace replay.",
+      "The agent can revise itself at several levels. It can refine behavioral instructions, develop reusable tools or restructure whole workflows. It chooses the size of the revision using evidence from its own experiments, with the aim of improving scene construction and video conditioning together.",
+      "Progress is kept through what the authors call dual inheritance. Programs preserve production capabilities that have been validated, while knowledge preserves insights gained during exploration."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The authors introduce CVRSI-Bench to evaluate recursive self-improvement in code-video agents. The evolved agent's overall score exceeds the initial agent's by 7.1% with MiniMax H3 and by 6.0% with Seedance 2.5. They report gains in both spatiotemporal control and video quality."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The gains are measured against the framework's own starting agent, on a benchmark introduced in the same paper. The authors' design principles also point to risks. They encourage competing hypotheses to counter the model's exploration biases, and they treat the judge and diagnostic system as an implicit optimization objective. In other words, what the judge rewards shapes what the agent becomes, so evaluation design needs as much care as the agent."
+     ]
+    }
+   ],
+   "points": [
+    "Agents write 3D programs and render proxy videos to guide a video model",
+    "It targets both under-following and over-following of the proxy",
+    "Revisions can affect instructions, tools or whole workflows",
+    "Overall score rises 7.1% with MiniMax H3 and 6.0% with Seedance 2.5",
+    "CVRSI-Bench is introduced to measure recursive self-improvement"
+   ],
+   "ideas": [
+    "Render the same scene at several levels of proxy detail and compare how closely a video model follows each one.",
+    "Keep two stores for your agent, one for validated tools and one for lessons learned, and load both at the start of each task.",
+    "Require your self-improving agent to write two competing explanations for a failure before it is allowed to change its workflow."
+   ],
+   "source": "Paper",
+   "org": "Tencent",
+   "url": "https://arxiv.org/abs/2612.45391",
+   "hf": "https://huggingface.co/papers/2612.45391",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.45391.png",
+   "published": "2026-12-28"
+  },
+  {
+   "title": "LYNIC models hospital stays as sequences of timed clinical events",
+   "summary": "LYNIC is a medical world model from Ant Health that learns how inpatient stays unfold over time. It was pretrained on 2.09 million stays from 1.49 million patients and predicts both when the next clinical event will happen and what it will represent. Its frozen representations were evaluated on 606 prediction and retrieval tasks.",
+   "why": "It is a detailed example of learning from irregular event streams that mix structured codes with free text, a pattern that also appears outside healthcare.",
+   "idea": "Train a small model on your own product event logs to predict the time and embedding of the next event, then reuse its frozen state for search.",
+   "tags": [
+    "healthcare",
+    "world models",
+    "embeddings"
+   ],
+   "slug": "lynic-clinical-trajectory-world-model",
+   "deck": "A model pretrained on 506.4 million clinical events predicts what comes next in a hospital stay, and when.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A hospital stay generates a stream of notes, lab results, imaging reports, medication orders and procedures. These events arrive at irregular intervals, and patients admitted with the same diagnosis can follow very different paths. Decisions such as detecting organ failure early or planning a safe discharge depend on anticipating what comes next.",
+      "The authors say many existing models handle only part of this. Text encoders compress notes into a single static vector, which can obscure the timing of events and dilute important admission findings. Models built on structured records follow ordered medical codes, but leave out the reasoning and examination findings written only in free text.",
+      "LYNIC, from the LYNIC Project Team at Ant Health, aims to combine both. It is described as a medical world model that learns the dynamics of inpatient trajectories."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The model places different kinds of clinical data in one shared representation space. That space covers more than 53,000 standardized concepts across diagnoses, medications, laboratory tests, examinations and procedures, along with free-text narratives.",
+      "Training is self-supervised. LYNIC learns to predict the timing of the next clinical event and that event's representation in the shared space. The architecture includes event encoding, a causal history encoder and joint prediction of event timing and content.",
+      "At inference, the model combines embeddings of observed events with embeddings of events it predicts. The result is a single patient representation that reflects both the history and a forecast. The evaluation used these representations frozen, across many different downstream tasks."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The corpus contains 506.4 million clinical events, and pretraining used 2.09 million stays from 1.49 million patients. Evaluation covered 606 prediction and retrieval tasks in 10 clinical task families, involving 37,074 patients from two hospital cohorts.",
+      "The tasks include discharge diagnoses, laboratory abnormalities, clinical deterioration, in-hospital mortality, length of stay and post-discharge outcomes. The authors also show retrieval uses: finding patients with similar trajectories, and finding candidate cohorts from free-text eligibility criteria."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The evaluation draws on two hospital cohorts, so performance in other health systems remains a question. The authors describe the clinical search engine use as a potential application and present LYNIC as a foundation for clinical prediction and research. They also note that a patient's underlying physiological state cannot be observed directly, so any such model works from recorded events and not from the condition itself."
+     ]
+    }
+   ],
+   "points": [
+    "Pretrained on 2.09 million stays from 1.49 million patients",
+    "The corpus holds 506.4 million clinical events",
+    "Shared space covers over 53,000 clinical concepts plus free text",
+    "Predicts both the timing and the representation of the next event",
+    "Evaluated on 606 tasks involving 37,074 patients from two cohorts"
+   ],
+   "ideas": [
+    "Model support tickets or user sessions as timed events and test whether predicting the next event improves churn or escalation forecasts.",
+    "Build a similarity search over event sequences so users can find past cases that unfolded in a similar way.",
+    "Compare a single static text embedding with an ordered event encoder on the same records to see how much timing information matters."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.47620",
+   "hf": "https://huggingface.co/papers/2612.47620",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.47620.png",
+   "published": "2026-12-30"
+  }
+ ]
+}

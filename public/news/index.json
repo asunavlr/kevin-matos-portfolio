@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-12-31",
+  "headline": "SkyCUA cuts computer-use agent model time from 134 to 33 seconds",
+  "count": 6,
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.48821.png"
+ },
+ {
   "date": "2026-12-30",
   "headline": "Coding agents can now repair model weights without gradients",
   "count": 6,
