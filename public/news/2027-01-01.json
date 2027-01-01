@@ -1,0 +1,255 @@
+{
+ "date": "2027-01-01",
+ "headline": "Banyan gives agents a map to 125,000 public data variables",
+ "intro": "Today's edition leads with Agentic Resource Discovery 1.0 and Banyan, which let agents find public datasets and fetch live numbers from the publisher. Three papers follow: a compact open agent that uses computers through the screen alone, a diffusion model that reuses its own layers, and robot models that improve by imagining videos.",
+ "items": [
+  {
+   "title": "Agentic Resource Discovery 1.0 and Banyan connect agents to open data",
+   "summary": "Agentic Resource Discovery (ARD) has reached 1.0, and together with the Open Knowledge Format (OKF) it gives agents a standard way to find and use data. Banyan is a discovery service built on both, covering over 125,000 public variables from publishers such as the SEC, the World Bank, Eurostat and the US Census. It returns descriptions of data sources, and the agent then fetches live numbers from the publisher.",
+   "why": "Agents can query unfamiliar public APIs without hardcoded connectors, and in the published tests this cut average wall time by 65% and inference cost by 50%.",
+   "idea": "Point an MCP client at the hosted Banyan endpoint and build a research assistant that answers economic questions with live figures and the source request for each one.",
+   "tags": [
+    "agents",
+    "MCP",
+    "open data"
+   ],
+   "slug": "ard-1-0-banyan-open-data-agents",
+   "deck": "A discovery protocol and a plain Markdown format let agents find the right variable, then call the original publisher for the number.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Agentic Resource Discovery, or ARD, has reached version 1.0. It was introduced in June alongside hf discover as a standard way for agents to search for MCP servers, Agent Skills and Spaces at runtime. The goal was to avoid hardcoding every capability in a config file or crowding thousands of tool descriptions into the context window.",
+      "The 1.0 release extends that idea from tools and skills to data. Banyan, first published at banyan.neuralweb.dev, is now available on Hugging Face. It covers over 125,000 public variables from publishers including the SEC, the World Bank, Eurostat and the US Census.",
+      "Hugging Face is also federating its existing Discover endpoint with Banyan, so agents can search across tools, skills and open data in one place. The hosted catalog is reachable from any MCP client at https://huggingface-banyan-search.hf.space/mcp, and no API key is required."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "ARD envelopes are keyed by media type, so the discovery layer that surfaces an MCP server or an Agent Skill can also surface a dataset. The dataset itself is described in OKF, the Open Knowledge Format. An OKF record states what a variable measures, its units and caveats, where it comes from and how to query it, all in plain Markdown and frontmatter.",
+      "Banyan does not copy the underlying tables. It works like retrieval-augmented generation, except that the thing retrieved is a description of a data source. In the published example, an agent compares Apple's R&D spending with Spain's. It calls the search_datasets tool and gets back OKF cards containing the exact SEC concept name, a URL template and filing caveats, such as zero-padding the company identifier to 10 digits.",
+      "The agent then calls the SEC and World Bank APIs directly and writes the answer. Apple's R&D expense for fiscal 2023 was $29.915B. Spain's 2023 R&D expenditure was 1.49% of a $1,619B GDP, or about $24.2B. Apple therefore spent roughly $5.7B more, and nothing about either publisher had to be hardcoded into the agent."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The evaluation used 18 multi-step public-data questions, with five runs per model and 720 attempts per setup. With live discovery, average wall time fell 65%, from 130.8 to 45.9 seconds. Average inference cost fell 50%, from 4.30 to 2.15 cents, including the cost of discovery inference.",
+      "Uncached context plus output tokens fell 56%, from 41.2k to 18.3k, and cumulative input tokens across turns dropped 83%. Accuracy matched or improved on every model tested. The authors say the effect is more pronounced for smaller open-weight models, which no longer need to hold knowledge of publishers, table codes and API conventions in their weights."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "A search service is not always necessary. At Banyan's current size, syncing the huggingface/banyan-okf bucket to disk and letting a coding agent search the files already works remarkably well, according to the authors. The published results also come from 18 questions about public data, so teams with private catalogs should measure on their own workloads. Because agents fetch numbers straight from each publisher, a working answer still depends on that publisher's API being reachable."
+     ]
+    }
+   ],
+   "points": [
+    "ARD 1.0 uses one discovery layer for MCP servers, Agent Skills and datasets",
+    "Banyan covers over 125,000 public variables and needs no API key",
+    "OKF records describe units, caveats, sources and query templates in plain Markdown",
+    "Average wall time fell from 130.8 to 45.9 seconds across 18 multi-step questions",
+    "Average inference cost fell from 4.30 to 2.15 cents, with accuracy matched or improved on every model"
+   ],
+   "ideas": [
+    "Write OKF records for your internal metrics tables and let a coding agent search them as plain files.",
+    "Run a small open-weight model on your own data questions with and without Banyan, then compare turns, tokens and accuracy.",
+    "Build a fact-checking bot that finds the matching SEC or World Bank variable and attaches the exact API call to each claim."
+   ],
+   "source": "Hugging Face",
+   "org": null,
+   "url": "https://huggingface.co/blog/agentic-resource-discovery",
+   "hf": null,
+   "image": "https://huggingface.co/blog/assets/agentic-resource-discovery/thumbnail.gif",
+   "published": "2026-12-30"
+  },
+  {
+   "title": "Youtu-VL-GUI: a compact open agent that uses computers by screen alone",
+   "summary": "Youtu-VL-GUI is an open computer-use agent from Tencent built on a compact model. It controls macOS, Windows and Ubuntu using only screenshots, a mouse and a keyboard. Training combines supervised fine-tuning on verified demonstrations with reinforcement learning on live desktops.",
+   "why": "A GUI-only agent can work with software that has no API or command line, while the user watches and can step in.",
+   "idea": "Build a small set of desktop tasks with programmatic checks and use it to compare GUI-only agents on the software your team relies on.",
+   "tags": [
+    "computer use",
+    "agents",
+    "paper"
+   ],
+   "slug": "youtu-vl-gui-compact-computer-use-agent",
+   "deck": "Tencent's agent skips shells and application APIs to test how far the screen alone can take an open model.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Tencent researchers have presented Youtu-VL-GUI, an open computer-use agent built on a compact model. It operates macOS, Windows and Ubuntu through screenshots, a mouse and a keyboard, and nothing else.",
+      "The paper describes two routes for agents that operate computers. CLI-oriented agents act through shells, scripts and command-line tools. GUI-oriented agents perceive the screen and act with a mouse and keyboard, as a person would.",
+      "The team chose the second route for two reasons. It requires nothing beyond the interface that software already offers to humans. It also places the agent on a shared screen, where the user can watch, interrupt and correct it."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The work starts with tasks whose outcome a program can check. That gives the team a clear signal for whether an attempt succeeded, and it is what makes a demonstration verifiable.",
+      "Supervised fine-tuning comes next. It is applied to selected turns of verified demonstrations, not to every turn, and it progresses from short contexts to long ones. Long contexts matter for this kind of agent because a desktop task can span many steps, each with its own screenshot and action.",
+      "The model is then trained with reinforcement learning on live desktops. Here the team uses prefix trees to assign credit to individual turns. This addresses a common problem in multi-step tasks: a single pass or fail at the end does not say which actions helped. Attempts that share the same opening steps and then diverge can be compared at the point where they split, which is the kind of structure a prefix tree captures."
+     ]
+    },
+    {
+     "h": "Why the GUI-only constraint matters",
+     "p": [
+      "The authors say open models still trail closed systems under GUI-only control. They also point out that the strongest published results for open models often rely on shells or application APIs. That makes it hard to tell how much of the performance comes from actually reading and operating the interface.",
+      "Youtu-VL-GUI removes those shortcuts. For engineers, this is a useful distinction when reading agent benchmarks: a score achieved with shell access and a score achieved with only a mouse and keyboard measure different abilities. The right choice depends on the job. If an application has a good API, a script may be the simpler tool. If it only has a window, screen control is the remaining option."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The paper frames its central question as how far the screen alone can take an open model, and it acknowledges the existing gap to closed systems under the same constraint. The training recipe also depends on tasks that a program can verify. Work with subjective or hard-to-check outcomes, such as judging whether a document layout looks right, does not fit that setup as naturally."
+     ]
+    }
+   ],
+   "points": [
+    "Open, GUI-only agent from Tencent built on a compact model",
+    "Runs on macOS, Windows and Ubuntu with screenshots, a mouse and a keyboard",
+    "Trained on tasks whose outcome a program can check",
+    "Fine-tuning uses selected turns of verified demonstrations, from short to long contexts",
+    "Reinforcement learning on live desktops uses prefix trees to credit individual turns"
+   ],
+   "ideas": [
+    "Write checkable tasks for a legacy desktop app, such as confirming that an exported file exists and has the right contents.",
+    "Group your own agent logs into a prefix tree to see at which step successful and failed runs diverge.",
+    "Run the same task with a shell-based agent and a GUI-only agent, then compare success rate and how easily a user can intervene."
+   ],
+   "source": "Paper",
+   "org": "Tencent",
+   "url": "https://arxiv.org/abs/2612.48633",
+   "hf": "https://huggingface.co/papers/2612.48633",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.48633.png",
+   "published": "2026-12-30"
+  },
+  {
+   "title": "R-DiT: recursive diffusion transformers reuse layers to do more with less",
+   "summary": "R-DiT is a diffusion transformer from KAIST AI that passes its hidden representation through the same Transformer blocks several times within each denoising step. This adds compute without a proportional increase in unique parameters. With one and three blocks, it reaches FIDs of 2.25 and 1.65 on ImageNet 256x256.",
+   "why": "It offers a way to trade extra compute for image quality when parameter count and memory are the constraint.",
+   "idea": "Use the public code to chart image quality against latency and peak memory at several recursion depths on your own GPU.",
+   "tags": [
+    "diffusion",
+    "efficiency",
+    "paper"
+   ],
+   "slug": "r-dit-recursive-diffusion-transformers",
+   "deck": "KAIST researchers add recursion depth as a third way to scale diffusion models, alongside more steps and bigger networks.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at KAIST AI have introduced the Recursive Diffusion Transformer, or R-DiT. It adds a new way to spend compute in a diffusion model: running the same Transformer blocks repeatedly inside a single denoising step.",
+      "Diffusion models have mostly scaled along two axes. One is to call the model more times during sampling, which shows diminishing returns as sampling depth grows. The other is to make the denoiser larger, which improves generation but increases parameter and memory footprints.",
+      "R-DiT treats recursion depth as an additional axis. The team reports results on images, language and molecular graphs, and the code is available at github.com/cosmosjhj/R-DiT."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "A standard denoiser passes its input through a stack of distinct blocks once per step. R-DiT refines its hidden representation by looping through shared blocks. Computational depth within the step goes up, while the number of unique parameters does not rise in proportion. The recursion happens in hidden space, which the authors argue is more effective for this purpose.",
+      "Sharing blocks raises a problem: the same weights have to do different work on each pass. The paper's answer is recursion modulation. It conditions the denoiser jointly on diffusion time, meaning where the sample is in the denoising process, and recursion time, meaning which pass is currently running.",
+      "The third piece is time-adaptive recursion. The value of extra depth depends on diffusion time, and the authors find that recursive compute is more valuable at later timesteps. R-DiT therefore allocates different amounts of recursion across the denoising trajectory while keeping the total compute budget fixed."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On ImageNet 256x256, R-DiT achieves an FID of 2.25 with a single Transformer block and 1.65 with three. FID measures how close generated images are to real ones, and lower is better.",
+      "For text-to-image generation, scaling recursion within a single multimodal Transformer block raises the GenEval score from 13.46 to 81.12. The authors also report that R-DiT consistently improves the trade-off between quality, compute and parameters across image, language and molecular diffusion."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "Recursion saves parameters, not computation. Each additional pass still has to be executed, so a model with very few blocks is not automatically a fast one. The paper analyzes peak memory, batch-1 latency, throughput under memory constraints and training cost, and those are the sections to read before planning a deployment. Teams should judge the method by the budget that actually limits them: it is most attractive when memory is scarce, and less clearly so when latency is the main concern."
+     ]
+    }
+   ],
+   "points": [
+    "Recursion depth becomes a third scaling axis next to sampling steps and model size",
+    "FID of 2.25 with one Transformer block and 1.65 with three on ImageNet 256x256",
+    "GenEval rises from 13.46 to 81.12 by scaling recursion in one multimodal block",
+    "Recursion modulation conditions the model on both diffusion time and recursion time",
+    "Time-adaptive recursion shifts compute across timesteps under a fixed budget"
+   ],
+   "ideas": [
+    "Add a recursion loop with pass-number conditioning to a small diffusion transformer and compare it with a deeper, non-shared version.",
+    "Test a schedule that spends more recursive passes at later timesteps against a uniform schedule with the same total compute.",
+    "Prototype an image generator for a memory-limited device and expose recursion depth as a quality setting for users."
+   ],
+   "source": "Paper",
+   "org": "KAIST AI",
+   "url": "https://arxiv.org/abs/2612.48479",
+   "hf": "https://huggingface.co/papers/2612.48479",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.48479.png",
+   "published": "2026-12-30"
+  },
+  {
+   "title": "DreamOne: robot models improve on new tasks by dreaming in video",
+   "summary": "DreamOne is a test-time self-improvement framework for world-action models, which use video knowledge to guide robot actions. The model imagines videos of an unseen task, judges which ones succeed and fine-tunes on those. It needs no extra action demonstrations or physical interactions.",
+   "why": "It shows a self-improvement loop that works by finding an output that is easier to verify than the one you ultimately care about.",
+   "idea": "Apply the same generate, judge and fine-tune loop to a multimodal model on a task where outputs are easier to check than to label.",
+   "tags": [
+    "robotics",
+    "world models",
+    "paper"
+   ],
+   "slug": "dreamone-video-dreaming-world-action-models",
+   "deck": "Judging an imagined video is easier than judging a robot action, and DreamOne turns that gap into a training signal.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A team including researchers from Amazon FAR and the University of Pennsylvania has presented DreamOne, a method that helps robot models adapt to tasks they have not seen. It targets world-action models, or WAMs, which build on large-scale video pretraining and use that knowledge to guide robotic action prediction.",
+      "Existing WAMs still struggle with unseen tasks, particularly new combinations of objects and goals and unfamiliar environments. Collecting more real-world demonstrations could help, but doing so at test time is often difficult to scale or even infeasible.",
+      "DreamOne avoids that step. It improves the model at test time using videos the model generates itself."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The approach rests on two insights. The first is that adapting a WAM to imagine successful video futures also improves its action predictions. The second is that an imagined video is easier to assess than an action. A video can be evaluated directly through multimodal understanding, while checking an action typically requires physical execution or accurate action-conditioned simulation.",
+      "The authors describe two ways a WAM can fail. Either the video model fails to imagine a successful future, or the action model fails to translate a correct future into executable actions. They focus on the first, since accurate translation cannot rescue a bad plan. They also observe that in recent WAMs, when the video module has been trained to predict correct future frames in unseen tasks, the corresponding actions are often successful too.",
+      "The resulting loop has three stages. DreamOne generates imagined trajectories for an unseen task. It uses the model's own video understanding to evaluate them and select the successful rollouts. It then adds those videos to test-time fine-tuning. The authors call this self-rewarded video dreaming, and the loop can be repeated."
+     ]
+    },
+    {
+     "h": "What the experiments show",
+     "p": [
+      "The team tested DreamOne in simulation and in real-world manipulation with a Franka robot. They report that it substantially improves generalization to unseen tasks while preserving existing capabilities, and that iterative self-improvement brings further gains.",
+      "They also studied video-only training more broadly. It shows favorable scaling behavior and allows efficient adaptation without action labels. The authors suggest this could be a promising direction for training general multimodal models beyond WAMs."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "DreamOne mainly addresses the first failure mode, where the model imagines the wrong future. If the video is right but the action model cannot translate it into movement, better dreams alone may not be enough. The paper says correct videos often lead to successful actions, which is not the same as always. The loop also relies on the model's own judgment to select rollouts, so the quality of that judgment matters: a failed video marked as a success would become training data."
+     ]
+    }
+   ],
+   "points": [
+    "DreamOne fine-tunes world-action models at test time on videos they generate themselves",
+    "The model's own video understanding selects the successful rollouts",
+    "No additional action demonstrations or physical interactions are required",
+    "Tested in simulation and on real-world Franka manipulation",
+    "Repeating the loop brings further gains while existing capabilities are preserved"
+   ],
+   "ideas": [
+    "Build a video judge that scores whether a generated clip completes a written instruction, then measure its agreement with human labels.",
+    "Run a generate, filter and fine-tune loop on a small open video model and track quality after each round.",
+    "Audit a self-rewarding pipeline by sampling accepted outputs by hand and measuring how many were wrongly marked as successes."
+   ],
+   "source": "Paper",
+   "org": "Amazon Frontier AI & Robotics",
+   "url": "https://arxiv.org/abs/2612.51192",
+   "hf": "https://huggingface.co/papers/2612.51192",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.51192.png",
+   "published": "2026-12-31"
+  }
+ ]
+}

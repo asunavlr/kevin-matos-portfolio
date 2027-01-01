@@ -1,5 +1,11 @@
 [
  {
+  "date": "2027-01-01",
+  "headline": "Banyan gives agents a map to 125,000 public data variables",
+  "count": 4,
+  "image": "https://huggingface.co/blog/assets/agentic-resource-discovery/thumbnail.gif"
+ },
+ {
   "date": "2026-12-31",
   "headline": "SkyCUA cuts computer-use agent model time from 134 to 33 seconds",
   "count": 6,
