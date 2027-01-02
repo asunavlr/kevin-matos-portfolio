@@ -1,0 +1,193 @@
+{
+ "date": "2027-01-02",
+ "headline": "Adapting the world to agents, not just agents to the world",
+ "intro": "Today's edition covers three papers that improve AI systems by changing what surrounds the model or how it is trained, rather than by making it bigger. They look at interface adapters for agents, an 8B model trained to design ablation studies, and a split between code and 3D generation for scene reconstruction.",
+ "items": [
+  {
+   "title": "MetaEnv: adapting human-oriented environments to AI agents",
+   "summary": "MetaEnv is a framework that builds adapters between a fixed language model and environments designed for people. It reuses lessons from earlier adaptations and combines them with local exploration of each new environment. The authors call the broader idea Agentic World Optimization.",
+   "why": "It treats the interface between agent and application as something you can optimize without changing the model or the application.",
+   "idea": "Build a thin adapter over one internal tool your agent struggles with, then record what you learned so the next adapter starts from it.",
+   "tags": [
+    "agents",
+    "interfaces",
+    "research"
+   ],
+   "slug": "metaenv-agent-native-world",
+   "deck": "A University of Illinois Urbana-Champaign team asks whether agents can learn to build a better world for themselves, starting with the interfaces they use.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers at the University of Illinois at Urbana-Champaign have published MetaEnv, a framework for adapting existing software environments to AI agents. Much agent research asks how agents can become better at handling the world as it is. This paper takes the other side of the question and asks how the world can be adapted to support agents.",
+      "The argument starts from an asymmetry. Digital environments were built around human ways of perceiving information and taking action. Humans and agents differ in their capabilities and constraints, so an environment that suits a person does not necessarily suit an agent. Even so, agents are mostly expected to do all the adapting.",
+      "The authors borrow from Niche Construction Theory in biology, which says organisms are shaped by their environments but also modify them. They name the matching idea for software Agentic World Optimization: a paradigm that adapts interconnected, human-oriented environments so that agents can execute tasks more effectively. MetaEnv is their first step toward it."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "MetaEnv does not modify the underlying applications. It works on the agent side, adapting the interfaces between a fixed language model backbone and its environments. Those environments shape how an agent accesses information, expresses actions and receives feedback. The output is an adapter tailored to a specific target environment.",
+      "The framework relies on experience from earlier adaptations, at two levels. At the general level, it distills recurring findings about what agents can and cannot do into reusable optimization principles. At the environment-specific level, it retrieves past adaptation experience based on how similar an earlier environment is to the new one.",
+      "Transfer is plausible because human-oriented environments share conventions. A lesson learned in one may apply to a related one. Implementations still differ, so each adaptation has to be reconsidered in context. That is why MetaEnv combines both kinds of experience with local exploration of the target before it constructs the adapter."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "The evaluation spans eight benchmarks covering a range of real-world scenarios, with GPT-6 Luna as the language model. The authors report that MetaEnv consistently achieves state-of-the-art performance against a range of baselines. Those baselines include single-agent, multi-agent, skill-based and harness-based methods.",
+      "The paper also includes a theoretical analysis of the gain from experience transfer and of how expressive the adapters are. Further experiments cover ablations of the experience components, different language model backbones, and cost and efficiency."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The authors describe MetaEnv as an initial step. The full vision covers an open-ended collection of interconnected environments, while this version is instantiated through agent-side interface adapters. The idea that adaptation experience splits into general and environment-specific knowledge is presented as a starting hypothesis. Because implementations differ even where conventions are shared, past experience guides a new adaptation but does not replace exploring the target."
+     ]
+    }
+   ],
+   "points": [
+    "Introduces Agentic World Optimization, which adapts environments to agents",
+    "Builds agent-side interface adapters and leaves the underlying applications unmodified",
+    "Combines general principles, retrieved experience and local exploration",
+    "Evaluated on eight benchmarks with GPT-6 Luna",
+    "Authors report state-of-the-art results against a range of baselines"
+   ],
+   "ideas": [
+    "Write an adapter that reshapes the output and actions of one human-oriented tool for your agent, then compare task success with and without it.",
+    "Keep a log of adaptation lessons split into general agent constraints and tool-specific notes, and load the relevant ones when you integrate a new tool.",
+    "Add a short exploration step in which the agent probes a new environment before it drafts its own adapter."
+   ],
+   "source": "Paper",
+   "org": "University of Illinois at Urbana-Champaign",
+   "url": "https://arxiv.org/abs/2612.39189",
+   "hf": "https://huggingface.co/papers/2612.39189",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.39189.png",
+   "published": "2026-12-23"
+  },
+  {
+   "title": "ABForge trains an 8B model to design controlled ablation studies",
+   "summary": "ABForge is a post-training framework that teaches language models to decide what an ablation study should test and how to test it. Its training data is reconstructed from papers and checked through an audit loop. The resulting ABForge-8B, based on Qwen-3-8B, outperforms all evaluated open-source models released before it on the authors' benchmark subset.",
+   "why": "It shows a small model can improve at a task with no simple right answer when the training data is grounded in real documents and critiqued by an auditor with more context.",
+   "idea": "Apply the generator and auditor pattern to your own documents: one model drafts from the task input alone, and another critiques the draft with the full source in view.",
+   "tags": [
+    "post-training",
+    "evaluation",
+    "research agents"
+   ],
+   "slug": "abforge-ablation-design",
+   "deck": "Paper-grounded data, an audit loop and task-specific rewards lift an 8B model past larger open-source models at experiment design.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "Researchers from Zhejiang University, Tongji University and Yale University have released ABForge, a post-training framework for experimental reasoning. It targets ablation studies, the experiments that test which components of a method are responsible for its results.",
+      "Designing a good ablation is labor-intensive. A researcher has to reason about hypotheses, variable isolation, fair comparison, evaluation criteria and how to interpret the outcome. The authors note that LLM-based research agents are starting to plan and run experiments end to end, which makes it a practical question whether they can design controlled comparisons.",
+      "The team trained a model called ABForge-8B and built a benchmark, Ablation-Eval, to measure the skill. The benchmark contains 1,000 expert-annotated instances with target-specific rubrics."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The paper splits ablation design into two tasks. Ablation Objective Identification asks what to test: which component, design choice or assumption most needs verification. Ablation Experiment Synthesis asks how to test it, with a controlled comparison that changes only the target factor.",
+      "Training data comes from scientific papers. Ablation sections often leave out baselines and protocols, so ABForge recovers them and reconstructs complete specifications. It then synthesizes reasoning traces with an audit loop. A generator that sees only the task input drafts an answer, and an auditor that sees the full paper critiques it. The generator therefore works from the same information the trained model will have, while the critique is grounded in the source.",
+      "Training runs in two stages. Qwen-3-8B is first fine-tuned on the traces with supervised fine-tuning (SFT). It is then trained with GRPO, a reinforcement learning method, using task-specific rewards."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "On a 200-instance evaluation subset, ABForge-8B raises the objective identification score from 45.8 to 59.2. Experiment synthesis rises from 51.8 to 67.8. The authors say this beats all evaluated open-source models released before it, including much larger ones.",
+      "The audit loop accounts for a clear part of the gain: removing it lowers experiment synthesis by 10.3 points. The model also improves over its base model on two external benchmarks, AbGen and AblationBench."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The headline scores come from a 200-instance subset of the 1,000-instance benchmark, and scoring relies on automated judges working from rubrics. The comparison claim covers open-source models released before ABForge-8B, so it is not a claim about every available model. The paper includes an analysis of failure modes for both tasks. The authors frame the results as pointing to a path toward LLMs that design reliable experiments, rather than as a finished solution."
+     ]
+    }
+   ],
+   "points": [
+    "Splits ablation design into what to test and how to test it",
+    "ABForge-8B is Qwen-3-8B trained with SFT and then GRPO",
+    "Objective identification rises from 45.8 to 59.2, experiment synthesis from 51.8 to 67.8",
+    "Removing the audit loop costs 10.3 points on experiment synthesis",
+    "Ablation-Eval has 1,000 expert-annotated instances with rubrics"
+   ],
+   "ideas": [
+    "Build an assistant that reads a design document and proposes which component to ablate first, along with a comparison that changes only that factor.",
+    "Generate training or evaluation data with a drafter that sees only the task and an auditor that sees the full reference document.",
+    "Write target-specific rubrics for an open-ended task in your product and use them to score model outputs consistently."
+   ],
+   "source": "Paper",
+   "org": null,
+   "url": "https://arxiv.org/abs/2612.49973",
+   "hf": "https://huggingface.co/papers/2612.49973",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.49973.png",
+   "published": "2026-12-31"
+  },
+  {
+   "title": "ReconViaGen-Agent pairs open-weight VLMs with a 3D object model",
+   "summary": "ReconViaGen-Agent reconstructs indoor scenes as editable programs by splitting the work between a coding agent and a dedicated 3D model. The 3D model generates and places rigid free-form objects, while the vision-language model writes code for everything else. The language model's weights are not changed.",
+   "why": "It is a clear example of improving an open-weight model by handing the part it does badly to a specialized tool.",
+   "idea": "Prototype a Blender coding agent that imports generated meshes for free-form objects and writes code only for rooms, doors, materials and lights.",
+   "tags": [
+    "3D",
+    "coding agents",
+    "open-weight"
+   ],
+   "slug": "reconviagen-agent-scene-reconstruction",
+   "deck": "Let a 3D model handle the kettles and let the coding agent handle the cabinets, the room and the lighting.",
+   "sections": [
+    {
+     "h": "What happened",
+     "p": [
+      "A team from GenuX, The Chinese University of Hong Kong, Shenzhen, and Tsinghua University has published ReconViaGen-Agent, a framework for turning captures of indoor scenes into executable programs. In the output, every object, material and light stays individually editable. The authors say such environments are increasingly needed for simulation and robot learning.",
+      "Recent coding agents approach this by writing Blender code from images, rendering the scene and revising the code. Open-weight vision-language models (VLMs) are attractive for the job because they do not depend on a closed API. They still trail closed models in geometric accuracy, though. The objects they create are recognizable but often misplaced or wrongly scaled.",
+      "The authors argue that part of the problem is asking the VLM to code every object from scratch. Their framework changes how the work is divided and leaves the model's weights alone."
+     ]
+    },
+    {
+     "h": "How it works",
+     "p": [
+      "The design follows what code is good at. A cabinet can be expressed as a body, doors and hinges that remain separately controllable. A kettle has no compact description in code and can only be approximated through repeated editing. Generative 3D models have the opposite profile: they recover complete meshes and poses, but typically provide neither joints nor an editable program for the room.",
+      "Given posed RGB-D images and instance masks, an object model called ReconViaGen-Occ supplies a complete, posed mesh for each free-form object. Geometric alignment then refines each pose against the input views. The VLM imports the meshes and writes code for the rest, including room structure, objects with moving parts, materials and lighting. It receives per-object error feedback as it works.",
+      "Accurate placement needs real training data, which is scarce. The team built ReconSceneNet, a dataset that pairs real RGB-D observations with complete meshes and geometrically verified poses. They used it to fine-tune the pose branch of ReconViaGen-Occ."
+     ]
+    },
+    {
+     "h": "The numbers",
+     "p": [
+      "ReconSceneNet covers 61,062 object instances from over 1,000 indoor scenes. The authors report that ReconViaGen-Occ achieves state-of-the-art surface accuracy on two object benchmarks, SCANnotate++ and ADT Static.",
+      "At the scene level, they tested on ScanNet++ rooms. The framework improved both rendering quality and depth accuracy for two open-weight models, DeepSeek-V4.1-Flash and Mistral 5 Flash."
+     ]
+    },
+    {
+     "h": "Limits and open questions",
+     "p": [
+      "The pipeline takes posed RGB-D images and instance masks as input, so it needs depth and camera poses as well as ordinary photos. The work focuses on indoor scenes, and the scene-level results are reported on ScanNet++ rooms. The generated meshes cover rigid free-form objects, while anything with moving parts still depends on code written by the VLM. The authors also identify the scarcity of real-world training data and accurate mesh placement as core challenges of this division of work."
+     ]
+    }
+   ],
+   "points": [
+    "A dedicated 3D model handles rigid free-form objects, and the VLM codes the rest",
+    "The open-weight VLM's weights are not changed",
+    "ReconSceneNet has 61,062 object instances from over 1,000 indoor scenes",
+    "Improves DeepSeek-V4.1-Flash and Mistral 5 Flash on ScanNet++ rooms",
+    "Inputs are posed RGB-D images and instance masks"
+   ],
+   "ideas": [
+    "Build a scene agent that routes each object to either mesh generation or code, depending on whether it has moving parts.",
+    "Add per-object error feedback to a render-and-compare loop so the agent knows which object to fix next.",
+    "Convert a room scan into an editable scene and vary its materials and lighting to create test environments for robot simulation."
+   ],
+   "source": "Paper",
+   "org": "GenuX",
+   "url": "https://arxiv.org/abs/2612.48539",
+   "hf": "https://huggingface.co/papers/2612.48539",
+   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.48539.png",
+   "published": "2026-12-30"
+  }
+ ]
+}
